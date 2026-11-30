@@ -28,6 +28,7 @@ The installer references target Talos v1.12.11 because that is the first support
 [ADR 0004](../../docs/decisions/0004-control-plane-on-the-optiplex.md) records the decision.
 
 - **API address.** `cluster.controlPlane.endpoint` is `https://192.168.1.2:6443` on every node. `192.168.1.2` is a Talos shared IP (`machine.network.interfaces[].vip`). It is configured only on control plane nodes. The address must stay outside the DHCP pool of the router.
+- **Two LAN subnets.** Each node has an address in `192.168.1.0/24` and one in `192.168.0.0/24`. The default route and the first nameserver are `192.168.0.1`, the router in front of the lab. The API address, the etcd peers, the kubelet node addresses, and the MetalLB pool are still in `192.168.1.0/24`. The nodes reach each other there on the same switch, and no router carries it. Do not remove the `192.168.1.x` addresses until those have moved.
 - **Node-local API access.** KubePrism listens on `127.0.0.1:7445` on every node. Kubelet and Cilium use it. They do not depend on the shared IP.
 - **etcd peers.** `cluster.etcd.advertisedSubnets` is `192.168.1.0/24` on every control plane node. NetBird adds the `wt0` interface, and etcd can otherwise advertise the NetBird address. The NetBird policies do not permit TCP 2380 between nodes.
 - **Scheduling.** `cluster.allowSchedulingOnControlPlanes` is `true` on the OptiPlex. The node keeps its workloads and its Longhorn replicas.

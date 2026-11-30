@@ -37,12 +37,13 @@ machine:
       - interface: enp3s0
         addresses:
           - 192.168.1.9/24
+          - 192.168.0.9/24
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.1.1
+            gateway: 192.168.0.1
         dhcp: false
     nameservers:
-      - 192.168.1.1
+      - 192.168.0.1
       - 1.1.1.1
   registries:
     mirrors:
