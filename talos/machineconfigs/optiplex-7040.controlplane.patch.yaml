@@ -28,14 +28,15 @@ machine:
       - interface: enp0s31f6
         addresses:
           - 192.168.1.10/24
+          - 192.168.0.10/24
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.1.1
+            gateway: 192.168.0.1
         dhcp: false
         vip:
           ip: 192.168.1.2
     nameservers:
-      - 192.168.1.1
+      - 192.168.0.1
       - 1.1.1.1
   registries:
     mirrors:
