@@ -26,3 +26,47 @@ spec:
           annotations:
             summary: The ProBook probe returns no result
             description: Prometheus has recorded no probe result for the ProBook host for 15 minutes.
+    # One alert per kind of home network failure. Each rule below fires only
+    # when the layer under it works, so an outage names its own cause.
+    - name: blackbox.home-network
+      rules:
+        - alert: HomeRouterDown
+          expr: max(probe_success{job="home-router"}) == 0
+          for: 3m
+          labels:
+            severity: warning
+          annotations:
+            summary: The home router does not answer
+            description: The TP-Link at 192.168.0.1 has not answered a ping for 3 minutes. The lab has no way out, and this message can only reach Discord once the router is back.
+        - alert: HomeInternetDown
+          expr: max(probe_success{job="internet"}) == 0 and on() max(probe_success{job="home-router"}) == 1
+          for: 3m
+          labels:
+            severity: warning
+          annotations:
+            summary: The home internet is down
+            description: The router answers, but neither 1.1.1.1 nor 8.8.8.8 has answered a ping for 3 minutes. The fault is the line or the router's uplink, not the cluster. Discord gets this only after the internet is back; the resolved message marks the end. Failed Jobs during the outage are a consequence.
+        - alert: RouterDNSFailing
+          expr: max(probe_success{job="dns-router"}) == 0 and on() max(probe_success{job="internet"}) == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: The router's DNS fails while the internet works
+            description: The TP-Link at 192.168.0.1 has not answered a lookup of github.com for 5 minutes, while public addresses answer ping. The nodes ask it first and 1.1.1.1 second.
+        - alert: ClusterDNSFailing
+          expr: max(probe_success{job="dns-cluster"}) == 0 and on() max(probe_success{job="dns-public"}) == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Cluster DNS fails while public DNS works
+            description: CoreDNS at 10.96.0.10 has not answered a lookup of github.com for 5 minutes, while 1.1.1.1 or 8.8.8.8 answers. Look at CoreDNS and the Talos host DNS on the nodes.
+        - alert: HomeNetworkProbesMissing
+          expr: absent(probe_success{job="internet"}) or absent(probe_success{job="home-router"}) or absent(probe_success{job="dns-cluster"})
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: The home network probes return no result
+            description: Prometheus has recorded no result from one of the home network probes for 15 minutes.
