@@ -26,6 +26,22 @@ config:
       tcp:
         preferred_ip_protocol: ip4
         ip_protocol_fallback: false
+    # One A lookup of github.com against the server given as the target
+    # (host:53). Fails on any answer code other than NOERROR, or on no answer.
+    dns_github:
+      prober: dns
+      timeout: 5s
+      dns:
+        query_name: github.com
+        query_type: A
+        transport_protocol: udp
+        preferred_ip_protocol: ip4
+        ip_protocol_fallback: false
+        valid_rcodes:
+          - NOERROR
+        validate_answer_rrs:
+          fail_if_none_matches_regexp:
+            - ".*\\sIN\\s+A\\s+.*"
 
 resources:
   requests:

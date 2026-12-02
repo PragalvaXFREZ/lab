@@ -1,0 +1,114 @@
+# Five probes that tell apart where a home network failure is:
+#   home-router  the TP-Link on the lab's LAN (192.168.0.1) answers ping
+#   internet     two public addresses answer ping (no DNS involved)
+#   dns-router   the TP-Link answers a DNS lookup
+#   dns-public   two public resolvers answer a DNS lookup
+#   dns-cluster  the cluster DNS (CoreDNS, then the Talos host DNS) answers
+# The rules in prometheus-rule.yaml combine them, so one outage gives one alert.
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: home-router
+  namespace: monitoring
+  labels:
+    release: kps
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  jobName: home-router
+  interval: 60s
+  scrapeTimeout: 10s
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  module: icmp
+  targets:
+    staticConfig:
+      static:
+        - 192.168.0.1
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: internet
+  namespace: monitoring
+  labels:
+    release: kps
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  jobName: internet
+  interval: 60s
+  scrapeTimeout: 10s
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  module: icmp
+  targets:
+    staticConfig:
+      static:
+        - 1.1.1.1
+        - 8.8.8.8
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: dns-router
+  namespace: monitoring
+  labels:
+    release: kps
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  jobName: dns-router
+  interval: 60s
+  scrapeTimeout: 10s
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  module: dns_github
+  targets:
+    staticConfig:
+      static:
+        - 192.168.0.1:53
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: dns-public
+  namespace: monitoring
+  labels:
+    release: kps
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  jobName: dns-public
+  interval: 60s
+  scrapeTimeout: 10s
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  module: dns_github
+  targets:
+    staticConfig:
+      static:
+        - 1.1.1.1:53
+        - 8.8.8.8:53
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: dns-cluster
+  namespace: monitoring
+  labels:
+    release: kps
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  jobName: dns-cluster
+  interval: 60s
+  scrapeTimeout: 10s
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  module: dns_github
+  targets:
+    staticConfig:
+      static:
+        # The kube-dns Service address.
+        - 10.96.0.10:53
