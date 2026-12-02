@@ -1,6 +1,6 @@
 # blackbox-exporter
 
-The [prometheus-blackbox-exporter](https://github.com/prometheus-community/helm-charts/tree/main/charts/prometheus-blackbox-exporter) chart, running as one replica in the `monitoring` namespace. Prometheus uses it to probe the ProBook host outside the cluster at `192.168.1.8` (see [ADR 0005](../../../../docs/decisions/0005-probook-leaves-the-cluster.md)).
+The [prometheus-blackbox-exporter](https://github.com/prometheus-community/helm-charts/tree/main/charts/prometheus-blackbox-exporter) chart, running as one replica in the `monitoring` namespace. Prometheus uses it to probe the ProBook host outside the cluster at `192.168.0.8` (see [ADR 0005](../../../../docs/decisions/0005-probook-leaves-the-cluster.md)).
 
 The child Application is [`../../../clusters/devata/blackbox-exporter.yaml`](../../../clusters/devata/blackbox-exporter.yaml). It installs the chart with `values.yaml` and applies the plain manifests in `resources/`.
 
@@ -23,7 +23,7 @@ kubectl -n monitoring get deploy,svc blackbox-exporter
 kubectl -n monitoring get probe probook
 ```
 
-`probe_success{job="probook"}` must return `1` in Prometheus. To see the prober's own log of one attempt, port-forward the Service and request `/probe?target=192.168.1.8&module=icmp&debug=true`.
+`probe_success{job="probook"}` must return `1` in Prometheus. To see the prober's own log of one attempt, port-forward the Service and request `/probe?target=192.168.0.8&module=icmp&debug=true`.
 
 ## Rollback
 
