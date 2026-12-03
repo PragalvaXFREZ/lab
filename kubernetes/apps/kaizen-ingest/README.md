@@ -13,9 +13,6 @@ ProBook mirror -> LAN 192.168.1.244:443 -> Cilium Gateway (ingest.lab.pragalva.m
 
 There is no public route and no DNS record. Clients pin the address:
 `curl --resolve ingest.lab.pragalva.me:443:192.168.1.244 https://ingest.lab.pragalva.me/...`.
-The Gateway listener `https-ingest` and the HTTPRoute are not in this change. They are added after the certificate
-Secret `kaizen-ingest-tls` exists and this Application is Healthy; until then the gateway is reachable only inside the
-cluster, by Prometheus.
 
 ## Files
 
@@ -28,12 +25,12 @@ cluster, by Prometheus.
 | `migrate-job.yaml` | Applies `image/migrations/*.sql` as role `kaizen_ingest`, then sets the grants of `kaizen_ingest_app`. Argo CD Sync hook, sync wave 1. |
 | `deployment.yaml` | The gateway and its Service, on the Nitro next to the PostgreSQL primary. Sync wave 2. |
 | `network-policy.yaml` | Default deny for every pod in the namespace, with the flows below allowed. |
-| `reference-grant.yaml` | Lets the HTTPRoute in `gateway-system` reach the Service, when that route exists. |
+| `reference-grant.yaml` | Lets the HTTPRoute in `gateway-system` reach the Service. |
 | `service-monitor.yaml` | Prometheus scrapes `/metrics` every 30 seconds. |
 | `prometheus-rule.yaml` | `KaizenIngestStale`, `KaizenIngestNoSuccessSeries`, `KaizenIngestConflict`. |
 
 Outside this folder: the two roles, the `Database` resource and the ingress rule in `kubernetes/infra/storage/postgres/`,
-and the certificate in `kubernetes/infra/networking/gateway/`. Those go live when they merge. This folder goes live only
+and the listener, certificate and HTTPRoute in `kubernetes/infra/networking/gateway/`. Those go live when they merge. This folder goes live only
 when its Application is synced.
 
 ## Wire contract
@@ -66,8 +63,8 @@ itself a right.
 | gateway pod, migration job | PostgreSQL instances (`postgres` namespace) | 5432 |
 
 These policies stop a pod in another namespace from reaching the gateway pod or the Service directly. They do not stop
-it from reaching the LAN Gateway address `192.168.1.244`, like any LAN client; once the route exists, such a pod can
-reach `/v1/` there, and the token is what refuses its writes.
+it from reaching the LAN Gateway address `192.168.1.244`, like any LAN client; such a pod can reach `/v1/` there, and the
+token is what refuses its writes.
 
 ## Alerts
 
@@ -124,6 +121,13 @@ After sealing, bump `kaizen-ingest.pragalva.me/secrets-revision` in `deployment.
 kubectl --context pragalva@devata -n kaizen-ingest get pods,job,svc
 kubectl --context pragalva@devata -n kaizen-ingest logs job/kaizen-ingest-migrate
 kubectl --context pragalva@devata -n gateway-system get certificate kaizen-ingest-tls
+curl -sS --resolve ingest.lab.pragalva.me:443:192.168.1.244 https://ingest.lab.pragalva.me/readyz
+# Must be 401 and write nothing:
+curl -sS -o /dev/null -w '%{http_code}\n' --resolve ingest.lab.pragalva.me:443:192.168.1.244 \
+  -X POST -H 'Content-Type: application/json' -d '{"source":"hermes-log","file":"x.jsonl","rows":[{"line_no":1,"raw":"x"}]}' \
+  https://ingest.lab.pragalva.me/v1/lines
+# Must be 404: /metrics is not routed.
+curl -sS -o /dev/null -w '%{http_code}\n' --resolve ingest.lab.pragalva.me:443:192.168.1.244 https://ingest.lab.pragalva.me/metrics
 ```
 
 ## Rollback
