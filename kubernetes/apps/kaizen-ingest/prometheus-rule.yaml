@@ -11,10 +11,11 @@ spec:
     - name: kaizen-ingest
       rules:
         - alert: KaizenIngestStale
-          # The timestamp is read from the database at scrape time, so a pod
-          # restart does not reset it.
+          # The timestamp is read from the database at scrape time. max by
+          # (source) drops the pod and instance labels, so a new gateway pod
+          # continues the same alert instead of starting a new one.
           expr: >-
-            (time() - kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}) > 1200
+            (time() - max by (source) (kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"})) > 1200
           for: 5m
           labels:
             severity: warning

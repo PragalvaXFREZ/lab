@@ -39,11 +39,15 @@ spec:
           image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-PLACEHOLDER@sha256:0000000000000000000000000000000000000000000000000000000000000000
           command: ["python", "-m", "kaizen_ingest.migrate"]
           env:
+            # Role kaizen_ingest, owner of database kaizen.
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: kaizen-ingest-db
                   key: DATABASE_URL
+            # After the files, the job resets this role's grants on schema raw.
+            - name: APP_ROLE
+              value: kaizen_ingest_app
           resources:
             requests:
               cpu: 20m

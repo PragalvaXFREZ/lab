@@ -70,12 +70,20 @@ spec:
           - pg_read_all_data
         passwordSecret:
           name: postgres-backup-role
-      # Owner of the kaizen database; the kaizen-ingest gateway logs in as it.
+      # Owner of the kaizen database. Only the kaizen-ingest migration job
+      # logs in as it.
       - name: kaizen_ingest
         ensure: present
         login: true
         passwordSecret:
           name: kaizen-ingest-role
+      # The kaizen-ingest gateway. It owns nothing; the migration job grants
+      # it SELECT and INSERT on schema raw and UPDATE on raw.source_status.
+      - name: kaizen_ingest_app
+        ensure: present
+        login: true
+        passwordSecret:
+          name: kaizen-ingest-app-role
 
   storage:
     storageClass: local-path

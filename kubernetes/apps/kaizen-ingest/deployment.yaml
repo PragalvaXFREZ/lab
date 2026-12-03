@@ -49,10 +49,11 @@ spec:
             - name: http
               containerPort: 8000
           env:
+            # Role kaizen_ingest_app: SELECT and INSERT on raw, nothing it can re-grant.
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: kaizen-ingest-db
+                  name: kaizen-ingest-app-db
                   key: DATABASE_URL
             # sha256 of each source's bearer token, hex. The tokens are not in the cluster.
             - name: TOKEN_SHA256_HERMES_LOG
