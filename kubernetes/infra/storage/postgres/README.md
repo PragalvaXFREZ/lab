@@ -8,13 +8,15 @@ Consumers connect to `postgres-rw.postgres.svc` on port 5432. Each consumer need
 
 | File | Purpose |
 | --- | --- |
-| `cluster.yaml` | Two instances, PostgreSQL 18.7 minimal image, `local-path` storage, synchronous replication, the backup role. |
+| `cluster.yaml` | Two instances, PostgreSQL 18.7 minimal image, `local-path` storage, synchronous replication, the backup role, and the `kaizen_ingest` and `kaizen_ingest_app` roles. |
+| `database-kaizen.yaml` | Database `kaizen`, owned by `kaizen_ingest`, for [kaizen-ingest](../../../apps/kaizen-ingest/). Argo CD never prunes or deletes it, and the operator keeps it if the resource goes away. |
 | `pod-monitor.yaml` | Scrapes the exporter on port 9187 of each instance. |
 | `network-policy.yaml` | Default deny for every pod in the namespace, with the flows below allowed. |
 | `backup-cronjob.yaml` | Daily dump, encryption and upload. |
 | `bucket-usage-cronjob.yaml` | Bucket-size warning every six hours. |
 | `backup/dump.sh`, `backup/upload.sh`, `backup/bucket-usage.sh` | The job scripts, mounted from a generated ConfigMap. |
-| `sealedsecret-backup-*.yaml` | The three encrypted Secrets below. |
+| `sealedsecret-backup-*.yaml` | The three encrypted backup Secrets below. |
+| `sealedsecret-kaizen-ingest-role.yaml`, `sealedsecret-kaizen-ingest-app-role.yaml` | Passwords of the `kaizen_ingest` and `kaizen_ingest_app` roles. |
 | `prometheus-rule.yaml` | Instance count, streaming, replication lag and backup age alerts. |
 
 ## Durability model
@@ -63,13 +65,15 @@ The private key for decryption exists only off-cluster. A lost private key makes
 
 ## Secrets
 
-Three Secrets in the `postgres` namespace, sealed into this directory as `sealedsecret-backup-s3.yaml`, `sealedsecret-backup-recipient.yaml` and `sealedsecret-backup-role.yaml`:
+Five Secrets in the `postgres` namespace, sealed into this directory as `sealedsecret-backup-s3.yaml`, `sealedsecret-backup-recipient.yaml`, `sealedsecret-backup-role.yaml`, `sealedsecret-kaizen-ingest-role.yaml` and `sealedsecret-kaizen-ingest-app-role.yaml`:
 
 | Secret | Type | Keys |
 | --- | --- | --- |
 | `postgres-backup-s3` | Opaque | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_PREFIX` |
 | `postgres-backup-recipient` | Opaque | `recipient.asc`: the armored OpenPGP public key |
 | `postgres-backup-role` | `kubernetes.io/basic-auth` | `username` (`backup`), `password` |
+| `kaizen-ingest-role` | `kubernetes.io/basic-auth` | `username` (`kaizen_ingest`, owner of database `kaizen`), `password`. The same password is sealed a second time in `kubernetes/apps/kaizen-ingest/` as the `DATABASE_URL` of the migration job. Rotate both in one pull request. |
+| `kaizen-ingest-app-role` | `kubernetes.io/basic-auth` | `username` (`kaizen_ingest_app`, the gateway), `password`. The same password is sealed a second time in `kubernetes/apps/kaizen-ingest/` as the `DATABASE_URL` of the gateway. Rotate both in one pull request. |
 
 The OpenPGP private key never enters the cluster. Generate the key pair offline with a generic user ID, export only the public key for `postgres-backup-recipient`, and keep the private key with the off-cluster recovery material.
 
@@ -83,6 +87,7 @@ The operator creates `postgres-ca`, `postgres-app` and the replication certifica
 | instances and CNPG job pods | each other | 5432, 8000 |
 | Prometheus (`monitoring`) | instances | 9187 |
 | backup job (`app.kubernetes.io/name: postgres-backup`) | instances | 5432 |
+| kaizen-ingest gateway and migration job (namespace `kaizen-ingest`) | instances | 5432 |
 | instances | kube-dns, Kubernetes API | 53, any |
 | backup job | kube-dns, `*.r2.cloudflarestorage.com` | 53, 443 |
 | bucket-usage job (`app.kubernetes.io/name: postgres-bucket-usage`) | kube-dns, `*.r2.cloudflarestorage.com` | 53, 443 |

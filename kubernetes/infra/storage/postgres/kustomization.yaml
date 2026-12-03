@@ -4,7 +4,10 @@ resources:
   - sealedsecret-backup-s3.yaml
   - sealedsecret-backup-recipient.yaml
   - sealedsecret-backup-role.yaml
+  - sealedsecret-kaizen-ingest-role.yaml
+  - sealedsecret-kaizen-ingest-app-role.yaml
   - cluster.yaml
+  - database-kaizen.yaml
   - pod-monitor.yaml
   - network-policy.yaml
   - backup-cronjob.yaml

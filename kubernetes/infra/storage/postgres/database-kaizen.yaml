@@ -1,0 +1,18 @@
+# Database for kaizen-ingest (hermes-kaizen issue 9). The nightly logical
+# backup covers it with no change. Its schemas and tables come from the
+# kaizen-ingest migration job, not from this resource.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: kaizen
+  namespace: postgres
+  annotations:
+    # Never let Argo CD drop the database by pruning or deleting the Application.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  cluster:
+    name: postgres
+  name: kaizen
+  owner: kaizen_ingest
+  ensure: present
+  databaseReclaimPolicy: retain

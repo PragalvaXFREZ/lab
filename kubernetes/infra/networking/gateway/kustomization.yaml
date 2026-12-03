@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - certificate.yaml
+  - certificate-ingest.yaml
   - gateway.yaml
   - routes.yaml
   - reference-grants.yaml

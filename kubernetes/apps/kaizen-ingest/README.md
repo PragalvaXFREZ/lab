@@ -1,0 +1,132 @@
+# kaizen-ingest
+
+A small write gateway in front of the `kaizen` database in the shared [PostgreSQL cluster](../../infra/storage/postgres/).
+The ProBook mirror sends the Hermes planning log here, and the phone sends its inbox entries. The source code and the
+image build are in [`image/`](./image). [ADR 0010](../../../docs/decisions/0010-kaizen-ingest-gateway.md) records why
+it exists and what the ProBook token can do.
+
+## Request path
+
+```
+ProBook mirror -> LAN 192.168.1.244:443 -> Cilium Gateway (ingest.lab.pragalva.me) -> Service kaizen-ingest:80 -> pod :8000 -> postgres-rw.postgres.svc:5432/kaizen
+```
+
+There is no public route and no DNS record. Clients pin the address:
+`curl --resolve ingest.lab.pragalva.me:443:192.168.1.244 https://ingest.lab.pragalva.me/...`.
+The Gateway listener `https-ingest` and the HTTPRoute are not in this change. They are added after the certificate
+Secret `kaizen-ingest-tls` exists and this Application is Healthy; until then the gateway is reachable only inside the
+cluster, by Prometheus.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `namespace.yaml` | The `kaizen-ingest` namespace. Sync wave -1. |
+| `sealedsecret-db.yaml` | Secret `kaizen-ingest-db`: `DATABASE_URL` of role `kaizen_ingest`, the database owner. Only the migration job reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-role.yaml`. |
+| `sealedsecret-app-db.yaml` | Secret `kaizen-ingest-app-db`: `DATABASE_URL` of role `kaizen_ingest_app`. Only the gateway reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-app-role.yaml`. |
+| `sealedsecret-tokens.yaml` | `TOKEN_SHA256_HERMES_LOG`, `TOKEN_SHA256_PHONE`: the hex SHA-256 of each source token. The tokens are not in the cluster. |
+| `migrate-job.yaml` | Applies `image/migrations/*.sql` as role `kaizen_ingest`, then sets the grants of `kaizen_ingest_app`. Argo CD Sync hook, sync wave 1. |
+| `deployment.yaml` | The gateway and its Service, on the Nitro next to the PostgreSQL primary. Sync wave 2. |
+| `network-policy.yaml` | Default deny for every pod in the namespace, with the flows below allowed. |
+| `reference-grant.yaml` | Lets the HTTPRoute in `gateway-system` reach the Service, when that route exists. |
+| `service-monitor.yaml` | Prometheus scrapes `/metrics` every 30 seconds. |
+| `prometheus-rule.yaml` | `KaizenIngestStale`, `KaizenIngestNoSuccessSeries`, `KaizenIngestConflict`. |
+
+Outside this folder: the two roles, the `Database` resource and the ingress rule in `kubernetes/infra/storage/postgres/`,
+and the certificate in `kubernetes/infra/networking/gateway/`. Those go live when they merge. This folder goes live only
+when its Application is synced.
+
+## Wire contract
+
+Every write takes `Authorization: Bearer <token>` and a JSON body of at most 2 MB. No token or an unknown token: `401`.
+A token used on another source's endpoint, or with another `source` in the body: `403`. Nothing is written in either case.
+
+| Endpoint | Source | Does |
+| --- | --- | --- |
+| `POST /v1/lines` | `hermes-log` | Appends up to 500 lines of one `.jsonl` file, byte for byte, also a line that is not valid JSON. Key `(source, file, line_no)`. Same key and hash: `duplicate`. Same key, other hash: `conflict`, not written, counted. Reply `{"inserted","duplicate","conflict"}`. |
+| `PUT /v1/docs` | `hermes-log` | Stores a new version of a file that is rewritten whole, unless the newest version has the same SHA-256. Reply `{"result":"stored"/"unchanged","sha256"}`. |
+| `POST /v1/manifest` | `hermes-log` | End of a mirror cycle. The server recomputes each file's line count and the SHA-256 of its lines joined with `\n` (each line ends with one), and each document's newest hash. A stored file or document that the manifest does not list is a mismatch, and a manifest that lists nothing never reconciles. Only a full match sets the last success time. Reply `{"reconciled","mismatches"}`; the mismatches show stored line counts and hashes. |
+| `POST /v1/inbox` | `phone` | The kaizen-box inbox envelope. One ack per entry: `appended`, `duplicate`, or `rejected` with a `reason`. An accepted call sets the phone's last success time. |
+| `GET /healthz`, `GET /readyz` | none | Process alive; database reachable. |
+| `GET /metrics` | none | Not routed on the Gateway. `kaizen_ingest_last_success_timestamp_seconds{source}` and `kaizen_ingest_unparsed_lines{source}` (stored lines that are not valid jsonb) are read from the database at each scrape, so they survive a restart. |
+
+Tables: `raw.line`, `raw.doc_version`, `raw.inbox`, `raw.manifest`, `raw.source_status` (`image/migrations/001_raw.sql`).
+Role `kaizen_ingest` owns them, and only the migration job logs in as it. The gateway logs in as `kaizen_ingest_app`,
+which owns nothing. After every run the migration job sets its rights on schema `raw` to SELECT and INSERT, plus UPDATE
+on `raw.source_status`, with no grant option. It cannot update, delete, truncate, alter or drop a raw table, or grant
+itself a right.
+
+## Allowed flows
+
+| From | To | Port |
+| --- | --- | --- |
+| Gateway (`ingress` identity) | gateway pod | 8000 |
+| Prometheus (`monitoring`) | gateway pod | 8000 |
+| gateway pod, migration job | kube-dns | 53 |
+| gateway pod, migration job | PostgreSQL instances (`postgres` namespace) | 5432 |
+
+These policies stop a pod in another namespace from reaching the gateway pod or the Service directly. They do not stop
+it from reaching the LAN Gateway address `192.168.1.244`, like any LAN client; once the route exists, such a pod can
+reach `/v1/` there, and the token is what refuses its writes.
+
+## Alerts
+
+All three watch source `hermes-log` only, because the phone sends nothing yet. All are `warning`, so they reach Discord.
+
+- `KaizenIngestStale`: last success older than 20 minutes for 5 minutes. The mirror runs every 5 minutes. The rule takes
+  `max by (source)`, so a gateway pod restart or rollout does not reset it.
+- `KaizenIngestNoSuccessSeries`: no last-success series for 20 minutes. The gateway is down, cannot read the database, or
+  no cycle has reconciled yet. It fires 20 minutes after the first sync unless a mirror cycle has reconciled by then.
+  If the mirror and its backfill cannot be done in that time, create an Alertmanager silence for
+  `alertname=KaizenIngestNoSuccessSeries` before the sync, and expire it after the first reconciled cycle.
+- `KaizenIngestConflict`: a stored line came back with another hash in the last hour.
+
+## Release
+
+1. A merge to `main` that changes `image/` runs `.github/workflows/kaizen-ingest.yaml`. Its summary prints
+   `ghcr.io/pragalvaxfrez/kaizen-ingest:sha-<short>@sha256:<digest>`.
+2. Put that reference in `deployment.yaml` and `migrate-job.yaml`, in one pull request.
+3. After merge, sync the Application. Argo CD runs the migration hook (log ends `applied N migration(s)`) and then rolls
+   the Deployment.
+
+## Secrets
+
+The source tokens live outside every repository, in `~/.config/devata/kaizen-ingest/` (mode 600). Seal only their hashes:
+
+```bash
+D=~/.config/devata/kaizen-ingest
+kubectl create secret generic kaizen-ingest-tokens -n kaizen-ingest --dry-run=client -o yaml \
+  --from-file=TOKEN_SHA256_HERMES_LOG=<(tr -d '\n' < "$D/hermes-log.token" | shasum -a 256 | cut -d' ' -f1 | tr -d '\n') \
+  --from-file=TOKEN_SHA256_PHONE=<(tr -d '\n' < "$D/phone.token" | shasum -a 256 | cut -d' ' -f1 | tr -d '\n') \
+  | kubeseal --context pragalva@devata --format yaml > sealedsecret-tokens.yaml
+```
+
+Each role password (`db-password` for `kaizen_ingest`, `app-db-password` for `kaizen_ingest_app`, both in the same
+folder) is sealed twice in one pull request: the `basic-auth` Secret in `postgres` and the `DATABASE_URL` here. Strip the
+file's trailing newline the same way for both seals. For example, for the gateway role:
+
+```bash
+D=~/.config/devata/kaizen-ingest
+umask 077; openssl rand -hex 32 > "$D/app-db-password"
+kubectl create secret generic kaizen-ingest-app-role -n postgres --type=kubernetes.io/basic-auth --dry-run=client -o yaml \
+  --from-literal=username=kaizen_ingest_app --from-file=password=<(tr -d '\n' < "$D/app-db-password") \
+  | kubeseal --context pragalva@devata --format yaml > ../../infra/storage/postgres/sealedsecret-kaizen-ingest-app-role.yaml
+kubectl create secret generic kaizen-ingest-app-db -n kaizen-ingest --dry-run=client -o yaml \
+  --from-file=DATABASE_URL=<(printf 'postgresql://kaizen_ingest_app:%s@postgres-rw.postgres.svc:5432/kaizen?sslmode=require' "$(tr -d '\n' < "$D/app-db-password")") \
+  | kubeseal --context pragalva@devata --format yaml > sealedsecret-app-db.yaml
+```
+
+After sealing, bump `kaizen-ingest.pragalva.me/secrets-revision` in `deployment.yaml`.
+
+## Verification
+
+```bash
+kubectl --context pragalva@devata -n kaizen-ingest get pods,job,svc
+kubectl --context pragalva@devata -n kaizen-ingest logs job/kaizen-ingest-migrate
+kubectl --context pragalva@devata -n gateway-system get certificate kaizen-ingest-tls
+```
+
+## Rollback
+
+Delete the Application (it has no automated sync), then revert the pull request. The `kaizen` database stays: the
+`Database` resource has `databaseReclaimPolicy: retain` and Argo CD never prunes it.

@@ -1,0 +1,61 @@
+# Applies image/migrations/*.sql before the new app version starts.
+# It is an Argo CD Sync hook in wave 1: after the SealedSecrets (wave 0) and
+# before the Deployment (wave 2). It runs on every sync; files already applied
+# are skipped. Keep the image identical to deployment.yaml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kaizen-ingest-migrate
+  namespace: kaizen-ingest
+  labels:
+    app.kubernetes.io/name: kaizen-ingest-migrate
+    app.kubernetes.io/part-of: kaizen-ingest
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kaizen-ingest-migrate
+        app.kubernetes.io/part-of: kaizen-ingest
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: talos-lqv-w4u
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          # Same reference as deployment.yaml.
+          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-a21a205@sha256:d8c740b0076e8d4416b6a4c19103367473c49b181fbc11e2339fd9c95b20c160
+          command: ["python", "-m", "kaizen_ingest.migrate"]
+          env:
+            # Role kaizen_ingest, owner of database kaizen.
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: kaizen-ingest-db
+                  key: DATABASE_URL
+            # After the files, the job resets this role's grants on schema raw.
+            - name: APP_ROLE
+              value: kaizen_ingest_app
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
