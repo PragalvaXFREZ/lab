@@ -8,6 +8,8 @@
 
 [0003](./0003-talos-native-remote-access.md) put NetBird on each node as a Talos system extension. The constraints behind it still hold. Devata sits behind CGNAT, no other always-on host on the LAN can carry a tunnel, and recovery access must work when Kubernetes, the CNI, or GitOps is down. Remote access has to run below Kubernetes, on the node.
 
+The admin devices already use Tailscale. Keeping NetBird for the cluster alone means a second overlay, a second client and a second set of keys on every admin device.
+
 The NetBird extension is in the contrib tier of the Talos extension catalog, which the community supports. 0003 recorded that every upgrade therefore needed its own check of the extension and its service. The Tailscale extension, `siderolabs/tailscale`, is in the extra tier, and Sidero Labs manages its updates. On Talos v1.12.11 the catalog gives Tailscale 1.94.2.
 
 Both overlays assign addresses from `100.64.0.0/10`. The move needs a period where both run, so that access over NetBird stays available until access over Tailscale is proven. Tailscale 1.94.2 on Linux installs a firewall rule that drops traffic from `100.64.0.0/10` that does not arrive on `tailscale0`. That rule would drop NetBird traffic. Version 1.94.2 has no node attribute that turns the rule off.
@@ -22,7 +24,7 @@ Each node gets an `ExtensionServiceConfig` named `tailscale` with these variable
 
 | Variable | Value | Reason |
 | --- | --- | --- |
-| `TS_AUTHKEY` | a one-off auth key | Registers the node once. The key is not reusable and not ephemeral, expires after one day, is pre-approved, and carries `tag:devata`. |
+| `TS_AUTHKEY` | a one-off auth key | Registers the node once. The key is not reusable and not ephemeral, expires after one day, carries `tag:devata`, and is pre-approved when device approval is on. |
 | `TS_HOSTNAME` | the node hostname | The device name matches the Kubernetes node name. |
 | `TS_AUTH_ONCE` | `true` | Logs in only when the node has no identity, so a restart never sends the key again. |
 | `TS_ACCEPT_DNS` | `false` | Tailscale does not change the node resolver. |

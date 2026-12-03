@@ -11,7 +11,7 @@ Tailscale runs as a Talos extension service on both nodes. It gives admin device
 
 | Variable | Value |
 | --- | --- |
-| `TS_AUTHKEY` | One-off auth key. Not reusable, not ephemeral, expires after one day, pre-approved, tagged `tag:devata`. |
+| `TS_AUTHKEY` | One-off auth key. Not reusable, not ephemeral, expires after one day, tagged `tag:devata`. Pre-approved, if device approval is on. |
 | `TS_HOSTNAME` | The node hostname, `talos-lqv-w4u` or `talos-opt-7040`. |
 | `TS_AUTH_ONCE` | `true`. The node logs in only when it has no identity. |
 | `TS_ACCEPT_DNS` | `false`. Tailscale leaves the node resolver alone. |
