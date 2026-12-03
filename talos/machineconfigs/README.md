@@ -21,7 +21,7 @@ The Acer Nitro 5 worker uses `nitro-5.machine.patch.yaml` to preserve its hostna
 
 A worker kubelet cannot change its own taints or `node-role.kubernetes.io` labels after registration, because of the NodeRestriction admission plugin. Thus `machine.nodeTaints` and a `node-role` entry in `machine.nodeLabels` fail on a worker with a `forbidden` error from `k8s.NodeApplyController`. To taint a worker, set the kubelet `registerWithTaints` field in `machine.kubelet.extraConfig`, which applies only when the kubelet creates its `Node` object, or use `kubectl taint` with administrator credentials.
 
-The installer references target Talos v1.12.11 because that is the first supported adjacent minor whose extension catalog contains NetBird.
+The installer references target Talos v1.12.11. The extensions in each image come from [`../schematics/`](../schematics).
 
 ## Control plane contract
 
@@ -30,7 +30,7 @@ The installer references target Talos v1.12.11 because that is the first support
 - **API address.** `cluster.controlPlane.endpoint` is `https://192.168.1.2:6443` on every node. `192.168.1.2` is a Talos shared IP (`machine.network.interfaces[].vip`). It is configured only on control plane nodes. The address must stay outside the DHCP pool of the router.
 - **Two LAN subnets.** Each node has an address in `192.168.1.0/24` and one in `192.168.0.0/24`. The default route and the first nameserver are `192.168.0.1`, the router in front of the lab. The API address, the etcd peers, the kubelet node addresses, and the MetalLB pool are still in `192.168.1.0/24`. The nodes reach each other there on the same switch, and no router carries it. Do not remove the `192.168.1.x` addresses until those have moved.
 - **Node-local API access.** KubePrism listens on `127.0.0.1:7445` on every node. Kubelet and Cilium use it. They do not depend on the shared IP.
-- **etcd peers.** `cluster.etcd.advertisedSubnets` is `192.168.1.0/24` on every control plane node. NetBird adds the `wt0` interface, and etcd can otherwise advertise the NetBird address. The NetBird policies do not permit TCP 2380 between nodes.
+- **etcd peers.** `cluster.etcd.advertisedSubnets` is `192.168.1.0/24` on every control plane node. Tailscale adds the `tailscale0` interface, and etcd can otherwise advertise the tailnet address. The tailnet policy does not permit TCP 2380 between nodes.
 - **Scheduling.** `cluster.allowSchedulingOnControlPlanes` is `true` on the OptiPlex. The node keeps its workloads and its Longhorn replicas.
 
 ## Render a configuration
@@ -47,7 +47,7 @@ talosctl machineconfig patch base.yaml \
   --output main.yaml
 ```
 
-Append each auxiliary document of the target node after the main document: the volume documents, and the `ExtensionServiceConfig` named `netbird` from the live configuration of that node. Then validate and inspect the difference:
+Append each auxiliary document of the target node after the main document: the volume documents, and the `ExtensionServiceConfig` named `tailscale` from the live configuration of that node. Then validate and inspect the difference:
 
 ```bash
 talosctl validate --config full.yaml --mode metal --strict
@@ -58,13 +58,13 @@ Keep the dry-run output private. Unchanged context can contain trust material.
 
 ## Promote a worker to the control plane
 
-Talos applies a change of `machine.type` from `worker` to `controlplane` in place, with one reboot. The system disk, the user volumes, and the NetBird identity stay.
+Talos applies a change of `machine.type` from `worker` to `controlplane` in place, with one reboot. The system disk, the user volumes, and the Tailscale identity stay.
 
 Before the change:
 
 1. Save an etcd snapshot and the live machine configuration of every node outside the cluster.
 2. Make sure that each Longhorn volume with data to keep has a healthy replica on a different node.
-3. Make sure that `talosctl etcd members` shows a `192.168.1.x` peer URL for each member. If a member shows a NetBird address, apply `../patches/etcd-lan-peers.patch.yaml` to that node first.
+3. Make sure that `talosctl etcd members` shows a `192.168.1.x` peer URL for each member. If a member shows a tailnet address, apply `../patches/etcd-lan-peers.patch.yaml` to that node first.
 4. Render the configuration with `cluster.controlPlane.endpoint` set to the address of a control plane node that serves the API now. The shared IP does not answer until a node that has the `vip` setting runs etcd.
 
 Apply the configuration and let the node reboot. Do not continue until:
@@ -97,7 +97,7 @@ The node starts in maintenance mode and uses DHCP. Find its address by its MAC a
 talosctl apply-config --insecure --nodes <dhcp-address> --file full.yaml
 ```
 
-The reset removes the NetBird identity in `/var/lib/netbird`. Enroll the node again with a new one-off setup key as described in [`../netbird/`](../netbird).
+The reset removes the Tailscale identity in `/var/lib/tailscale`. Enroll the node again with a new one-off auth key as described in [`../tailscale/`](../tailscale).
 
 To remove a node from devata, drain it, wipe or reinstall the machine, and delete its `Node` object. The HP ProBook 640 G1, the first control plane node, left the cluster this way after its time as a worker ([ADR 0005](../../docs/decisions/0005-probook-leaves-the-cluster.md)).
 

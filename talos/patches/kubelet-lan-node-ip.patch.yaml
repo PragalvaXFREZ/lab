@@ -1,0 +1,8 @@
+# Keep Kubernetes node traffic on the physical LAN. An overlay interface adds
+# another address, and kubelet could otherwise publish it as the node
+# InternalIP.
+machine:
+  kubelet:
+    nodeIP:
+      validSubnets:
+        - 192.168.1.0/24
