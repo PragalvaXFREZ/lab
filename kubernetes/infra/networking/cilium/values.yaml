@@ -2,8 +2,8 @@ cgroup:
   autoMount:
     enabled: false
   hostRoot: /sys/fs/cgroup
-# NetBird's wt0 interface is an overlay, not a cluster-facing device. Restrict
-# Cilium to the physical NICs so wt0 cannot lower the pod network MTU.
+# Overlay interfaces such as tailscale0 are not cluster-facing devices. Restrict
+# Cilium to the physical NICs so an overlay cannot lower the pod network MTU.
 devices: "enp+"
 hubble:
   enabled: true

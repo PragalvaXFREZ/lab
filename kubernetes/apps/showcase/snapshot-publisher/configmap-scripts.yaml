@@ -112,7 +112,7 @@ data:
           cni: { name: "Cilium", notes: "eBPF dataplane, kube-proxy replacement, Hubble observability" },
           loadBalancer: "MetalLB (L2)",
           gitops: "Argo CD app-of-apps",
-          remoteAccess: "NetBird",
+          remoteAccess: "Tailscale",
           ingress: "none yet; Gateway API planned",
           secretsManagement: "Sealed Secrets",
           publicExposure: "none; behind CGNAT, outbound-only"
