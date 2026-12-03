@@ -1,0 +1,106 @@
+name: kaizen-ingest
+
+on:
+  pull_request:
+    paths:
+      - "kubernetes/apps/kaizen-ingest/image/**"
+      - ".github/workflows/kaizen-ingest.yaml"
+  push:
+    branches: [main]
+    paths:
+      - "kubernetes/apps/kaizen-ingest/image/**"
+      - ".github/workflows/kaizen-ingest.yaml"
+  workflow_dispatch: {}
+
+# A run on main is never cancelled, so every merge gets its image.
+concurrency:
+  group: kaizen-ingest-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/pragalvaxfrez/kaizen-ingest
+  # Only main publishes. Pull requests and manual runs on other branches build only.
+  PUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+  CONTEXT: kubernetes/apps/kaizen-ingest/image
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: unit tests against PostgreSQL 18
+    runs-on: ubuntu-latest
+    services:
+      # Disposable server for this job only. The tests create a role without
+      # superuser rights and run every check as that role.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 30
+    env:
+      KAIZEN_TEST_ADMIN_URL: postgresql://postgres:ci-only@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - working-directory: ${{ env.CONTEXT }}
+        run: uv sync --locked
+      - working-directory: ${{ env.CONTEXT }}
+        run: uv run pytest -q
+
+  image:
+    name: build image (push on main)
+    needs: [test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Tag sha-<short commit>. Deployments pin the digest, never a tag.
+      - id: tag
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ env.CONTEXT }}
+          platforms: linux/amd64
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Print the pinned image reference
+        if: env.PUBLISH == 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          ref="${IMAGE}:${TAG}@${DIGEST}"
+          echo "$ref"
+          {
+            echo "### Image"
+            echo
+            echo "Pin this reference in kubernetes/apps/kaizen-ingest/deployment.yaml and migrate-job.yaml:"
+            echo
+            echo '```'
+            echo "$ref"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
