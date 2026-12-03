@@ -1,0 +1,23 @@
+[project]
+name = "kaizen-ingest"
+version = "0.1.0"
+description = "Authenticated append-only gateway that mirrors the Hermes planning log into Postgres on devata"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "psycopg[binary,pool]>=3.2",
+    "uvicorn>=0.32",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.3,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.16.0",
+    "pytest>=8.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
