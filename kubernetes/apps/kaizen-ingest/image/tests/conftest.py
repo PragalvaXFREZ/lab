@@ -1,8 +1,9 @@
 """Test fixtures. Tests need a real PostgreSQL server.
 
 KAIZEN_TEST_ADMIN_URL points at a superuser on a disposable server. Each test
-session creates a role without superuser rights and a database it owns, the
-same shape as production, so grant checks are real. All rows are synthetic.
+session creates the production shape: an owner role that owns the database and
+runs the migrations, and a gateway role that the app logs in as. Neither is a
+superuser, so grant checks are real. All rows are synthetic.
 """
 
 import hashlib
@@ -31,17 +32,21 @@ def database():
     if not admin_url:
         pytest.fail("set KAIZEN_TEST_ADMIN_URL to a superuser URL on a disposable PostgreSQL server")
     suffix = secrets.token_hex(4)
-    role, db, password = f"kaizen_test_{suffix}", f"kaizen_test_{suffix}", secrets.token_hex(16)
+    db = f"kaizen_test_{suffix}"
+    roles = {"owner": f"kaizen_test_{suffix}", "app": f"kaizen_test_{suffix}_app"}
+    urls = {}
     with psycopg.connect(admin_url, autocommit=True) as conn:
-        conn.execute(sql.SQL("create role {} login password {}").format(sql.Identifier(role), sql.Literal(password)))
-        conn.execute(sql.SQL("create database {} owner {}").format(sql.Identifier(db), sql.Identifier(role)))
-    app_url = make_conninfo(admin_url, user=role, password=password, dbname=db)
-    admin_db_url = make_conninfo(admin_url, dbname=db)
-    migrate(app_url, MIGRATIONS)
-    yield {"app": app_url, "admin": admin_db_url}
+        for key, role in roles.items():
+            password = secrets.token_hex(16)
+            conn.execute(sql.SQL("create role {} login password {}").format(sql.Identifier(role), sql.Literal(password)))
+            urls[key] = make_conninfo(admin_url, user=role, password=password, dbname=db)
+        conn.execute(sql.SQL("create database {} owner {}").format(sql.Identifier(db), sql.Identifier(roles["owner"])))
+    migrate(urls["owner"], MIGRATIONS, roles["app"])
+    yield {**urls, "app_role": roles["app"], "admin": make_conninfo(admin_url, dbname=db)}
     with psycopg.connect(admin_url, autocommit=True) as conn:
         conn.execute(sql.SQL("drop database {} with (force)").format(sql.Identifier(db)))
-        conn.execute(sql.SQL("drop role {}").format(sql.Identifier(role)))
+        for role in roles.values():
+            conn.execute(sql.SQL("drop role {}").format(sql.Identifier(role)))
 
 
 @pytest.fixture
