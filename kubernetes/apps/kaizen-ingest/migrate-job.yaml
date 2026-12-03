@@ -35,8 +35,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: migrate
-          # PLACEHOLDER: same reference as deployment.yaml.
-          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-PLACEHOLDER@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          # Same reference as deployment.yaml.
+          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-a21a205@sha256:d8c740b0076e8d4416b6a4c19103367473c49b181fbc11e2339fd9c95b20c160
           command: ["python", "-m", "kaizen_ingest.migrate"]
           env:
             # Role kaizen_ingest, owner of database kaizen.
