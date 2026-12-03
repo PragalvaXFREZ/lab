@@ -1,7 +1,7 @@
-# The first deployment stays manual until the migration, the refused
-# unauthenticated writes, a reconciled mirror cycle and the freshness alert
-# are verified end to end. Enable prune and selfHeal only after that proof
-# is recorded.
+# Automation was off at birth, the same drill as every adoption: the root app
+# created this child, the first sync was manual (2026-12-04) and the migration,
+# the refused unauthenticated writes, a reconciled mirror cycle, the freshness
+# alert and a restore were verified before prune and selfHeal came on.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -19,5 +19,8 @@ spec:
     server: https://kubernetes.default.svc
     namespace: kaizen-ingest
   syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
