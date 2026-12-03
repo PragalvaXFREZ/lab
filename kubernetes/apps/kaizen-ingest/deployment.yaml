@@ -43,8 +43,8 @@ spec:
       containers:
         - name: app
           # Pinned by digest. Each release changes this line and the one in migrate-job.yaml.
-          # PLACEHOLDER: replace with the reference that the kaizen-ingest workflow prints on main.
-          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-PLACEHOLDER@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          # The reference that the kaizen-ingest workflow printed on main.
+          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-a21a205@sha256:d8c740b0076e8d4416b6a4c19103367473c49b181fbc11e2339fd9c95b20c160
           ports:
             - name: http
               containerPort: 8000
