@@ -96,14 +96,28 @@ def test_bad_line_batches_are_refused_whole(client, admin, body, status):
     assert count(admin, "raw.line") == 0
 
 
+def test_lines_that_are_not_jsonb_are_stored_reconciled_and_counted(client, admin):
+    # raw is a byte copy of the file, so a blank, torn or non-standard line is
+    # kept and the manifest still matches. The gauge makes it visible.
+    raws = ("", '{"a":', '{"a": NaN}', '{"a": "x\\u0000y"}', '{"ok": 1}')
+    resp = client.post("/v1/lines", headers=HERMES, json=lines(rows=tuple((r, n) for n, r in enumerate(raws, 1))))
+    assert resp.json() == {"inserted": 5, "duplicate": 0, "conflict": 0}
+    manifest = {"source": "hermes-log", "files": [{"file": "log/notes.jsonl", "lines": 5, "sha256": file_sha(*raws)}]}
+    assert client.post("/v1/manifest", headers=HERMES, json=manifest).json()["reconciled"] is True
+    text = client.get("/metrics").text
+    assert 'kaizen_ingest_unparsed_lines{source="hermes-log"} 4' in text
+    assert 'kaizen_ingest_unparsed_lines{source="phone"} 0' in text
+
+
 def test_body_over_two_megabytes_is_refused(client, admin):
     big = lines(rows=(("x" * (2 * 1024 * 1024), 1),))
     assert client.post("/v1/lines", headers=HERMES, json=big).status_code == 413
     assert count(admin, "raw.line") == 0
 
 
-def test_not_json_is_refused(client, admin):
-    resp = client.post("/v1/lines", headers={**HERMES, "Content-Type": "application/json"}, content=b"{nope")
+@pytest.mark.parametrize("content", [b"{nope", b"[" * 200_000], ids=["not json", "nested too deep"])
+def test_not_json_is_refused(client, admin, content):
+    resp = client.post("/v1/lines", headers={**HERMES, "Content-Type": "application/json"}, content=content)
     assert resp.status_code == 400
 
 
@@ -159,9 +173,11 @@ def test_empty_file_reconciles_with_the_empty_hash(client, admin):
          {"file": "log/notes.jsonl", "have_lines": 2, "want_lines": 3}),
         ([{"file": "log/notes.jsonl", "lines": 2, "sha256": file_sha("a", "X")}], [],
          {"file": "log/notes.jsonl", "have_lines": 2, "want_lines": 2}),
-        ([], [{"path": "log/items.json", "sha256": "0" * 64}], {"path": "log/items.json", "have_sha256": None}),
+        ([{"file": "log/notes.jsonl", "lines": 2, "sha256": file_sha("a", "b")}],
+         [{"path": "log/items.json", "sha256": "0" * 64}], {"path": "log/items.json", "have_sha256": None}),
+        ([], [], {"file": "log/notes.jsonl", "have_lines": 2, "want_lines": None}),
     ],
-    ids=["missing line", "same count, other bytes", "doc never sent"],
+    ids=["missing line", "same count, other bytes", "doc never sent", "stored file not listed"],
 )
 def test_manifest_that_differs_does_not_reconcile(client, admin, files, docs, mismatch):
     client.post("/v1/lines", headers=HERMES, json=lines())
@@ -170,6 +186,35 @@ def test_manifest_that_differs_does_not_reconcile(client, admin, files, docs, mi
     assert len(resp["mismatches"]) == 1 and mismatch.items() <= resp["mismatches"][0].items()
     assert last_success(admin) is None
     assert admin.execute("select reconciled from raw.manifest").fetchone()[0] is False
+
+
+def test_stored_doc_not_listed_does_not_reconcile(client, admin):
+    client.put("/v1/docs", headers=HERMES, json={"source": "hermes-log", "path": "log/items.json", "raw": "{}"})
+    manifest = {"source": "hermes-log", "files": [{"file": "log/new.jsonl", "lines": 0, "sha256": file_sha()}]}
+    resp = client.post("/v1/manifest", headers=HERMES, json=manifest).json()
+    assert resp == {"reconciled": False, "mismatches": [
+        {"path": "log/items.json", "have_sha256": hashlib.sha256(b"{}").hexdigest(), "want_sha256": None}]}
+    assert last_success(admin) is None
+
+
+def test_manifest_that_lists_nothing_never_reconciles(client, admin):
+    resp = client.post("/v1/manifest", headers=HERMES, json={"source": "hermes-log"}).json()
+    assert resp == {"reconciled": False, "mismatches": []}
+    assert last_success(admin) is None
+    assert admin.execute("select reconciled from raw.manifest").fetchone()[0] is False
+
+
+@pytest.mark.parametrize(
+    "manifest",
+    [
+        {"source": "hermes-log", "files": [{"file": "a\u0000b", "lines": 0, "sha256": "0" * 64}]},
+        {"source": "hermes-log", "docs": [{"path": "../x.json", "sha256": "0" * 64}]},
+    ],
+    ids=["NUL in file", "path leaves the folder"],
+)
+def test_manifest_with_a_bad_path_is_refused(client, admin, manifest):
+    assert client.post("/v1/manifest", headers=HERMES, json=manifest).status_code == 422
+    assert all_raw_counts(admin) == 0
 
 
 def test_gap_in_line_numbers_does_not_reconcile(client, admin):
@@ -207,6 +252,7 @@ def test_inbox_acks_appended_duplicate_and_rejected(client, admin):
         (entry(body="text"), "body is not an object"),
         (entry(body={"t": "x" * 70000}), "too large"),
         (entry(body={"t": "nul\u0000"}), "contains a NUL character or invalid UTF-8"),
+        (entry(body={"t": json.loads("[" * 900 + "]" * 900)}), "nested too deep"),
     ],
 )
 def test_inbox_rejects_bad_entries_without_writing(client, admin, bad, reason):
@@ -216,13 +262,24 @@ def test_inbox_rejects_bad_entries_without_writing(client, admin, bad, reason):
     assert last_success(admin, "phone") is None
 
 
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity", "1e400"])
+def test_inbox_rejects_a_number_jsonb_cannot_hold_and_keeps_the_rest(client, admin, number):
+    good = json.dumps(entry())
+    bad = json.dumps(entry(id="01JTESTENTRY0002", body={"v": 0})).replace('"v": 0', f'"v": {number}')
+    resp = client.post("/v1/inbox", headers={**PHONE, "Content-Type": "application/json"},
+                       content=f'{{"entries": [{bad}, {good}]}}'.encode())
+    acks = resp.json()["acks"]
+    assert acks[0] == {"id": "01JTESTENTRY0002", "status": "rejected", "reason": "number is not finite"}
+    assert acks[1]["status"] == "appended"
+    assert count(admin, "raw.inbox") == 1
+
+
 # --- /metrics, /healthz, /readyz --------------------------------------------
 
 
 def test_last_success_comes_from_the_database_and_survives_a_restart(database, client, admin):
     assert "kaizen_ingest_last_success_timestamp_seconds{" not in client.get("/metrics").text
-    manifest = {"source": "hermes-log", "files": []}
-    client.post("/v1/manifest", headers=HERMES, json=manifest)
+    client.post("/v1/manifest", headers=HERMES, json={"source": "hermes-log", "files": [{"file": "log/new.jsonl", "lines": 0, "sha256": file_sha()}]})
     want = admin.execute("select extract(epoch from last_success) from raw.source_status").fetchone()[0]
     line = f'kaizen_ingest_last_success_timestamp_seconds{{source="hermes-log"}} {float(want)}'
     assert line in client.get("/metrics").text
@@ -249,6 +306,7 @@ def test_readyz_fails_without_the_database(database):
 
 
 # --- Grants: the gateway role cannot rewrite raw -----------------------------
+# The app logs in as the gateway role, which does not own the tables.
 
 
 @pytest.mark.parametrize(
@@ -261,17 +319,29 @@ def test_readyz_fails_without_the_database(database):
         "update raw.doc_version set raw = 'x'",
         "delete from raw.manifest",
         "delete from raw.source_status",
+        "drop table raw.manifest",
+        "alter table raw.line add column x int",
+        "create table raw.extra (x int)",
     ],
 )
-def test_gateway_role_cannot_delete_or_rewrite_raw(database, client, sql):
+def test_gateway_role_cannot_delete_rewrite_or_reshape_raw(database, client, sql):
     client.post("/v1/lines", headers=HERMES, json=lines())
     with psycopg.connect(database["app"]) as conn:
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute(sql)
 
 
+def test_gateway_role_cannot_grant_itself_delete(database, client, admin):
+    client.post("/v1/lines", headers=HERMES, json=lines())
+    with psycopg.connect(database["app"], autocommit=True) as conn:
+        conn.execute("grant delete, update on raw.line to current_user")  # PostgreSQL only warns
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("delete from raw.line")
+    assert count(admin, "raw.line") == 2
+
+
 def test_gateway_role_can_move_last_success(database, client):
-    client.post("/v1/manifest", headers=HERMES, json={"source": "hermes-log", "files": []})
+    client.post("/v1/manifest", headers=HERMES, json={"source": "hermes-log", "files": [{"file": "log/new.jsonl", "lines": 0, "sha256": file_sha()}]})
     with psycopg.connect(database["app"]) as conn:
         conn.execute("update raw.source_status set last_success = now()")
 

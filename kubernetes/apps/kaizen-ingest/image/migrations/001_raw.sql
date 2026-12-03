@@ -53,12 +53,6 @@ create table if not exists raw.source_status (
     last_success timestamptz not null
 );
 
--- The owner role runs the gateway. It keeps INSERT and SELECT on raw, and
--- UPDATE only on source_status. An owner can always grant itself a privilege
--- again, so this guards against a code mistake, not against the owner.
-do $$
-begin
-    execute format('revoke update, delete, truncate on raw.line, raw.doc_version, raw.inbox, raw.manifest from %I', current_user);
-    execute format('revoke delete, truncate on raw.source_status from %I', current_user);
-end
-$$;
+-- The owner role runs only the migrations. The gateway logs in as a second
+-- role that does not own these tables; migrate.py grants it INSERT and SELECT
+-- on raw, and UPDATE only on raw.source_status, after every run.

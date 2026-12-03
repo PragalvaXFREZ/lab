@@ -7,6 +7,7 @@ write endpoint belongs to one source; see README.md for the wire contract.
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 from collections import Counter
@@ -106,10 +107,20 @@ class ManifestFile(Strict):
     lines: int = Field(ge=0)
     sha256: str = Field(pattern=SHA256_HEX)
 
+    @field_validator("file")
+    @classmethod
+    def relative_file(cls, v: str) -> str:
+        return _check_relative_path(v)
+
 
 class ManifestDoc(Strict):
     path: str
     sha256: str = Field(pattern=SHA256_HEX)
+
+    @field_validator("path")
+    @classmethod
+    def relative_path(cls, v: str) -> str:
+        return _check_relative_path(v)
 
 
 class ManifestBody(Strict):
@@ -194,7 +205,7 @@ async def read_body(request: Request, source: str, model: type[BaseModel]):
     raw = b"".join(chunks)
     try:
         parsed = json.loads(raw)
-    except ValueError as e:
+    except (ValueError, RecursionError) as e:
         raise HTTPException(400, "body is not JSON") from e
     if isinstance(parsed, dict) and "source" in parsed and parsed["source"] != source:
         request.app.state.metrics.auth_failures["wrong_source"] += 1
@@ -232,6 +243,23 @@ FILE_STATE = """
 select count(*), coalesce(max(line_no), 0),
        sha256(convert_to(coalesce(string_agg(raw || E'\\n', '' order by line_no), ''), 'UTF8'))
 from raw.line where source = %s and file = %s
+"""
+
+# Stored files and docs that a manifest must list. A file or doc the server
+# holds but the manifest leaves out is a mismatch.
+STORED_FILES = """
+select file, count(*) from raw.line where source = %s and file <> all(%s::text[]) group by file order by file
+"""
+
+STORED_DOCS = """
+select distinct on (path) path, sha256 from raw.doc_version
+where source = %s and path <> all(%s::text[]) order by path, id desc
+"""
+
+# Lines that PostgreSQL cannot read as jsonb (blank, torn, NaN). They stay
+# stored, because raw is a byte copy, and the fact layer skips them.
+UNPARSED_LINES = """
+select source, count(*) from raw.line where not pg_input_is_valid(raw, 'jsonb') group by source
 """
 
 MARK_SUCCESS = """
@@ -343,7 +371,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 have = bytes(newest[0]).hex() if newest else None
                 if have != d.sha256:
                     mismatches.append({"path": d.path, "have_sha256": have, "want_sha256": d.sha256})
-            reconciled = not mismatches
+            listed_files = [f.file for f in body.files]
+            for file, count in await (await conn.execute(STORED_FILES, (source, listed_files))).fetchall():
+                mismatches.append({"file": file, "have_lines": count, "want_lines": None})
+            listed_docs = [d.path for d in body.docs]
+            for path, digest in await (await conn.execute(STORED_DOCS, (source, listed_docs))).fetchall():
+                mismatches.append({"path": path, "have_sha256": bytes(digest).hex(), "want_sha256": None})
+            # A manifest that lists nothing proves nothing, so it never reconciles.
+            reconciled = bool(body.files or body.docs) and not mismatches
             await conn.execute(
                 "insert into raw.manifest (source, body, reconciled) values (%s, %s, %s)",
                 (source, Jsonb(body.model_dump()), reconciled),
@@ -392,7 +427,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def metrics_endpoint():
         lines = []
         up = 1
-        status, verdicts = [], []
+        status, verdicts, unparsed = [], [], {}
         try:
             async with pool.connection(timeout=3) as conn:
                 status = await (await conn.execute(
@@ -401,6 +436,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 verdicts = await (await conn.execute(
                     "select distinct on (source) source, reconciled from raw.manifest order by source, id desc"
                 )).fetchall()
+                unparsed = dict(await (await conn.execute(UNPARSED_LINES)).fetchall())
         except Exception:
             up = 0
         lines += [
@@ -416,6 +452,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "# TYPE kaizen_ingest_last_manifest_reconciled gauge",
         ]
         lines += [f'kaizen_ingest_last_manifest_reconciled{{source="{s}"}} {int(r)}' for s, r in verdicts]
+        lines += [
+            "# HELP kaizen_ingest_unparsed_lines Stored lines that are not valid jsonb, read from the database.",
+            "# TYPE kaizen_ingest_unparsed_lines gauge",
+        ]
+        if up:
+            lines += [f'kaizen_ingest_unparsed_lines{{source="{s}"}} {unparsed.get(s, 0)}'
+                      for s in sorted(set(settings.token_hashes) | set(unparsed))]
         lines += ["# HELP kaizen_ingest_requests_total HTTP requests by route and status code.",
                   "# TYPE kaizen_ingest_requests_total counter"]
         lines += [f'kaizen_ingest_requests_total{{route="{p}",code="{c}"}} {n}' for (p, c), n in sorted(metrics.requests.items())]
@@ -435,26 +478,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return app
 
 
-def _bad_json_text(value) -> bool:
-    """True when a string anywhere in value cannot be stored in jsonb (NUL or lone surrogate)."""
+def _jsonb_problem(value) -> str | None:
+    """Why value cannot be stored in jsonb, or None.
+
+    json.loads accepts NaN, Infinity and numbers too large for a float (1e400
+    becomes inf); jsonb refuses them, as it refuses NUL and lone surrogates.
+    """
     if isinstance(value, str):
         try:
             value.encode("utf-8")
         except UnicodeEncodeError:
-            return True
-        return "\x00" in value
+            return "contains a NUL character or invalid UTF-8"
+        return "contains a NUL character or invalid UTF-8" if "\x00" in value else None
+    if isinstance(value, float):
+        return None if math.isfinite(value) else "number is not finite"
     if isinstance(value, dict):
-        return any(_bad_json_text(k) or _bad_json_text(v) for k, v in value.items())
-    if isinstance(value, list):
-        return any(_bad_json_text(v) for v in value)
-    return False
+        items = [x for kv in value.items() for x in kv]
+    elif isinstance(value, list):
+        items = value
+    else:
+        return None
+    return next((p for p in map(_jsonb_problem, items) if p), None)
 
 
 def inbox_reject_reason(entry) -> str | None:
     if not isinstance(entry, dict):
         return "entry is not an object"
-    if _bad_json_text(entry):
-        return "contains a NUL character or invalid UTF-8"
+    try:
+        problem = _jsonb_problem(entry)
+    except RecursionError:
+        return "nested too deep"
+    if problem:
+        return problem
     if len(json.dumps(entry, ensure_ascii=False).encode()) > MAX_ENTRY:
         return "too large"
     if not isinstance(entry.get("id"), str) or not ID_RE.match(entry["id"]):

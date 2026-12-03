@@ -12,12 +12,15 @@ on:
       - ".github/workflows/kaizen-ingest.yaml"
   workflow_dispatch: {}
 
+# A run on main is never cancelled, so every merge gets its image.
 concurrency:
   group: kaizen-ingest-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   IMAGE: ghcr.io/pragalvaxfrez/kaizen-ingest
+  # Only main publishes. Pull requests and manual runs on other branches build only.
+  PUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
   CONTEXT: kubernetes/apps/kaizen-ingest/image
 
 permissions:
@@ -63,7 +66,7 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GHCR
-        if: github.event_name != 'pull_request'
+        if: env.PUBLISH == 'true'
         uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
         with:
           registry: ghcr.io
@@ -79,13 +82,13 @@ jobs:
         with:
           context: ${{ env.CONTEXT }}
           platforms: linux/amd64
-          push: ${{ github.event_name != 'pull_request' }}
+          push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Print the pinned image reference
-        if: github.event_name != 'pull_request'
+        if: env.PUBLISH == 'true'
         env:
           TAG: ${{ steps.tag.outputs.tag }}
           DIGEST: ${{ steps.build.outputs.digest }}
