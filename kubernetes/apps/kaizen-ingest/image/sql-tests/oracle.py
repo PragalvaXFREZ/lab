@@ -2,7 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = ["psycopg[binary]>=3.2"]
 # ///
-"""Compare mart.counts with numbers Hermes produced itself. Exit 1 on any difference.
+"""Compare mart.counts with numbers Hermes produced itself. Exit 1 on any difference, and exit 1 when nothing was
+compared, when counts.tsv lacks a column of TSV_MAP, or when an --expect line has no column=value pair.
 
 Usage:
   uv run oracle.py POSTGRES_URL [--counts-tsv PATH] [--expect PATH]
@@ -66,13 +67,18 @@ def main() -> int:
     ap.add_argument("--counts-tsv")
     ap.add_argument("--expect")
     a = ap.parse_args()
-    out, bad = [], 0
+    out, bad, broken = [], 0, []
     with psycopg.connect(a.url) as conn, conn.cursor() as cur:
         study = cur.execute("select count(*) from mart.study_item").fetchone()[0]
         print(f"mart.study_item rows: {study}")
         if a.counts_tsv:
             with open(a.counts_tsv) as f:
-                weeks = list(csv.DictReader(f, delimiter="\t"))
+                reader = csv.DictReader(f, delimiter="\t")
+                weeks = list(reader)
+            missing = [t for t in ["monday", *TSV_MAP] if t not in (reader.fieldnames or [])]
+            if missing:
+                broken.append(f"{a.counts_tsv}: missing columns {', '.join(missing)}")
+                weeks = []
             print("\nweekly counts, as of now")
             print("iso_week\t" + "\t".join(SHOW))
             for w in weeks:
@@ -81,7 +87,7 @@ def main() -> int:
                 week = rows[0] if len(rows) == 1 else None
                 if week:
                     print(f"{week['iso_week']}\t" + "\t".join(str(week[c]) for c in SHOW))
-                want = {m: w[t] for t, m in TSV_MAP.items() if t in w}
+                want = {m: w[t] for t, m in TSV_MAP.items()}
                 bad += compare(f"week {w['iso_week']} (counts.tsv)", week, want, out)
         if a.expect:
             with open(a.expect) as f:
@@ -92,12 +98,19 @@ def main() -> int:
                     rows = counts(cur, day_from, day_to, None if as_of == "-" else as_of, grain == "week")
                     got = rows[0] if len(rows) == 1 else None
                     want = dict(p.split("=", 1) for p in pairs)
+                    if not want:
+                        broken.append(f"{a.expect}: line '{label}' has no column=value pair")
+                        continue
                     bad += compare(label, got, want, out)
     print("\ncheck\tcolumn\texpected\tgot\tresult")
     for r in out:
         print("\t".join(map(str, r)))
     print(f"\n{len(out) - bad} of {len(out)} equal, {bad} different")
-    return 1 if bad else 0
+    if not out:
+        broken.append("nothing was compared: no --counts-tsv or --expect, or the files held no checks")
+    for b in broken:
+        print(f"ERROR {b}")
+    return 1 if bad or broken else 0
 
 
 if __name__ == "__main__":

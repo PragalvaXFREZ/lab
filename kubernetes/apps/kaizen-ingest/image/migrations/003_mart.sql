@@ -2,7 +2,8 @@
 --
 -- No number is stored. Every function takes an optional as_of: only notes and messages whose own at stamp is at or
 -- before as_of count, so a published report can be reproduced later. Every output row of mart.counts carries the as_of it used (as_of_used).
--- Running this file again replaces every function and keeps the operator tables and their rows.
+-- Running this file again replaces every function and keeps the operator tables and their rows. After the first
+-- deploy a change goes in a new numbered file, as for 002_fact.sql.
 --
 -- The four invariants have no definition in the Hermes code. Each one below is a named, reversible choice.
 -- The counts behind each ratio are returned too, so another definition can be computed without a migration.
@@ -22,8 +23,9 @@ create table if not exists mart.standing_item (
 comment on table mart.standing_item is
     'Standing things: named once and done often without a daily plan. The drift invariant reports them apart. Loaded by an operator.';
 
--- One row per calendar day, from the first day in the log to the later of the last day in the log and the work day
--- of as_of (or now). Weekly and range totals are sums over these rows.
+-- One row per calendar day, from the first day with a note, message or check-in to the later of the last day in the
+-- log and the work day of as_of (or now). Weekly and range totals are sums over these rows. Days are built with date
+-- arithmetic, so the session time zone does not change them.
 create or replace function mart.day(as_of timestamptz default null)
 returns table (
     day date,
@@ -99,17 +101,20 @@ as $$
         from di
         group by di.day
     ),
-    bounds as (
-        select least((select min(day) from di), (select min(m.day) from fact.message m
-                     where as_of is null or m.at <= as_of)) as first_day,
+    -- materialized: the series reads first_day twice, and an inlined CTE would run its subqueries twice.
+    bounds as materialized (
+        select least((select min(n.day) from fact.note n
+                      where n.scope is distinct from 'week' and (as_of is null or n.at <= as_of)),
+                     (select min(m.day) from fact.message m where as_of is null or m.at <= as_of),
+                     (select min(day) from ck)) as first_day,
                greatest((select max(day) from di), fact.workday(coalesce(as_of, now()))) as last_day,
                fact.workday(coalesce(as_of, now())) as today
     )
-    select d::date,
-           d::date - (extract(isodow from d)::int - 1),
-           to_char(d, 'IYYY-"W"IW'),
-           d::date <= b.today,
-           coalesce(o.off <> '', false),
+    select d,
+           d - (extract(isodow from d)::int - 1),
+           to_char(d::timestamp, 'IYYY-"w"IW'),
+           d <= b.today,
+           coalesce(o.is_off, false),
            coalesce(p.rows, 0), coalesce(p.planned, 0), coalesce(p.done, 0), coalesce(p.partly, 0),
            coalesce(p.not_done, 0), coalesce(p.no_word, 0), coalesce(p.unplanned_done, 0),
            coalesce(p.unplanned_done_only, 0), coalesce(p.unplanned_any, 0), coalesce(p.unplanned_standing_done, 0),
@@ -122,17 +127,18 @@ as $$
            coalesce(m.typed_messages, 0),
            coalesce(c.checkins, 0)
     from bounds b
-    cross join generate_series(b.first_day, b.last_day, interval '1 day') as d
-    left join per_day p on p.day = d::date
-    left join fact.day_off(as_of) o on o.day = d::date
-    left join msg m on m.day = d::date
-    left join early e on e.day = d::date
-    left join ck c on c.day = d::date
+    cross join lateral (select b.first_day + g as d from generate_series(0, b.last_day - b.first_day) as g) s
+    left join per_day p on p.day = s.d
+    left join fact.day_off(as_of) o on o.day = s.d
+    left join msg m on m.day = s.d
+    left join early e on e.day = s.d
+    left join ck c on c.day = s.d
 $$;
 
 comment on function mart.day(timestamptz) is
     'Per calendar day: plan counts from fact.day_item, study flags, message and check-in facts. elapsed: the day '
-    'is at or before the work day of as_of (or now). Columns: planned, done, partly, not_done, no_word count planned '
+    'is at or before the work day of as_of (or now). iso_week is the Hermes week id, for example 2026-w47. '
+    'off: the latest non-null off value of the day is truthy as Python reads it. Columns: planned, done, partly, not_done, no_word count planned '
     'rows by final status (monthly.py:86-91). unplanned_done counts unplanned rows that ended done or partly, '
     'which is what Hermes calls unplanned done (weekly.py:254-257, monthly.py:92); unplanned_done_only counts done '
     'only; unplanned_any counts any status.';

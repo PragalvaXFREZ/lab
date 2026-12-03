@@ -41,9 +41,10 @@ class Log:
     def __init__(self, cur):
         self.cur, self.n = cur, {}
 
-    def add(self, file: str, row: dict):
+    def add(self, file: str, row):
+        """Append one line. A dict is written as JSON; a str is written as is (a blank or torn line)."""
         n = self.n[file] = self.n.get(file, 0) + 1
-        raw = json.dumps(row, ensure_ascii=False)
+        raw = row if isinstance(row, str) else json.dumps(row, ensure_ascii=False)
         self.cur.execute(
             "insert into raw.line (source, file, line_no, raw, sha256) values ('hermes-log', %s, %s, %s, %s)",
             (file, n, raw, hashlib.sha256(raw.encode()).digest()),
@@ -59,6 +60,15 @@ class Log:
         if voice:
             row |= {"source": "voice", "slot": slot or "talk"}
         self.add("log/messages.jsonl", row)
+
+    def checkin(self, day, at, slot="plan"):
+        self.add("log/checkins.jsonl", {"at": at, "day": day, "slot": slot, "posted": True, "text": "x"})
+
+    def doc(self, path, raw: str):
+        self.cur.execute(
+            "insert into raw.doc_version (source, path, raw, sha256) values ('hermes-log', %s, %s, %s)",
+            (path, raw, hashlib.sha256(raw.encode()).digest()),
+        )
 
 
 def day_items(cur, as_of=None):
@@ -143,6 +153,7 @@ def scenario_rules(cur):
     check("as_of cut drops rows from later notes", (sat, "g") in day_items(cur, cut), False)
 
     w = week(cur, mon)
+    check("week id is the Hermes id, lower case", w["iso_week"], "2025-w02")
     check("week counts", {k: w[k] for k in ("planned", "done", "partly", "not_done", "no_word", "unplanned_done",
                                             "unplanned_done_only", "unplanned_any", "rows", "done_or_partly_all")},
           {"planned": 6, "done": 2, "partly": 2, "not_done": 1, "no_word": 1, "unplanned_done": 1,
@@ -165,6 +176,71 @@ def scenario_rules(cur):
     check("work day turns at 05:00 Kathmandu", tuple(map(str, cur.fetchone())), ("2030-01-07", "2030-01-08"))
 
 
+def scenario_unparsed(cur):
+    """raw keeps a blank or torn line as sent. The fact layer skips it, lists it, and the counts do not change."""
+    log, d = Log(cur), "2025-02-03"
+    log.note(d, ts(d, "06:00"), [("a", "planned"), ("b", "planned")])  # 1
+    log.add("log/notes.jsonl", "")                                       # 2 blank
+    log.add("log/notes.jsonl", '{"at": "2025-02-03T07:00:00+05:45", "day": "2025-02-0')  # 3 torn
+    log.note(d, ts(d, "21:00"), [("a", "done"), ("c", "partly")])      # 4
+    log.msg(d, ts(d, "21:30"))
+    log.add("log/messages.jsonl", "   ")
+    log.add("log/messages.jsonl", json.dumps({"id": "x", "at": ts(d, "21:40"), "day": d, "text": "a\u0000b"}))
+    log.doc("log/items.json", json.dumps({"a": {"name": "A", "first_seen": d}}))
+    log.doc("log/items.json", '{"a": {"name": ')                          # newer version, torn
+    cur.execute("select file, line_no from fact.unparsed_line order by file, line_no")
+    check("blank, torn and \\u0000 lines are listed in fact.unparsed_line", cur.fetchall(),
+          [("log/messages.jsonl", 2), ("log/messages.jsonl", 3), ("log/notes.jsonl", 2), ("log/notes.jsonl", 3)])
+    check("fact.note skips them", [r[0] for r in cur.execute("select line_no from fact.note order by 1").fetchall()], [1, 4])
+    w = week(cur, d)
+    check("counts with a blank and a torn line between two notes",
+          {k: w[k] for k in ("planned", "done", "no_word", "unplanned_done", "rows", "typed_messages")},
+          {"planned": 2, "done": 1, "no_word": 1, "unplanned_done": 1, "rows": 3, "typed_messages": 1})
+    check("the fold equals planlog.day_state on the parsed notes", day_items(cur),
+          reference_fold([(d, None, [("a", "planned"), ("b", "planned")]), (d, None, []), (d, None, []),
+                          (d, None, [("a", "done"), ("c", "partly")])]))
+    check("fact.doc keeps the newest version that parses", cur.execute("select name from fact.item").fetchall(), [("A",)])
+
+
+def scenario_python_values(cur):
+    """off counts by Python truthiness of the latest non-null value; a null status behaves as planlog.day_state."""
+    log = Log(cur)
+    days = [str(date(2025, 4, 7) + timedelta(days=i)) for i in range(7)]  # Monday to Sunday
+    offs = ["trip", False, 0, [], {}, True, 1]
+    for d, value in zip(days, offs):
+        log.note(d, ts(d, "08:00"), [], off=value)
+    log.note(days[0], ts(days[0], "09:00"), [], off=None)                  # null does not replace "trip"
+    log.note(days[5], ts(days[5], "09:00"), [], off="")                    # later "" replaces true: not off
+    cur.execute("select day::text, is_off from fact.day_off() order by day")
+    want = {d: bool(v) for d, v in zip(days, offs)} | {days[5]: False}
+    check("off follows Python truthiness, latest non-null value wins", dict(cur.fetchall()), want)
+    check("off days in the week", week(cur, days[0])["off_days"], sum(want.values()))
+    log.note(days[1], ts(days[1], "10:00"), [("n", None), ("p", "planned")])
+    log.note(days[1], ts(days[1], "11:00"), [("p", None)])
+    rows = day_items(cur)
+    check("null status first: kept, unplanned", rows[(days[1], "n")], (False, True, None, 10, 10))
+    check("null status after planned: kept, planned, no unplanned flag", rows[(days[1], "p")], (True, False, None, 10, 11))
+
+
+def scenario_time_zone(cur):
+    """A session zone whose DST change skips midnight (America/Havana, 9 March 2025) keeps every day."""
+    log = Log(cur)
+    log.note("2025-03-03", ts("2025-03-03", "06:00"), [("a", "planned")])
+    log.note("2025-03-16", ts("2025-03-16", "06:00"), [("b", "planned")])
+    log.checkin("2025-02-26", ts("2025-02-26", "08:00"))
+    as_of = ts("2025-03-16", "12:00")
+    cols = "period_start, period_end, iso_week, days, planned, checkins"
+    cur.execute("set timezone = 'UTC'")
+    utc = cur.execute(f"select {cols} from mart.counts(as_of => %s::timestamptz)", (as_of,)).fetchall()
+    cur.execute("set timezone = 'America/Havana'")
+    havana = cur.execute(f"select {cols} from mart.counts(as_of => %s::timestamptz)", (as_of,)).fetchall()
+    cur.execute("set timezone = 'UTC'")
+    check("Havana DST session zone gives the same weeks as UTC", havana, utc)
+    check("week with the DST change keeps its last day", [r[:5] for r in utc if r[2] == "2025-w11"],
+          [(date(2025, 3, 10), date(2025, 3, 16), "2025-w11", 7, 1)])
+    check("a check-in before the first note is counted", [r[5] for r in utc if r[2] == "2025-w09"], [1])
+
+
 def scenario_work_merge(cur):
     log = Log(cur)
     log.add("log/work.jsonl", {"day": "2030-01-07", "session": "s1", "kind": "thread", "from": "09:00", "to": "09:30", "acts": 3})
@@ -177,7 +253,7 @@ def scenario_work_merge(cur):
 def scenario_random(cur, seed=7, n=400):
     rng = random.Random(seed)
     days = [str(date(2030, 3, 1) + timedelta(days=i)) for i in range(10)]
-    statuses = ["planned", "planned", "done", "partly", "not_done", "dropped"]
+    statuses = ["planned", "planned", "done", "partly", "not_done", "dropped", None]
     notes, log = [], Log(cur)
     for i in range(n):
         day = rng.choice(days)
@@ -205,7 +281,8 @@ def main() -> int:
         a.execute(f"create database {name}")
     try:
         url = make_conninfo(**(conninfo_to_dict(admin) | {"dbname": name}))
-        for scenario in (scenario_rules, scenario_work_merge, scenario_random):
+        for scenario in (scenario_rules, scenario_unparsed, scenario_python_values, scenario_time_zone,
+                         scenario_work_merge, scenario_random):
             with psycopg.connect(url, autocommit=True) as conn:
                 conn.execute("drop schema if exists raw, fact, mart cascade")
                 apply_migrations(conn)
