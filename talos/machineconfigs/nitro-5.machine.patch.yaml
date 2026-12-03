@@ -7,7 +7,7 @@ machine:
     node.longhorn.io/create-default-disk: "true"
   install:
     disk: /dev/nvme0n1
-    image: factory.talos.dev/metal-installer/6da7b4e2db4c4bdf73bf98fcdcb689b2abb21567c57082a8413742b96851ee33:v1.12.11
+    image: factory.talos.dev/metal-installer/65029c1c5bd8246ac7598e17066308059df50bc7e751040850c6ea3a05ee1bb4:v1.12.11
     wipe: false
   kubelet:
     nodeIP:
