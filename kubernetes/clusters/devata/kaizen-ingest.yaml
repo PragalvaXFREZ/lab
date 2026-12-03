@@ -1,0 +1,23 @@
+# The first deployment stays manual until the migration, the refused
+# unauthenticated writes, a reconciled mirror cycle and the freshness alert
+# are verified end to end. Enable prune and selfHeal only after that proof
+# is recorded.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kaizen-ingest
+  namespace: argocd
+  labels:
+    devata.pragalva.me/tier: workload
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/PragalvaXFREZ/lab.git
+    targetRevision: main
+    path: kubernetes/apps/kaizen-ingest
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kaizen-ingest
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

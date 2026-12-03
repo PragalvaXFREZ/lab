@@ -1,0 +1,51 @@
+# Silent at rest: the ProBook mirror reconciles every 5 minutes. The rules
+# watch source hermes-log only. The phone source carries nothing yet, so a
+# phone rule would fire at once; add one when the phone sends daily.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kaizen-ingest
+  namespace: kaizen-ingest
+spec:
+  groups:
+    - name: kaizen-ingest
+      rules:
+        - alert: KaizenIngestStale
+          # The timestamp is read from the database at scrape time, so a pod
+          # restart does not reset it.
+          expr: >-
+            (time() - kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}) > 1200
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: The Hermes log mirror has not reconciled for 20 minutes
+            description: >-
+              No mirror cycle from the ProBook has reconciled with the kaizen database for more than
+              20 minutes. Either the mirror timer stopped, the ProBook cannot reach ingest.lab.pragalva.me,
+              or the manifest does not match the stored rows (see kaizen_ingest_last_manifest_reconciled).
+        - alert: KaizenIngestNoSuccessSeries
+          # Absent when the gateway is down, cannot read the database, or no
+          # cycle has ever reconciled.
+          expr: >-
+            absent(kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"})
+          for: 20m
+          labels:
+            severity: warning
+          annotations:
+            summary: No last-success time for the Hermes log mirror
+            description: >-
+              Prometheus has no kaizen_ingest_last_success_timestamp_seconds for hermes-log. The gateway is
+              not scraped, cannot read the database (kaizen_ingest_database_up), or the mirror has never
+              reconciled a cycle.
+        - alert: KaizenIngestConflict
+          expr: >-
+            increase(kaizen_ingest_conflicts_total{source="hermes-log"}[1h]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: A Hermes log line changed after it was mirrored
+            description: >-
+              The gateway refused at least one line whose (file, line_no) is stored with another hash. The
+              log files are append-only, so a changed line means a rewrite on the ProBook. Nothing was written;
+              compare the file with raw.line before you act.

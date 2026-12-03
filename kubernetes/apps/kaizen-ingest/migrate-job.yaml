@@ -1,0 +1,57 @@
+# Applies image/migrations/*.sql before the new app version starts.
+# It is an Argo CD Sync hook in wave 1: after the SealedSecrets (wave 0) and
+# before the Deployment (wave 2). It runs on every sync; files already applied
+# are skipped. Keep the image identical to deployment.yaml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kaizen-ingest-migrate
+  namespace: kaizen-ingest
+  labels:
+    app.kubernetes.io/name: kaizen-ingest-migrate
+    app.kubernetes.io/part-of: kaizen-ingest
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kaizen-ingest-migrate
+        app.kubernetes.io/part-of: kaizen-ingest
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: talos-lqv-w4u
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          # PLACEHOLDER: same reference as deployment.yaml.
+          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-PLACEHOLDER@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: ["python", "-m", "kaizen_ingest.migrate"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: kaizen-ingest-db
+                  key: DATABASE_URL
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

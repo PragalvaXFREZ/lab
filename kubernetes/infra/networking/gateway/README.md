@@ -6,15 +6,19 @@ The Gateway uses the `metallb.universe.tf` annotation prefix required by the ins
 
 The Gateway routes to the `kps-grafana`, `hubble-ui`, and `infra-portal` Services through explicit cross-namespace grants. The infra-portal grant lives beside the workload in `kubernetes/apps/infra-portal/`, so it is created with its namespace; infra-portal is ClusterIP only and has no `.lab` DNS record, so it is reached through the tunnel. The Grafana and Hubble LoadBalancer types and direct addresses stay unchanged as the compatibility and rollback path.
 
+`ingest.lab.pragalva.me` has its own HTTPS listener, `https-ingest`, and its own certificate, `kaizen-ingest-tls` (`certificate-ingest.yaml`), so it never reissues `lan-services-tls`. The HTTPRoute sends `/v1/`, `/healthz` and `/readyz` to the `kaizen-ingest` Service; `/metrics` is not routed. The grant lives in `kubernetes/apps/kaizen-ingest/`. The name has no DNS record: LAN clients pin the address, for example `curl --resolve ingest.lab.pragalva.me:443:192.168.1.244`. See [ADR 0010](../../../../docs/decisions/0010-kaizen-ingest-gateway.md).
+
 ## Verification
 
 ```bash
 kubectl -n gateway-system get gateway,httproute,certificate
 kubectl -n monitoring get referencegrant allow-grafana-route
 kubectl -n kube-system get referencegrant allow-hubble-route
+kubectl -n kaizen-ingest get referencegrant allow-kaizen-ingest-route
 curl -I http://grafana.lab.pragalva.me
 curl -I https://grafana.lab.pragalva.me
 curl -I https://hubble.lab.pragalva.me
+curl -sS --resolve ingest.lab.pragalva.me:443:192.168.1.244 https://ingest.lab.pragalva.me/healthz
 ```
 
 The HTTP request must redirect to HTTPS, every HTTPS request must validate without `--insecure`, and all route conditions must be `Accepted=True` and `ResolvedRefs=True`.

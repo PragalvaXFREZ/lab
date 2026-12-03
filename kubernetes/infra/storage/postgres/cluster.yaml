@@ -70,6 +70,12 @@ spec:
           - pg_read_all_data
         passwordSecret:
           name: postgres-backup-role
+      # Owner of the kaizen database; the kaizen-ingest gateway logs in as it.
+      - name: kaizen_ingest
+        ensure: present
+        login: true
+        passwordSecret:
+          name: kaizen-ingest-role
 
   storage:
     storageClass: local-path

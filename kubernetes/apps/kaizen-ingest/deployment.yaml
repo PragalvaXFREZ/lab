@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kaizen-ingest
+  namespace: kaizen-ingest
+  labels:
+    app.kubernetes.io/name: kaizen-ingest
+    app.kubernetes.io/part-of: kaizen-ingest
+  annotations:
+    # Wave 2: starts after the migration hook (wave 1) has succeeded.
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kaizen-ingest
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kaizen-ingest
+        app.kubernetes.io/part-of: kaizen-ingest
+      annotations:
+        # Environment variables from Secrets are read only at start. Bump this
+        # value in the same change that rotates a Secret, to roll the pods.
+        kaizen-ingest.pragalva.me/secrets-revision: "1"
+    spec:
+      # Next to the shared PostgreSQL primary (ADR 0008).
+      nodeSelector:
+        kubernetes.io/hostname: talos-lqv-w4u
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # Pinned by digest. Each release changes this line and the one in migrate-job.yaml.
+          # PLACEHOLDER: replace with the reference that the kaizen-ingest workflow prints on main.
+          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-PLACEHOLDER@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: kaizen-ingest-db
+                  key: DATABASE_URL
+            # sha256 of each source's bearer token, hex. The tokens are not in the cluster.
+            - name: TOKEN_SHA256_HERMES_LOG
+              valueFrom:
+                secretKeyRef:
+                  name: kaizen-ingest-tokens
+                  key: TOKEN_SHA256_HERMES_LOG
+            - name: TOKEN_SHA256_PHONE
+              valueFrom:
+                secretKeyRef:
+                  name: kaizen-ingest-tokens
+                  key: TOKEN_SHA256_PHONE
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          # Liveness never touches the database.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 96Mi
+            limits:
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kaizen-ingest
+  namespace: kaizen-ingest
+  labels:
+    app.kubernetes.io/name: kaizen-ingest
+    app.kubernetes.io/part-of: kaizen-ingest
+spec:
+  selector:
+    app.kubernetes.io/name: kaizen-ingest
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

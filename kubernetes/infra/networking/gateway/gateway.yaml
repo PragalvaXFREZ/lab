@@ -28,3 +28,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
+    # Own listener and certificate for the ingest hostname, so adding it does
+    # not reissue the shared lan-services-tls certificate. A listener with a
+    # hostname wins over the catch-all https listener for that name (SNI).
+    - name: https-ingest
+      protocol: HTTPS
+      port: 443
+      hostname: ingest.lab.pragalva.me
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ""
+            kind: Secret
+            name: kaizen-ingest-tls
+      allowedRoutes:
+        namespaces:
+          from: Same

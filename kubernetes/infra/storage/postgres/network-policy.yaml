@@ -46,6 +46,18 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    # The kaizen-ingest gateway and its migration job (database kaizen).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kaizen-ingest
+            app.kubernetes.io/name: kaizen-ingest
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kaizen-ingest
+            app.kubernetes.io/name: kaizen-ingest-migrate
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
