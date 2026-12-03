@@ -1,15 +1,15 @@
-# Talos Image Factory schematic for storage-capable Intel bare-metal workers.
-# NetBird runs as a Talos extension service so recovery access does not depend
-# on Kubernetes, the CNI, or another machine on the LAN.
+# Talos Image Factory schematic for storage-capable Intel bare-metal nodes.
+# Tailscale runs as a Talos extension service so recovery access does not
+# depend on Kubernetes, the CNI, or another machine on the LAN.
 customization:
   systemExtensions:
     officialExtensions:
       - siderolabs/intel-ucode
       - siderolabs/iscsi-tools
-      - siderolabs/netbird
+      - siderolabs/tailscale
       - siderolabs/util-linux-tools
 
 # Derived schematic ID:
-# f141fc2a08d5a459a80d871faa48d7dc92bc354e4faf6cdbafe1cc0fac717991
+# 012427dcde4d2c4eff11f55adf2f20679292fcdffb76b5700dd022c813908b07
 # Upstream installer:
-# factory.talos.dev/metal-installer/f141fc2a08d5a459a80d871faa48d7dc92bc354e4faf6cdbafe1cc0fac717991:v1.12.11
+# factory.talos.dev/metal-installer/012427dcde4d2c4eff11f55adf2f20679292fcdffb76b5700dd022c813908b07:v1.12.11

@@ -1,16 +1,16 @@
 # Talos Image Factory schematic for the Acer Nitro 5 worker.
 # The NVIDIA LTS extension resolves to the branch supported by the selected
-# Talos release. NetBird runs below Kubernetes for independent recovery access.
+# Talos release. Tailscale runs below Kubernetes for independent recovery access.
 customization:
   systemExtensions:
     officialExtensions:
       - siderolabs/nonfree-kmod-nvidia-lts
       - siderolabs/nvidia-container-toolkit-lts
       - siderolabs/iscsi-tools
-      - siderolabs/netbird
+      - siderolabs/tailscale
       - siderolabs/util-linux-tools
 
 # Derived schematic ID:
-# 6da7b4e2db4c4bdf73bf98fcdcb689b2abb21567c57082a8413742b96851ee33
+# 65029c1c5bd8246ac7598e17066308059df50bc7e751040850c6ea3a05ee1bb4
 # Upstream installer:
-# factory.talos.dev/metal-installer/6da7b4e2db4c4bdf73bf98fcdcb689b2abb21567c57082a8413742b96851ee33:v1.12.11
+# factory.talos.dev/metal-installer/65029c1c5bd8246ac7598e17066308059df50bc7e751040850c6ea3a05ee1bb4:v1.12.11
