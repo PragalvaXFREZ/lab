@@ -113,7 +113,7 @@ $$;
 comment on function fact.day_off(timestamptz) is
     'The latest non-null off value per day among notes at or before as_of (planlog.py:121-122).';
 
--- log/messages.jsonl: his words. Typed messages and voice turns.
+-- log/messages.jsonl: what the person wrote or said. Typed messages and voice turns.
 create or replace view fact.message as
 select l.line_no,
        j ->> 'id' as id,
