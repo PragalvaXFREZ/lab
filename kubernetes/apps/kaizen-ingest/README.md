@@ -132,5 +132,5 @@ curl -sS -o /dev/null -w '%{http_code}\n' --resolve ingest.lab.pragalva.me:443:1
 
 ## Rollback
 
-Delete the Application (it has no automated sync), then revert the pull request. The `kaizen` database stays: the
+Revert the pull requests that added the app, the route and the Application. Argo CD then prunes the app (automated sync with prune is on). The `kaizen` database stays: the
 `Database` resource has `databaseReclaimPolicy: retain` and Argo CD never prunes it.

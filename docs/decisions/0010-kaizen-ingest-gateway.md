@@ -29,7 +29,7 @@ Run `kaizen-ingest`, a small HTTP gateway in its own namespace, in front of a `k
 - `/metrics` is not routed on the Gateway. Only Prometheus can reach it.
 - Network policy admits only the Gateway and Prometheus to the gateway pod. A pod in another namespace cannot reach the pod or its Service directly, but it can reach the LAN Gateway address like any LAN client, and there it needs a token.
 
-The ProBook holds exactly one devata credential: the `hermes-log` token, in a file readable only by the `hermes` user. That token can:
+The ProBook holds exactly one devata credential: the `hermes-log` token, in `/etc/kaizen-mirror/token`, owned by root with mode 600. systemd gives it to the `kaizen-mirror` service user as a credential; the `hermes` user cannot read it. That token can:
 
 - append lines and new document versions for source `hermes-log`, and send its manifest, through `ingest.lab.pragalva.me` only.
 
