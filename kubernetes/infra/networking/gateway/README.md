@@ -4,7 +4,7 @@ The Cilium Gateway API terminates public ACME certificates for Grafana, Hubble, 
 
 The Gateway uses the `metallb.universe.tf` annotation prefix required by the installed MetalLB `v0.14.5` controller.
 
-The Gateway routes to the `kps-grafana`, `hubble-ui`, and `infra-portal` Services through explicit cross-namespace grants. The infra-portal grant lives beside the workload in `kubernetes/apps/infra-portal/`, so it is created with its namespace; infra-portal is ClusterIP only and has no `.lab` DNS record, so it is reached through the tunnel. The Grafana and Hubble LoadBalancer types and direct addresses stay unchanged as the compatibility and rollback path.
+The Gateway routes to the `kps-grafana`, `hubble-ui`, and `infra-portal` Services through explicit cross-namespace grants. The infra-portal grant lives beside the workload in `kubernetes/apps/infra-portal/`, so it is created with its namespace; infra-portal is ClusterIP only and has no `.lab` DNS record, so it is reached through the tunnel. Grafana keeps its LoadBalancer address, `192.168.1.242`, as the compatibility and rollback path. The `hubble-ui` Service is ClusterIP only: on the LAN, Hubble is reached through `hubble.lab.pragalva.me` on the Gateway.
 
 `ingest.lab.pragalva.me` has its own HTTPS listener, `https-ingest`, and its own certificate, `kaizen-ingest-tls` (`certificate-ingest.yaml`), so it never reissues `lan-services-tls`. The listener was added only after that Secret existed: a listener that points at a missing Secret can affect the shared 443 listener. The HTTPRoute sends `/v1/`, `/healthz` and `/readyz` to the `kaizen-ingest` Service; `/metrics` is not routed. The grant lives in `kubernetes/apps/kaizen-ingest/`. The name has no DNS record: LAN clients pin the address, for example `curl --resolve ingest.lab.pragalva.me:443:192.168.1.244`. See [ADR 0010](../../../../docs/decisions/0010-kaizen-ingest-gateway.md).
 
@@ -26,4 +26,4 @@ The HTTP request must redirect to HTTPS, every HTTPS request must validate witho
 
 ## Rollback
 
-Revert the Gateway manifests and `gatewayAPI.enabled` value through Git. Remove the DNS records after Argo reconciles the revert. Grafana remains reachable at `http://192.168.1.242` and Hubble remains reachable at `http://192.168.1.243` throughout the migration.
+Revert the Gateway manifests and `gatewayAPI.enabled` value through Git. Remove the DNS records after Argo reconciles the revert. Grafana remains reachable at `http://192.168.1.242` throughout. Hubble has no direct address; while the Gateway is down, use `kubectl -n kube-system port-forward svc/hubble-ui 12000:80`.
