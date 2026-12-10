@@ -51,7 +51,8 @@ for path in $changed; do
     */hermes-vm-wall.service) ssh "$HOST" 'systemctl daemon-reload && systemctl reload-or-restart hermes-vm-wall.service' ;;
     */hermes-vm-wall.nft) ssh "$HOST" 'systemctl reload hermes-vm-wall.service' ;;
     */logind.conf.d/*) ssh "$HOST" 'systemctl kill -s HUP systemd-logind' ;;
-    */snippets/hermes-workshop.yaml) echo "note: VM 101 treats its next boot as a first boot and makes new SSH host keys." ;;
+    */sshd_config.d/*) ssh "$HOST" 'sshd -t && systemctl reload ssh' ;;
+    */snippets/hermes-workshop.yaml) echo "note: VM 101 treats its next boot as a first boot and reruns its package and Playwright steps." ;;
   esac
 done
 

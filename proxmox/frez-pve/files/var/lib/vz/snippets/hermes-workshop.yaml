@@ -16,6 +16,9 @@ users:
     shell: /bin/bash
     lock_passwd: true
 ssh_pwauth: false
+# Keep the SSH host keys when this file changes. A changed file gives the VM a new
+# cloud-init instance ID, and the default would make new keys on that boot.
+ssh_deletekeys: false
 disable_root: true
 package_update: true
 package_upgrade: true
@@ -41,6 +44,11 @@ packages:
   - jq
   - libatomic1
 write_files:
+  - path: /etc/tigervnc/vncserver-config-mandatory
+    permissions: "0644"
+    content: |
+      $localhost = "yes";
+      1;
   - path: /etc/profile.d/playwright.sh
     permissions: "0644"
     content: |
