@@ -35,6 +35,7 @@ The policy must be in place before you enroll a node.
 | --- | --- |
 | `talos-lqv-w4u` | `192.168.1.9` |
 | `talos-opt-7040` | `192.168.1.10` |
+| `talos-frez-vm` | `192.168.1.21` |
 
 `enroll.sh` runs on macOS. It checks that the address belongs to the named node, then patches the machine configuration without a reboot. Set `TALOSCTL` to a `talosctl` v1.12.11 binary if the default `talosctl` is another version.
 
