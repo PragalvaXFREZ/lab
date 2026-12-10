@@ -1,0 +1,49 @@
+# Default deny for every pod in the namespace, present and future. The policy
+# after it allows only the flows in README.md.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny
+  namespace: otel-collector
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: otel-collector
+  namespace: otel-collector
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: opentelemetry-collector
+      app.kubernetes.io/instance: otel-collector
+  ingress:
+    # The Cilium Gateway forwards requests with the reserved ingress identity.
+    # The HTTPRoute sends only the three OTLP/HTTP paths.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "4318"
+              protocol: TCP
+    # Prometheus scrapes the Hermes metrics and the collector's own metrics.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8888"
+              protocol: TCP
+            - port: "8889"
+              protocol: TCP
+            - port: "8890"
+              protocol: TCP
+  # The collector stores nothing and sends nothing, so it has no egress.
+  egress:
+    - {}

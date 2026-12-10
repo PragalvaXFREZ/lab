@@ -1,0 +1,40 @@
+# Three endpoints on the collector Service: hermes-state serves the Hermes
+# gauges, hermes-events the counters derived from Hermes events, metrics the
+# collector's own metrics. Labels pushed through OTLP never override scrape
+# labels (honorLabels stays false), so a pushed series cannot pose as another
+# job, namespace or pod. The keep rules and the limits bound what a holder of
+# the token can add to Prometheus: past a limit the scrape fails as a whole,
+# the Hermes series disappear, and HermesTelemetrySilent fires.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: otel-collector
+  namespace: otel-collector
+  labels:
+    app.kubernetes.io/name: opentelemetry-collector
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opentelemetry-collector
+      app.kubernetes.io/instance: otel-collector
+  sampleLimit: 4000
+  labelLimit: 30
+  labelValueLengthLimit: 200
+  endpoints:
+    - port: hermes-state
+      interval: 30s
+      scrapeTimeout: 10s
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: hermes_.*
+          action: keep
+    - port: hermes-events
+      interval: 30s
+      scrapeTimeout: 10s
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: hermes_.*
+          action: keep
+    - port: metrics
+      interval: 30s
+      scrapeTimeout: 10s

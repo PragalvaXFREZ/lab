@@ -1,0 +1,34 @@
+# The first deployment stays manual until refused unauthenticated pushes, a
+# Hermes push that lands in Prometheus and the silence alert are verified end
+# to end. Enable prune and selfHeal only after that proof is recorded.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: otel-collector
+  namespace: argocd
+  labels:
+    devata.pragalva.me/tier: platform
+spec:
+  project: default
+  sources:
+    - repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+      chart: opentelemetry-collector
+      targetRevision: 0.184.3
+      helm:
+        valueFiles:
+          - $values/kubernetes/infra/observability/otel-collector/values.yaml
+    - repoURL: https://github.com/PragalvaXFREZ/lab.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/PragalvaXFREZ/lab.git
+      targetRevision: main
+      path: kubernetes/infra/observability/otel-collector/resources
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: otel-collector
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: restricted

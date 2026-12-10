@@ -1,0 +1,242 @@
+# OpenTelemetry Collector for Hermes telemetry. See README.md and ADR 0012.
+#
+# One replica on talos-frez-vm. It accepts OTLP/HTTP with a bearer token,
+# keeps only signals shaped like the Hermes gateway monitoring plane, turns
+# Hermes events (spans) and diagnostics (logs) into counters and a cron
+# duration histogram, and serves every metric for Prometheus to scrape. It
+# stores nothing itself and opens no outbound connection.
+mode: deployment
+fullnameOverride: otel-collector
+
+image:
+  repository: otel/opentelemetry-collector-contrib
+command:
+  name: otelcol-contrib
+
+nodeSelector:
+  kubernetes.io/hostname: talos-frez-vm
+
+# The collector never calls the Kubernetes API.
+serviceAccount:
+  automountServiceAccountToken: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# The chart sets GOMEMLIMIT to 80% of the memory limit.
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    memory: 192Mi
+
+ports:
+  otlp:
+    enabled: false
+  otlp-http:
+    enabled: true
+  jaeger-compact:
+    enabled: false
+  jaeger-thrift:
+    enabled: false
+  jaeger-grpc:
+    enabled: false
+  zipkin:
+    enabled: false
+  # The collector's own metrics.
+  metrics:
+    enabled: true
+  # Hermes gauges, for Prometheus to scrape.
+  hermes-state:
+    enabled: true
+    containerPort: 8889
+    servicePort: 8889
+    protocol: TCP
+  # Counters and the histogram derived from Hermes events and diagnostics.
+  hermes-events:
+    enabled: true
+    containerPort: 8890
+    servicePort: 8890
+    protocol: TCP
+
+# One token per line, each followed by the name of its source. The extension
+# rereads the file when the Secret changes, so a rotation needs no restart.
+extraVolumes:
+  - name: tokens
+    secret:
+      secretName: otel-collector-tokens
+extraVolumeMounts:
+  - name: tokens
+    mountPath: /etc/otelcol/tokens
+    readOnly: true
+
+# The whole configuration. alternateConfig replaces the chart's default
+# configuration instead of merging with it, so the receivers and exporters
+# below are the only ones that run.
+alternateConfig:
+  extensions:
+    health_check:
+      endpoint: ${env:MY_POD_IP}:13133
+    bearertokenauth:
+      filename: /etc/otelcol/tokens/tokens
+
+  receivers:
+    otlp:
+      protocols:
+        http:
+          endpoint: ${env:MY_POD_IP}:4318
+          max_request_body_size: 2097152
+          auth:
+            authenticator: bearertokenauth
+
+  processors:
+    memory_limiter:
+      check_interval: 1s
+      limit_percentage: 80
+      spike_limit_percentage: 25
+    # Allowlist. Anything that is not the Hermes gateway monitoring plane is
+    # dropped here: another service name, another span name, a metric outside
+    # the hermes. namespace, or a log record from another scope.
+    filter/hermes:
+      error_mode: ignore
+      trace_conditions:
+        - resource.attributes["service.name"] != "hermes-gateway"
+        - span.name != "hermes.gateway_health" and span.name != "hermes.cron_execution"
+      metric_conditions:
+        - resource.attributes["service.name"] != "hermes-gateway"
+        - not IsMatch(metric.name, "^hermes\\.")
+      log_conditions:
+        - resource.attributes["service.name"] != "hermes-gateway"
+        - resource.attributes["telemetry.scope"] != "gateway_diagnostics"
+    # signal_to_metrics emits one delta point per batch. This keeps a running
+    # total per series, so Prometheus sees ordinary counters. max_streams caps
+    # the memory a token holder can claim with new label values.
+    delta_to_cumulative:
+      max_stale: 720h
+      max_streams: 2000
+
+  connectors:
+    # Hermes sends events as spans that start and end at once, and diagnostics
+    # as log records with a constant body. Both carry only closed-set
+    # attributes, so they become counters. A cron run's elapsed time arrives
+    # as the hermes.duration_ms attribute and becomes a histogram.
+    signal_to_metrics:
+      spans:
+        - name: hermes.cron.executions
+          description: Cron run state changes (claimed, running, completed, failed, unknown, cancelled, missed).
+          conditions:
+            - span.name == "hermes.cron_execution"
+          attributes:
+            - key: hermes.status
+            - key: hermes.job_key
+            - key: hermes.source
+              default_value: unknown
+            - key: hermes.error_class
+              default_value: none
+            - key: hermes.delivery_outcome
+              default_value: none
+          sum:
+            value: "1"
+            monotonic: true
+        - name: hermes.cron.execution.duration
+          description: Elapsed time of a cron run, recorded when the run reaches a state that has one.
+          unit: s
+          conditions:
+            - span.name == "hermes.cron_execution" and span.attributes["hermes.duration_ms"] != nil
+          attributes:
+            - key: hermes.status
+            - key: hermes.job_key
+          histogram:
+            buckets: [1, 5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600]
+            value: Double(span.attributes["hermes.duration_ms"]) / 1000.0
+        - name: hermes.gateway.transitions
+          description: Gateway lifecycle events (state changes and exits).
+          conditions:
+            - span.name == "hermes.gateway_health" and span.attributes["hermes.name"] != "gateway.health_snapshot"
+          attributes:
+            - key: hermes.name
+            - key: hermes.old_state
+              default_value: none
+            - key: hermes.new_state
+              default_value: none
+            - key: hermes.exit_reason
+              default_value: none
+          sum:
+            value: "1"
+            monotonic: true
+        - name: hermes.gateway.snapshots
+          description: Gateway health snapshot events, one every 5 seconds while the event export runs.
+          conditions:
+            - span.name == "hermes.gateway_health" and span.attributes["hermes.name"] == "gateway.health_snapshot"
+          sum:
+            value: "1"
+            monotonic: true
+      logs:
+        - name: hermes.gateway.diagnostics
+          description: Gateway warning and error diagnostics, by bounded class.
+          attributes:
+            - key: hermes.name
+            - key: hermes.severity
+              default_value: warning
+            - key: hermes.subsystem
+              default_value: gateway
+            - key: hermes.error_class
+              default_value: unknown
+            - key: hermes.platform
+              default_value: none
+          sum:
+            value: "1"
+            monotonic: true
+
+  exporters:
+    # Gauges. A gauge that receives no new point for 3 minutes disappears,
+    # which is what HermesTelemetrySilent waits for. Hermes pushes every 60s.
+    prometheus/state:
+      endpoint: ${env:MY_POD_IP}:8889
+      metric_expiration: 3m
+    # Event counters stay until the collector restarts, so a rare event
+    # (one failed cron run a week) is a step in a continuous series that
+    # increase() can see.
+    prometheus/events:
+      endpoint: ${env:MY_POD_IP}:8890
+      metric_expiration: 720h
+
+  service:
+    telemetry:
+      metrics:
+        # detailed adds the HTTP server metrics, which count 401 replies.
+        level: detailed
+        readers:
+          - pull:
+              exporter:
+                prometheus:
+                  host: ${env:MY_POD_IP}
+                  port: 8888
+    extensions: [health_check, bearertokenauth]
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/hermes]
+        exporters: [signal_to_metrics]
+      logs:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/hermes]
+        exporters: [signal_to_metrics]
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/hermes]
+        exporters: [prometheus/state]
+      metrics/events:
+        receivers: [signal_to_metrics]
+        processors: [delta_to_cumulative]
+        exporters: [prometheus/events]
