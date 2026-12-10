@@ -1,0 +1,14 @@
+[Unit]
+Description=Network wall around VM 101 (hermes-workshop)
+After=network-online.target
+Before=pve-guests.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/hermes-vm-wall.nft
+ExecReload=/usr/sbin/nft -f /etc/hermes-vm-wall.nft
+ExecStop=/usr/sbin/nft delete table bridge hermes_vm_wall
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,54 @@
+#cloud-config
+hostname: hermes-workshop
+fqdn: hermes-workshop.lan
+timezone: Asia/Kathmandu
+users:
+  - name: pragalva
+    gecos: Admin
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINGtNgFX73KKyJCo/SVipygpWJq0QGPJjsjAZ0zXTUUf pragalva-macbook-pro
+  - name: hermes
+    gecos: Hermes agent (no sudo)
+    shell: /bin/bash
+    lock_passwd: true
+ssh_pwauth: false
+disable_root: true
+package_update: true
+package_upgrade: true
+packages:
+  - qemu-guest-agent
+  - tigervnc-standalone-server
+  - xfce4-panel
+  - xfwm4
+  - xfdesktop4
+  - xfce4-settings
+  - xfce4-terminal
+  - dbus-x11
+  - x11-xserver-utils
+  - x11-utils
+  - x11-xkb-utils
+  - xauth
+  - fonts-dejavu-core
+  - python3
+  - python3-venv
+  - git
+  - curl
+  - rsync
+  - jq
+  - libatomic1
+write_files:
+  - path: /etc/profile.d/playwright.sh
+    permissions: "0644"
+    content: |
+      export PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+runcmd:
+  - systemctl enable --now qemu-guest-agent
+  - python3 -m venv /opt/playwright-venv
+  - /opt/playwright-venv/bin/pip install --quiet playwright
+  - PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/playwright-venv/bin/playwright install --with-deps chromium
+  - chmod -R a+rX /opt/playwright
+  - touch /var/lib/cloud/instance/workshop-ready
