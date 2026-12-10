@@ -45,6 +45,10 @@ packages:
   - libatomic1
   - poppler-utils
 write_files:
+  - path: /etc/ssh/sshd_config.d/20-agent-user.conf
+    permissions: "0644"
+    content: |
+      PermitUserRC no
   - path: /etc/tigervnc/vncserver-config-mandatory
     permissions: "0644"
     content: |
@@ -60,4 +64,9 @@ runcmd:
   - /opt/playwright-venv/bin/pip install --quiet playwright
   - PLAYWRIGHT_BROWSERS_PATH=/opt/playwright /opt/playwright-venv/bin/playwright install --with-deps chromium
   - chmod -R a+rX /opt/playwright
+  # The agent user cannot plant login scripts that later sessions would run.
+  - sh -c 'cd /home/hermes && [ -e .bash_profile ] || printf "[ -f ~/.profile ] && . ~/.profile\n" > .bash_profile; chattr +i .bashrc .profile .bash_logout .bash_profile'
+  - chown root:root /home/hermes/.ssh /home/hermes/.ssh/authorized_keys
+  - chmod 755 /home/hermes/.ssh
+  - chmod 644 /home/hermes/.ssh/authorized_keys
   - touch /var/lib/cloud/instance/workshop-ready
