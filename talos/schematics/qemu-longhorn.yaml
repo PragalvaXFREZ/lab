@@ -1,0 +1,18 @@
+# Talos Image Factory schematic for storage-capable worker VMs on Proxmox VE.
+# The QEMU guest agent lets the host see the VM's addresses and shut it down
+# cleanly. Tailscale runs as a Talos extension service so recovery access does
+# not depend on Kubernetes, the CNI, or the Proxmox host.
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/qemu-guest-agent
+      - siderolabs/tailscale
+      - siderolabs/util-linux-tools
+
+# Derived schematic ID:
+# 077514df2c1b6436460bc60faabc976687b16193b8a1290fda4366c69024fec2
+# Upstream installer:
+# factory.talos.dev/metal-installer/077514df2c1b6436460bc60faabc976687b16193b8a1290fda4366c69024fec2:v1.12.11
+# Boot ISO for a new VM:
+# https://factory.talos.dev/image/077514df2c1b6436460bc60faabc976687b16193b8a1290fda4366c69024fec2/v1.12.11/metal-amd64.iso

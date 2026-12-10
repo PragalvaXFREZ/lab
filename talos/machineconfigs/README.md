@@ -10,6 +10,7 @@ Rendered machine configurations contain the cluster trust material and stay outs
 | --- | --- | --- | --- |
 | `talos-opt-7040` | Dell OptiPlex 7040 | control plane, workloads, Longhorn | `optiplex-7040.controlplane.patch.yaml`, `optiplex-7040.ephemeral.yaml`, `optiplex-7040.longhorn-volume.yaml` |
 | `talos-lqv-w4u` | Acer Nitro 5 | worker, Longhorn | `nitro-5.machine.patch.yaml` |
+| `talos-frez-vm` | VM on the Proxmox host `frez-pve` (Acer Nitro AN515-45) | worker, Longhorn | `frez-vm.machine.patch.yaml` |
 
 The OptiPlex uses three inputs:
 
@@ -18,6 +19,8 @@ The OptiPlex uses three inputs:
 - `optiplex-7040.longhorn-volume.yaml` to create the XFS volume mounted at `/var/mnt/longhorn` from the remaining NVMe space.
 
 The Acer Nitro 5 worker uses `nitro-5.machine.patch.yaml` to preserve its hostname, networking, NVIDIA kernel configuration, and registry mirror while adding the Longhorn kubelet mount and storage-node label. Its `/var/mnt/longhorn` directory remains inside the existing Talos EPHEMERAL volume. No partition change is part of that patch. Its active Image Factory source is `../schematics/nvidia-lts-longhorn.yaml`; the older `nvidia-lts535*.yaml` files remain as historical experiment inputs.
+
+The VM worker `talos-frez-vm` uses `frez-vm.machine.patch.yaml`. It has the same Longhorn layout as the Nitro 5, an address in each LAN subnet on its one virtio NIC, and no registry mirror. Its image comes from `../schematics/qemu-longhorn.yaml`. The VM settings are in [ADR 0011](../../docs/decisions/0011-a-third-node-as-a-proxmox-vm.md).
 
 A worker kubelet cannot change its own taints or `node-role.kubernetes.io` labels after registration, because of the NodeRestriction admission plugin. Thus `machine.nodeTaints` and a `node-role` entry in `machine.nodeLabels` fail on a worker with a `forbidden` error from `k8s.NodeApplyController`. To taint a worker, set the kubelet `registerWithTaints` field in `machine.kubelet.extraConfig`, which applies only when the kubelet creates its `Node` object, or use `kubectl taint` with administrator credentials.
 

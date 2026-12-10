@@ -15,7 +15,7 @@ mode=$1 host=$2 addr=$3
 talosctl=${TALOSCTL:-talosctl}
 
 case "$host" in
-  talos-opt-7040|talos-lqv-w4u) ;;
+  talos-opt-7040|talos-lqv-w4u|talos-frez-vm) ;;
   *) echo "refusing unknown node: $host" >&2; exit 2 ;;
 esac
 

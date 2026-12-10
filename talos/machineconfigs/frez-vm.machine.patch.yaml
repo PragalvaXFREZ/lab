@@ -1,0 +1,41 @@
+# Machine-specific patch for talos-frez-vm, a worker VM on the Proxmox VE host
+# frez-pve (Acer Nitro AN515-45). See ADR 0011.
+# The Longhorn data directory stays inside the EPHEMERAL volume, the same layout
+# as the Nitro 5 worker. The VM disk is virtio-scsi, so Talos sees it as /dev/sda.
+machine:
+  nodeLabels:
+    node.longhorn.io/create-default-disk: "true"
+  install:
+    disk: /dev/sda
+    image: factory.talos.dev/metal-installer/077514df2c1b6436460bc60faabc976687b16193b8a1290fda4366c69024fec2:v1.12.11
+    wipe: false
+  kubelet:
+    nodeIP:
+      validSubnets:
+        - 192.168.1.0/24
+    extraMounts:
+      - destination: /var/mnt/longhorn
+        type: bind
+        source: /var/mnt/longhorn
+        options:
+          - bind
+          - rshared
+          - rw
+  network:
+    hostname: talos-frez-vm
+    interfaces:
+      - deviceSelector:
+          driver: virtio_net
+        addresses:
+          - 192.168.1.21/24
+          - 192.168.0.21/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 192.168.0.1
+        dhcp: false
+    nameservers:
+      - 192.168.0.1
+      - 1.1.1.1
+cluster:
+  controlPlane:
+    endpoint: https://192.168.1.2:6443
