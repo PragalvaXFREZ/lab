@@ -43,6 +43,7 @@ packages:
   - rsync
   - jq
   - libatomic1
+  - poppler-utils
 write_files:
   - path: /etc/tigervnc/vncserver-config-mandatory
     permissions: "0644"
