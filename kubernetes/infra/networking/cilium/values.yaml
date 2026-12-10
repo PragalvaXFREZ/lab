@@ -3,8 +3,9 @@ cgroup:
     enabled: false
   hostRoot: /sys/fs/cgroup
 # Overlay interfaces such as tailscale0 are not cluster-facing devices. Restrict
-# Cilium to the physical NICs so an overlay cannot lower the pod network MTU.
-devices: "enp+"
+# Cilium to the LAN NICs so an overlay cannot lower the pod network MTU. The
+# bare-metal nodes name theirs enp*; the Proxmox VM worker's virtio NIC is ens18.
+devices: "enp+ ens+"
 hubble:
   enabled: true
   metrics:
