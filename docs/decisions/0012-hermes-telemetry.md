@@ -26,6 +26,8 @@ Three designs were measured on `talos-frez-vm`, in a scratch namespace outside A
 | b. Collector into Prometheus | Collector 46 MiB (45 to 49). 67 MiB (64 to 69) under a flood of 600 items per second. | The existing Prometheus datasource. | Prometheus, 7 days, like every other metric. | One stateless Deployment. Renovate bumps the chart. |
 | c. `grafana/otel-lgtm` 0.42.0, all in one container | 694 MiB (621 to 731) | A second Grafana, or new datasources into its Prometheus, Loki and Tempo. | All three stores in one container volume. | Its README says it is meant for development, demos and testing, and that 1 GB of memory is not enough. |
 
+The collector figures for option b come from the configuration before it gained detailed telemetry, which adds HTTP request metrics. The committed configuration used 50 MiB (47 to 51) over 4 minutes with the real exporter.
+
 Option b was first planned with the diagnostics in Loki. Loki would hold log lines that all read `gateway diagnostic`, with the useful facts in labels. A counter per event name and error class holds the same facts. A Loki write path would also add load to the OptiPlex and give a leaked token a way to fill Loki's 5 GiB volume.
 
 ## Decision
