@@ -8,7 +8,7 @@
 
 [0012](./0012-hermes-telemetry.md) brought Hermes's own health export into Prometheus. A day of it showed what that export cannot carry:
 
-- Hermes 1.0.0 hands each scheduled run to a separate worker process, and only the gateway process has the exporter. The start of a run arrives; `completed`, `failed`, the duration and the delivery outcome never do. Versions 1.0.1, 1.0.2 and the upstream main branch of 11 December 2026 are the same. No setting runs jobs inside the gateway, and no plugin hook fires when a run ends.
+- Hermes 1.0.0 hands each scheduled run to a separate worker process, and only the gateway process has the exporter. The start of a run arrives; `completed`, `failed`, the duration and the delivery outcome never do. Versions 1.0.1, 1.0.2 and the upstream main branch of 11 December 2026 are the same. A search of the source found no setting that runs jobs inside the gateway and no plugin hook that fires when a run ends.
 - It carries nothing about model requests: no provider, model, outcome or token count.
 - It carries no reason for a failure, by design.
 
@@ -18,8 +18,8 @@ Three ways to get finished runs off the ProBook were compared against the Hermes
 
 | Way | Finding |
 | --- | --- |
-| Change how Hermes dispatches runs so the gateway sees them end | No such setting exists. |
-| A Hermes plugin that reports when a run ends | No hook exists for it. Script-only jobs have no session either. |
+| Change how Hermes dispatches runs so the gateway sees them end | No such setting found. |
+| A Hermes plugin that reports when a run ends | No hook found for it. Script-only jobs have no session either. |
 | Read the ledger | Has every outcome. Read-only. Works today. |
 
 Three places to keep the reason for a failure were compared:
@@ -42,7 +42,7 @@ kaizen-ingest hashes every line of a file at the end of each mirror cycle, and i
 
 - **Finished runs and model requests reach the cluster as files through kaizen-ingest**, as a second mirror source named `hermes-telemetry`. The Prometheus path of 0012 stays for live health.
 - **The source has its own token.** The gateway accepts the planning-log endpoints from either mirror source and stores, reconciles and times each under its own name. One source cannot write, vouch or record a success for the other, so a fault in telemetry never stops the planning mirror.
-- **Three append-only files.** One line per run that did not complete. One line per 15 minutes with totals per job. One line per 15 minutes with totals per provider, model and outcome. Fifteen minutes is the finest an alert on this data can be.
+- **Three append-only files.** One line per run that did not complete, and one more if Hermes later changes that run's status. One line per 15 minutes with totals per job. One line per 15 minutes with totals per provider, model and outcome. Fifteen minutes is the finest an alert on this data can be.
 - **What may leave the ProBook.** Job ids and job names. Status, times, durations, delivery outcome. A failure class and its owner, decided on the ProBook from the whole error. **One line of the error**, at most 200 characters, picked for meaning from text Hermes has already redacted, with URL logins, query strings and home folders removed. For model requests: provider, host, model, outcome, HTTP status, the class name of the error, retry count, duration and token counts.
 - **What may not.** Prompts, replies, run output, the message of a model error, session ids, cost.
 - **Job names are data, not configuration.** They live in the database and in what reads it inside the cluster. No job name, job id or error line is written into this repository: tests, examples and dashboards here use made-up ones or read the names at query time.
@@ -54,6 +54,9 @@ kaizen-ingest hashes every line of a file at the end of each mirror cycle, and i
 - "Keep failures for 90 days" is met by never deleting: the gateway role cannot delete. The three files grow by about 200 lines a day together. Pruning, if ever wanted, is a migration run by the owner role.
 - Failures are in the database within about six minutes: the exporter runs every minute, the mirror every five. Totals follow when their 15 minutes close.
 - If the exporter is down for longer than the ledger holds (about 16 hours here), runs in between are lost. The periods affected say `complete: false`.
+- The files on the ProBook cannot be rebuilt once sent. A rebuilt file holds other lines than the database stored, and the gateway role can neither change nor delete a line. Losing that folder means starting new file names.
+- Totals are what was true when their period closed. Hermes can still settle a queued delivery and recover a run it had marked unknown; the first is counted as queued, the second is counted again where it finally ended.
+- The totals have been compared only with the ledger they are made from. The independent check, against the run starts Prometheus already counts, is possible once the ProBook side runs.
 - A new failure class or a changed rule applies to new failures. Old ones keep the class they were given, and their line, so they can be classified again in SQL.
 - Hermes itself pings Discord once per failure incident for jobs that deliver. An alert built on this data has to add something to that ping.
 - If a later Hermes exports run outcomes from its workers, the totals here and the series in Prometheus will describe the same runs. The failure lines and the provider totals have no counterpart there and stay.

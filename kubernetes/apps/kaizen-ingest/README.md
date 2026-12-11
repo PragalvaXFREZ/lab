@@ -61,7 +61,7 @@ what may leave the ProBook.
 
 | File | One line is | View (`image/migrations/004_telemetry.sql`) |
 | --- | --- | --- |
-| `log/run-failures.jsonl` | a job run that did not complete: status, class, owner, one line of the error | `fact.run_failure` |
+| `log/run-failures.jsonl` | a job run that did not complete: status, class, owner, one line of the error. One more line if Hermes later changes the run's status | `fact.run_failure`, `fact.run_outcome` |
 | `log/run-totals.jsonl` | 15 minutes: per job, runs ended and how | `fact.run_period`, `fact.run_total` |
 | `log/provider-totals.jsonl` | 15 minutes: per provider, model and outcome, requests and tokens | `fact.provider_period`, `fact.provider_total` |
 

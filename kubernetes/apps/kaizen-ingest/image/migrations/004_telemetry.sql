@@ -1,15 +1,16 @@
 -- fact (run telemetry): finished Hermes job runs and model requests as typed rows, computed from raw.line.
 --
 -- Source hermes-telemetry. The ProBook writes three append-only files (hermes-kaizen, hermes/telemetry/):
---   log/run-failures.jsonl     one line per job run that did not complete
+--   log/run-failures.jsonl     one line per job run that did not complete, and one more if Hermes later
+--                              changes that run's status (it can recover a run it had marked unknown)
 --   log/run-totals.jsonl       one line per closed period (15 minutes): per job, runs ended and how
 --   log/provider-totals.jsonl  one line per closed period: per provider, model and outcome, counts and tokens
 --
 -- Like 002: views and functions only, nothing stored, safe to run again. Needs 001_raw.sql and 002_fact.sql.
 -- Every reader goes through fact.line, so a blank or torn line is skipped. A value of the wrong type becomes
 -- null instead of failing the query: fact.num and fact.ts check before they cast.
--- A period that was written twice (the ProBook rewrites one after a crash left a torn line) counts once: the
--- later line wins, as everywhere in fact.
+-- A period that was written twice (the ProBook rewrites one after a crash left a torn line) counts once, and a
+-- run with two lines has the status of the later one: the later line wins, as everywhere in fact.
 
 create or replace function fact.num(v jsonb) returns bigint
 language sql immutable parallel safe
@@ -23,7 +24,7 @@ return case when pg_input_is_valid(v, 'timestamptz') then v::timestamptz end;
 
 comment on function fact.ts(text) is 'A timestamp from text; null when the text is not one.';
 
-create or replace view fact.run_failure as
+create or replace view fact.run_outcome as
 select distinct on (l.j->>'id')
        l.j->>'id'                      as id,
        l.line_no,
@@ -42,7 +43,13 @@ select distinct on (l.j->>'id')
 from fact.line l
 where l.source = 'hermes-telemetry' and l.file = 'log/run-failures.jsonl'
   and jsonb_typeof(l.j) = 'object' and l.j->>'id' is not null and fact.ts(l.j->>'ended_at') is not null
-order by l.j->>'id', l.line_no;
+order by l.j->>'id', l.line_no desc;
+
+comment on view fact.run_outcome is
+    'The latest line of every run that at some time had not completed. A run Hermes recovered later has status completed here.';
+
+create or replace view fact.run_failure as
+select * from fact.run_outcome where status is distinct from 'completed';
 
 comment on view fact.run_failure is
     'One row per Hermes job run that did not complete: class, owner and the one line of the error that left the ProBook.';
@@ -74,6 +81,7 @@ select p.period_start, p.period_end, p.complete,
        fact.num(j.value->'cancelled')     as cancelled,
        fact.num(j.value->'missed')        as missed,
        fact.num(j.value->'delivered')     as delivered,
+       fact.num(j.value->'queued')        as delivery_queued,
        fact.num(j.value->'dur_n')         as timed_runs,
        fact.num(j.value->'dur_ms')        as duration_ms,
        fact.num(j.value->'dur_max_ms')    as longest_ms
@@ -81,7 +89,8 @@ from fact.run_period p
 cross join lateral jsonb_each(p.jobs) j
 where jsonb_typeof(j.value) = 'object';
 
-comment on view fact.run_total is 'Per job and period: runs that ended, by status, and their total and longest duration.';
+comment on view fact.run_total is
+    'Per job and period: runs that ended, by status, and their total and longest duration, as they stood when the period closed.';
 
 create or replace view fact.provider_period as
 select distinct on (fact.ts(l.j->>'start'))
