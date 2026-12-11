@@ -1470,7 +1470,8 @@ data:
               "legendFormat": "{{hermes_job_key}}",
               "refId": "A"
             }
-          ]
+          ],
+          "interval": "2m"
         },
         {
           "type": "table",
@@ -1675,7 +1676,8 @@ data:
               "legendFormat": "none",
               "refId": "B"
             }
-          ]
+          ],
+          "interval": "2m"
         },
         {
           "type": "text",
@@ -1835,7 +1837,8 @@ data:
               "legendFormat": "{{hermes_severity}} {{hermes_error_class}}",
               "refId": "A"
             }
-          ]
+          ],
+          "interval": "2m"
         },
         {
           "type": "table",
@@ -2100,5 +2103,5 @@ data:
       "timezone": "browser",
       "title": "Hermes",
       "uid": "hermes",
-      "version": 2
+      "version": 3
     }
