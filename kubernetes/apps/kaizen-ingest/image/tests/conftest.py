@@ -23,6 +23,7 @@ from kaizen_ingest.migrate import migrate
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 HERMES_TOKEN = "test-hermes-" + secrets.token_hex(8)
 PHONE_TOKEN = "test-phone-" + secrets.token_hex(8)
+TELEMETRY_TOKEN = "test-telemetry-" + secrets.token_hex(8)
 RAW_TABLES = "raw.line, raw.doc_version, raw.inbox, raw.manifest, raw.source_status"
 
 
@@ -63,6 +64,7 @@ def settings_for(database) -> Settings:
         token_hashes={
             "hermes-log": hashlib.sha256(HERMES_TOKEN.encode()).digest(),
             "phone": hashlib.sha256(PHONE_TOKEN.encode()).digest(),
+            "hermes-telemetry": hashlib.sha256(TELEMETRY_TOKEN.encode()).digest(),
         },
     )
 
@@ -75,6 +77,7 @@ def client(database, admin):
 
 HERMES = {"Authorization": f"Bearer {HERMES_TOKEN}"}
 PHONE = {"Authorization": f"Bearer {PHONE_TOKEN}"}
+TELEMETRY = {"Authorization": f"Bearer {TELEMETRY_TOKEN}"}
 
 
 def count(conn, table: str) -> int:

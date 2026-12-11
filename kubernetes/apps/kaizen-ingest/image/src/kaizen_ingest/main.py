@@ -179,14 +179,19 @@ def source_of(request: Request) -> str:
     return found
 
 
-def require(source: str):
-    """Dependency: the token must belong to `source`, else 403."""
+# Sources that send files through /v1/lines, /v1/docs and /v1/manifest. Each has its own token and is
+# stored, reconciled and timed under its own name, so one can never write or mark a success for another.
+MIRROR_SOURCES = ("hermes-log", "hermes-telemetry")
+
+
+def require(*sources: str):
+    """Dependency: the token must belong to one of `sources`, else 403. Returns the token's own source."""
 
     def check(request: Request, token_source: str = Depends(source_of)) -> str:
-        if token_source != source:
+        if token_source not in sources:
             request.app.state.metrics.auth_failures["wrong_source"] += 1
             raise HTTPException(403, "this token does not belong to this endpoint's source")
-        return source
+        return token_source
 
     return check
 
@@ -317,7 +322,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"ok": True}
 
     @app.post("/v1/lines")
-    async def post_lines(request: Request, source: str = Depends(require("hermes-log"))):
+    async def post_lines(request: Request, source: str = Depends(require(*MIRROR_SOURCES))):
         body = await read_body(request, source, LinesBody)
         params = {
             "source": source,
@@ -337,7 +342,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"inserted": len(inserted), "duplicate": duplicate, "conflict": conflict}
 
     @app.put("/v1/docs")
-    async def put_doc(request: Request, source: str = Depends(require("hermes-log"))):
+    async def put_doc(request: Request, source: str = Depends(require(*MIRROR_SOURCES))):
         body = await read_body(request, source, DocBody)
         digest = hashlib.sha256(body.raw.encode("utf-8")).digest()
         async with pool.connection() as conn, conn.transaction():
@@ -354,7 +359,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"result": result, "sha256": digest.hex()}
 
     @app.post("/v1/manifest")
-    async def post_manifest(request: Request, source: str = Depends(require("hermes-log"))):
+    async def post_manifest(request: Request, source: str = Depends(require(*MIRROR_SOURCES))):
         body = await read_body(request, source, ManifestBody)
         mismatches = []
         async with pool.connection() as conn, conn.transaction():
@@ -443,7 +448,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "# HELP kaizen_ingest_database_up 1 when the last scrape could read the database.",
             "# TYPE kaizen_ingest_database_up gauge",
             f"kaizen_ingest_database_up {up}",
-            "# HELP kaizen_ingest_last_success_timestamp_seconds Last reconciled mirror cycle (hermes-log) or accepted inbox call (phone), read from the database.",
+            "# HELP kaizen_ingest_last_success_timestamp_seconds Last reconciled mirror cycle (hermes-log, hermes-telemetry) or accepted inbox call (phone), read from the database.",
             "# TYPE kaizen_ingest_last_success_timestamp_seconds gauge",
         ]
         lines += [f'kaizen_ingest_last_success_timestamp_seconds{{source="{s}"}} {float(t)}' for s, t in status]

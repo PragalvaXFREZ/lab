@@ -66,6 +66,14 @@ spec:
                 secretKeyRef:
                   name: kaizen-ingest-tokens
                   key: TOKEN_SHA256_PHONE
+            # Optional: the source hermes-telemetry exists once this key is sealed into the Secret.
+            # Without it the gateway refuses that token like any unknown one.
+            - name: TOKEN_SHA256_HERMES_TELEMETRY
+              valueFrom:
+                secretKeyRef:
+                  name: kaizen-ingest-tokens
+                  key: TOKEN_SHA256_HERMES_TELEMETRY
+                  optional: true
           readinessProbe:
             httpGet:
               path: /readyz

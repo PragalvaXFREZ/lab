@@ -1,7 +1,8 @@
 # kaizen-ingest
 
 A small write gateway in front of the `kaizen` database in the shared [PostgreSQL cluster](../../infra/storage/postgres/).
-The ProBook mirror sends the Hermes planning log here, and the phone sends its inbox entries. The source code and the
+The ProBook mirror sends the Hermes planning log here, a second copy of that mirror sends run telemetry (which job
+runs and model requests failed, and why), and the phone sends its inbox entries. The source code and the
 image build are in [`image/`](./image). [ADR 0010](../../../docs/decisions/0010-kaizen-ingest-gateway.md) records why
 it exists and what the ProBook token can do.
 
@@ -21,13 +22,13 @@ There is no public route and no DNS record. Clients pin the address:
 | `namespace.yaml` | The `kaizen-ingest` namespace. Sync wave -1. |
 | `sealedsecret-db.yaml` | Secret `kaizen-ingest-db`: `DATABASE_URL` of role `kaizen_ingest`, the database owner. Only the migration job reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-role.yaml`. |
 | `sealedsecret-app-db.yaml` | Secret `kaizen-ingest-app-db`: `DATABASE_URL` of role `kaizen_ingest_app`. Only the gateway reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-app-role.yaml`. |
-| `sealedsecret-tokens.yaml` | `TOKEN_SHA256_HERMES_LOG`, `TOKEN_SHA256_PHONE`: the hex SHA-256 of each source token. The tokens are not in the cluster. |
+| `sealedsecret-tokens.yaml` | `TOKEN_SHA256_HERMES_LOG`, `TOKEN_SHA256_PHONE`, and once it is sealed `TOKEN_SHA256_HERMES_TELEMETRY`: the hex SHA-256 of each source token. The tokens are not in the cluster. A source whose key is missing does not exist: its token is refused like any unknown one. |
 | `migrate-job.yaml` | Applies `image/migrations/*.sql` as role `kaizen_ingest`, then sets the grants of `kaizen_ingest_app`. Argo CD Sync hook, sync wave 1. |
 | `deployment.yaml` | The gateway and its Service, on the Nitro next to the PostgreSQL primary. Sync wave 2. |
 | `network-policy.yaml` | Default deny for every pod in the namespace, with the flows below allowed. |
 | `reference-grant.yaml` | Lets the HTTPRoute in `gateway-system` reach the Service. |
 | `service-monitor.yaml` | Prometheus scrapes `/metrics` every 30 seconds. |
-| `prometheus-rule.yaml` | `KaizenIngestStale`, `KaizenIngestNoSuccessSeries`, `KaizenIngestConflict`. |
+| `prometheus-rule.yaml` | `KaizenIngestStale`, `KaizenIngestNoSuccessSeries`, `KaizenIngestConflict`, `KaizenTelemetryStale`. |
 
 Outside this folder: the two roles, the `Database` resource and the ingress rule in `kubernetes/infra/storage/postgres/`,
 and the listener, certificate and HTTPRoute in `kubernetes/infra/networking/gateway/`. Those go live when they merge. This folder goes live only
@@ -40,12 +41,35 @@ A token used on another source's endpoint, or with another `source` in the body:
 
 | Endpoint | Source | Does |
 | --- | --- | --- |
-| `POST /v1/lines` | `hermes-log` | Appends up to 500 lines of one `.jsonl` file, byte for byte, also a line that is not valid JSON. Key `(source, file, line_no)`. Same key and hash: `duplicate`. Same key, other hash: `conflict`, not written, counted. Reply `{"inserted","duplicate","conflict"}`. |
-| `PUT /v1/docs` | `hermes-log` | Stores a new version of a file that is rewritten whole, unless the newest version has the same SHA-256. Reply `{"result":"stored"/"unchanged","sha256"}`. |
-| `POST /v1/manifest` | `hermes-log` | End of a mirror cycle. The server recomputes each file's line count and the SHA-256 of its lines joined with `\n` (each line ends with one), and each document's newest hash. A stored file or document that the manifest does not list is a mismatch, and a manifest that lists nothing never reconciles. Only a full match sets the last success time. Reply `{"reconciled","mismatches"}`; the mismatches show stored line counts and hashes. |
+| `POST /v1/lines` | `hermes-log`, `hermes-telemetry` | Appends up to 500 lines of one `.jsonl` file, byte for byte, also a line that is not valid JSON. Key `(source, file, line_no)`. Same key and hash: `duplicate`. Same key, other hash: `conflict`, not written, counted. Reply `{"inserted","duplicate","conflict"}`. |
+| `PUT /v1/docs` | `hermes-log`, `hermes-telemetry` | Stores a new version of a file that is rewritten whole, unless the newest version has the same SHA-256. Reply `{"result":"stored"/"unchanged","sha256"}`. |
+| `POST /v1/manifest` | `hermes-log`, `hermes-telemetry` | End of a mirror cycle. The server recomputes each file's line count and the SHA-256 of its lines joined with `\n` (each line ends with one), and each document's newest hash. A stored file or document that the manifest does not list is a mismatch, and a manifest that lists nothing never reconciles. Only a full match sets the last success time. Reply `{"reconciled","mismatches"}`; the mismatches show stored line counts and hashes. |
 | `POST /v1/inbox` | `phone` | The kaizen-box inbox envelope. One ack per entry: `appended`, `duplicate`, or `rejected` with a `reason`. An accepted call sets the phone's last success time. |
 | `GET /healthz`, `GET /readyz` | none | Process alive; database reachable. |
 | `GET /metrics` | none | Not routed on the Gateway. `kaizen_ingest_last_success_timestamp_seconds{source}` and `kaizen_ingest_unparsed_lines{source}` (stored lines that are not valid jsonb) are read from the database at each scrape, so they survive a restart. |
+
+The two mirror sources share these three endpoints and nothing else. Each is stored, reconciled and timed under its
+own name: a token writes only as its own source, a manifest is checked only against that source's files, and a
+success is recorded only for that source. A problem in one never marks or stops the other.
+
+## Run telemetry (source `hermes-telemetry`)
+
+Three append-only files, written on the ProBook from what Hermes keeps about its own job runs and model requests
+(the code and what each line holds are in the private `hermes-kaizen` repository, `hermes/telemetry/`).
+[ADR 0014](../../../docs/decisions/0014-run-telemetry-through-kaizen-ingest.md) records why they come this way and
+what may leave the ProBook.
+
+| File | One line is | View (`image/migrations/004_telemetry.sql`) |
+| --- | --- | --- |
+| `log/run-failures.jsonl` | a job run that did not complete: status, class, owner, one line of the error | `fact.run_failure` |
+| `log/run-totals.jsonl` | 15 minutes: per job, runs ended and how | `fact.run_period`, `fact.run_total` |
+| `log/provider-totals.jsonl` | 15 minutes: per provider, model and outcome, requests and tokens | `fact.provider_period`, `fact.provider_total` |
+
+The views store nothing. A blank or torn line is skipped, a value of the wrong type reads as null, and a period that
+was written twice counts once (the later line wins). Job names are in these rows. They are data in the database, and
+no name, error line or job id belongs in this repository: tests and examples use made-up ones.
+
+Not built yet: a reader role for Grafana, a dashboard, and alerts on a job that keeps failing.
 
 Tables: `raw.line`, `raw.doc_version`, `raw.inbox`, `raw.manifest`, `raw.source_status` (`image/migrations/001_raw.sql`).
 Role `kaizen_ingest` owns them, and only the migration job logs in as it. The gateway logs in as `kaizen_ingest_app`,
@@ -95,6 +119,7 @@ D=~/.config/devata/kaizen-ingest
 kubectl create secret generic kaizen-ingest-tokens -n kaizen-ingest --dry-run=client -o yaml \
   --from-file=TOKEN_SHA256_HERMES_LOG=<(tr -d '\n' < "$D/hermes-log.token" | shasum -a 256 | cut -d' ' -f1 | tr -d '\n') \
   --from-file=TOKEN_SHA256_PHONE=<(tr -d '\n' < "$D/phone.token" | shasum -a 256 | cut -d' ' -f1 | tr -d '\n') \
+  --from-file=TOKEN_SHA256_HERMES_TELEMETRY=<(tr -d '\n' < "$D/hermes-telemetry.token" | shasum -a 256 | cut -d' ' -f1 | tr -d '\n') \
   | kubeseal --context pragalva@devata --format yaml > sealedsecret-tokens.yaml
 ```
 
