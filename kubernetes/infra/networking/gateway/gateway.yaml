@@ -44,3 +44,19 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
+    # Own listener and certificate for the OpenTelemetry collector, for the
+    # same reason as https-ingest. Added after the otel-collector-tls Secret
+    # existed (ADR 0012).
+    - name: https-otel
+      protocol: HTTPS
+      port: 443
+      hostname: otel.lab.pragalva.me
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ""
+            kind: Secret
+            name: otel-collector-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
