@@ -1,0 +1,43 @@
+# Wall around VM 101 (hermes-workshop). Matches only frames on its own port, tap101i0,
+# so no other guest on vmbr0 is filtered. Reload is idempotent: define, delete, define.
+table bridge hermes_vm_wall
+delete table bridge hermes_vm_wall
+table bridge hermes_vm_wall {
+  set home4 {
+    type ipv4_addr; flags interval
+    elements = { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255 }
+  }
+  set admins {
+    type ipv4_addr
+    elements = { 192.168.0.8, 192.168.0.102, 192.168.0.20 }  # ProBook, Mac (DHCP), this host
+  }
+  chain forward {
+    type filter hook forward priority filter; policy accept;
+    # from the VM
+    iifname "tap101i0" ether saddr != bc:24:11:db:22:f2 counter drop
+    iifname "tap101i0" ether type arp accept
+    iifname "tap101i0" ether type ip6 counter drop
+    iifname "tap101i0" ip saddr != 192.168.0.22 counter drop
+    iifname "tap101i0" ip daddr 192.168.0.1 meta l4proto { tcp, udp } th dport 53 accept
+    iifname "tap101i0" ip daddr @admins tcp sport 22 accept
+    iifname "tap101i0" ip daddr @admins icmp type echo-reply accept
+    iifname "tap101i0" ip daddr @home4 counter drop
+    iifname "tap101i0" ether type ip accept
+    iifname "tap101i0" counter drop
+    # to the VM
+    oifname "tap101i0" ether type arp accept
+    oifname "tap101i0" ether type ip6 counter drop
+    oifname "tap101i0" ip saddr 192.168.0.1 meta l4proto { tcp, udp } th sport 53 accept
+    oifname "tap101i0" ip saddr @admins tcp dport 22 accept
+    oifname "tap101i0" ip saddr @admins icmp type echo-request accept
+    oifname "tap101i0" ip saddr @home4 counter drop
+  }
+  chain input {
+    type filter hook input priority filter; policy accept;
+    # from the VM to this host itself: only replies to the host's own SSH and ping
+    iifname "tap101i0" ether type arp accept
+    iifname "tap101i0" ip daddr 192.168.0.20 tcp sport 22 accept
+    iifname "tap101i0" icmp type echo-reply accept
+    iifname "tap101i0" counter drop
+  }
+}

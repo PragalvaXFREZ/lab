@@ -86,6 +86,8 @@ lab/
 │       ├── kaizen-ingest/     # write gateway behind the LAN Gateway for the Hermes planning log, image built here
 │       └── showcase/          # public evidence produced by the cluster
 │
+├── proxmox/
+│   └── frez-pve/              # Proxmox host settings and the agent VM's network wall, applied by apply.sh
 ├── ansible/                   # host bootstrap and automation
 ├── scripts/                   # deterministic repository checks
 │
