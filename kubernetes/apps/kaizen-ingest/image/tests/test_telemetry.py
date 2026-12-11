@@ -31,6 +31,20 @@ def test_the_telemetry_token_writes_and_reconciles_under_its_own_name(client, ad
     assert 'kaizen_ingest_last_manifest_reconciled{source="hermes-log"}' not in text
 
 
+def test_files_with_no_lines_yet_reconcile_as_the_mirror_reports_them(client, admin):
+    # What the mirror sends for an empty file: 0 lines and the hash of nothing. On a quiet first day the
+    # failures file is empty, and before the first 15 minutes close all three are.
+    empty = hashlib.sha256(b"").hexdigest()
+    names = ["log/run-failures.jsonl", "log/run-totals.jsonl", "log/provider-totals.jsonl"]
+    manifest = {"source": SRC, "files": [{"file": n, "lines": 0, "sha256": empty} for n in names], "docs": []}
+    assert client.post("/v1/manifest", headers=TELEMETRY, json=manifest).json() == {"reconciled": True, "mismatches": []}
+    _, raws = send(client, names[1], [{"v": 1, "start": "2026-12-11T10:00:00Z", "runs": 0, "jobs": {}}])
+    manifest["files"][1] = {"file": names[1], "lines": 1, "sha256": sha(raws)}
+    assert client.post("/v1/manifest", headers=TELEMETRY, json=manifest).json() == {"reconciled": True, "mismatches": []}
+    assert admin.execute("select file, count(*) from raw.line group by 1").fetchall() == [(names[1], 1)]
+    assert admin.execute("select count(*) from fact.run_failure").fetchone()[0] == 0
+
+
 def test_neither_mirror_token_can_write_as_the_other_and_the_phone_token_as_neither(client, admin):
     for headers, source in ((TELEMETRY, "hermes-log"), (HERMES, SRC), (PHONE, SRC)):
         resp, _ = send(client, "log/run-failures.jsonl", [{"id": "r1"}], headers=headers, source=source)
