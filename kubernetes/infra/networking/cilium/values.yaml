@@ -23,8 +23,6 @@ hubble:
     enabled: true
   ui:
     enabled: true
-    service:
-      type: LoadBalancer
 ipam:
   mode: cluster-pool
   operator:
