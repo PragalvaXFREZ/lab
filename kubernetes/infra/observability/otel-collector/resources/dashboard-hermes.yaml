@@ -29,7 +29,7 @@ data:
           }
         ]
       },
-      "description": "Hermes gateway health, cron runs and diagnostics from its OpenTelemetry export (ADR 0012). Every value is content-free: states, counts, bounded classes and hashed job keys.",
+      "description": "Hermes gateway health, cron run starts and diagnostics from its OpenTelemetry export (ADR 0012). Every value is content-free: states, counts, bounded classes and hashed job keys.",
       "editable": false,
       "graphTooltip": 1,
       "panels": [
@@ -820,8 +820,8 @@ data:
         },
         {
           "type": "table",
-          "title": "Degraded platforms now",
-          "description": "Platforms whose last reported state is fatal, degraded, error or failed, with the bounded error code.",
+          "title": "Platform state now",
+          "description": "Each platform's last reported state, with the bounded error code. Degraded is yes when the state is fatal, degraded, error or failed.",
           "id": 14,
           "datasource": {
             "type": "prometheus",
@@ -840,6 +840,22 @@ data:
               "custom": {
                 "align": "auto"
               },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "no",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "yes",
+                      "color": "red",
+                      "index": 1
+                    }
+                  }
+                }
+              ],
               "noValue": "none in range"
             },
             "overrides": []
@@ -873,7 +889,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "max by (hermes_platform, hermes_platform_state, hermes_error_code) (hermes_platform_degraded{namespace=\"otel-collector\"} == 1)",
+              "expr": "max by (hermes_platform, hermes_platform_state, hermes_error_code) (hermes_platform_degraded{namespace=\"otel-collector\"})",
               "legendFormat": "",
               "refId": "A",
               "instant": true,
@@ -1392,8 +1408,8 @@ data:
         },
         {
           "type": "timeseries",
-          "title": "Finished runs",
-          "description": "Cron runs that reached a final state, per interval.",
+          "title": "Runs started",
+          "description": "Scheduled runs started per interval, by job. Hermes sends two claimed events for each run it hands to a worker, so the count is halved. Jobs appear only as opaque hashed keys.",
           "id": 23,
           "datasource": {
             "type": "prometheus",
@@ -1450,16 +1466,16 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "round(sum by (hermes_status) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"completed|failed|unknown|cancelled|missed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"completed|failed|unknown|cancelled|missed\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"completed|failed|unknown|cancelled|missed\"}[$__interval]))))",
-              "legendFormat": "{{hermes_status}}",
+              "expr": "round(sum by (hermes_job_key) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"}[$__interval]))) / 2)",
+              "legendFormat": "{{hermes_job_key}}",
               "refId": "A"
             }
           ]
         },
         {
           "type": "table",
-          "title": "Runs by job",
-          "description": "Final states per job in the selected range. Jobs appear only as opaque hashed keys.",
+          "title": "Runs started by job",
+          "description": "Scheduled runs started per job in the selected range (claimed events, halved).",
           "id": 24,
           "datasource": {
             "type": "prometheus",
@@ -1478,6 +1494,7 @@ data:
               "custom": {
                 "align": "auto"
               },
+              "mappings": [],
               "noValue": "none in range"
             },
             "overrides": []
@@ -1498,7 +1515,6 @@ data:
                 },
                 "renameByName": {
                   "hermes_job_key": "Job",
-                  "hermes_status": "Final state",
                   "Value": "Runs"
                 }
               }
@@ -1510,7 +1526,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "round(sum by (hermes_job_key, hermes_status) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"completed|failed|unknown|cancelled|missed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"completed|failed|unknown|cancelled|missed\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"completed|failed|unknown|cancelled|missed\"}[$__range])))) > 0",
+              "expr": "round(sum by (hermes_job_key) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"}[$__range]))) / 2) > 0",
               "legendFormat": "",
               "refId": "A",
               "instant": true,
@@ -1520,9 +1536,9 @@ data:
           ]
         },
         {
-          "type": "table",
-          "title": "Failed runs",
-          "description": "Failed or unknown runs in the selected range, with the bounded error class and delivery outcome.",
+          "type": "stat",
+          "title": "Runs closed by the gateway",
+          "description": "Runs in the selected range that the gateway itself ended: missed (the scheduler skipped the slot), unknown (the worker died), failed (the run could not be dispatched) or cancelled.",
           "id": 25,
           "datasource": {
             "type": "prometheus",
@@ -1530,7 +1546,7 @@ data:
           },
           "gridPos": {
             "h": 8,
-            "w": 8,
+            "w": 4,
             "x": 8,
             "y": 39
           },
@@ -1538,56 +1554,58 @@ data:
             "defaults": {
               "unit": "none",
               "decimals": 0,
-              "custom": {
-                "align": "auto"
-              },
-              "noValue": "none in range"
+              "noValue": "no data",
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "wideLayout": true,
+            "showPercentChange": false
           },
-          "transformations": [
-            {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true
-                },
-                "renameByName": {
-                  "hermes_job_key": "Job",
-                  "hermes_status": "State",
-                  "hermes_error_class": "Error class",
-                  "hermes_delivery_outcome": "Delivery",
-                  "Value": "Runs"
-                }
-              }
-            }
-          ],
           "targets": [
             {
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "round(sum by (hermes_job_key, hermes_status, hermes_error_class, hermes_delivery_outcome) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"failed|unknown\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"failed|unknown\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"failed|unknown\"}[$__range])))) > 0",
+              "expr": "round(sum(((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"}[$__range])))) or vector(0)",
               "legendFormat": "",
               "refId": "A",
               "instant": true,
-              "range": false,
-              "format": "table"
+              "range": false
             }
           ]
         },
         {
-          "type": "table",
-          "title": "Run time by job",
-          "description": "Median run time of completed runs per job in the selected range, from the histogram buckets (10 s to 30 min).",
+          "type": "timeseries",
+          "title": "Missed, lost, failed or cancelled runs",
+          "description": "The same runs per interval, by state and bounded error class. The none line at 0 means nothing was reported.",
           "id": 26,
           "datasource": {
             "type": "prometheus",
@@ -1595,71 +1613,9 @@ data:
           },
           "gridPos": {
             "h": 8,
-            "w": 8,
-            "x": 16,
-            "y": 39
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "decimals": null,
-              "custom": {
-                "align": "auto"
-              },
-              "noValue": "none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "transformations": [
-            {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true
-                },
-                "renameByName": {
-                  "hermes_job_key": "Job",
-                  "Value": "Median"
-                }
-              }
-            }
-          ],
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "histogram_quantile(0.5, sum by (le, hermes_job_key) (((hermes_cron_execution_duration_seconds_bucket{namespace=\"otel-collector\", hermes_status=\"completed\"} unless hermes_cron_execution_duration_seconds_bucket{namespace=\"otel-collector\", hermes_status=\"completed\"} offset $__range) * 1 or increase(hermes_cron_execution_duration_seconds_bucket{namespace=\"otel-collector\", hermes_status=\"completed\"}[$__range]))))",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false,
-              "format": "table"
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Delivery outcomes",
-          "description": "How the scheduler delivered each run's result, per interval.",
-          "id": 27,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
             "w": 12,
-            "x": 0,
-            "y": 47
+            "x": 12,
+            "y": 39
           },
           "fieldConfig": {
             "defaults": {
@@ -1706,87 +1662,46 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "round(sum by (hermes_delivery_outcome) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_delivery_outcome!=\"none\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_delivery_outcome!=\"none\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_delivery_outcome!=\"none\"}[$__interval]))))",
-              "legendFormat": "{{hermes_delivery_outcome}}",
+              "expr": "round(sum by (hermes_status, hermes_error_class) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"}[$__interval]))))",
+              "legendFormat": "{{hermes_status}} {{hermes_error_class}}",
               "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Run time, p95 over 1 hour",
-          "description": "95th percentile run time of completed runs, all jobs.",
-          "id": 28,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 47
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 10,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "min": 0
             },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
             {
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "histogram_quantile(0.95, sum by (le) (((hermes_cron_execution_duration_seconds_bucket{namespace=\"otel-collector\", hermes_status=\"completed\"} unless hermes_cron_execution_duration_seconds_bucket{namespace=\"otel-collector\", hermes_status=\"completed\"} offset 1h) * 1 or increase(hermes_cron_execution_duration_seconds_bucket{namespace=\"otel-collector\", hermes_status=\"completed\"}[1h]))))",
-              "legendFormat": "p95",
-              "refId": "A"
+              "expr": "label_replace(vector(0), \"hermes_status\", \"none\", \"\", \"\")",
+              "legendFormat": "none",
+              "refId": "B"
             }
           ]
+        },
+        {
+          "type": "text",
+          "title": "What this section cannot show",
+          "id": 27,
+          "gridPos": {
+            "h": 3,
+            "w": 24,
+            "x": 0,
+            "y": 47
+          },
+          "options": {
+            "mode": "markdown",
+            "content": "Hermes 1.0.0 hands every scheduled run to a worker process, and only the gateway process exports. So the **completed** state, the **run time** and the **delivery outcome** of a run never arrive, and a run that fails inside its worker is not reported. What does arrive: every start, and the runs the gateway ends itself. A job key is `sha256:` plus the first 24 hex digits of the SHA-256 of the Hermes job id."
+          }
         },
         {
           "type": "row",
           "title": "Lifecycle and diagnostics",
           "collapsed": false,
-          "id": 29,
+          "id": 28,
           "gridPos": {
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 55
+            "y": 50
           },
           "panels": []
         },
@@ -1794,7 +1709,7 @@ data:
           "type": "table",
           "title": "Gateway lifecycle",
           "description": "State changes and exits in the selected range. exit_reason is a bounded class.",
-          "id": 30,
+          "id": 29,
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1803,7 +1718,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 56
+            "y": 51
           },
           "fieldConfig": {
             "defaults": {
@@ -1812,6 +1727,7 @@ data:
               "custom": {
                 "align": "auto"
               },
+              "mappings": [],
               "noValue": "none in range"
             },
             "overrides": []
@@ -1859,7 +1775,7 @@ data:
           "type": "timeseries",
           "title": "Diagnostics",
           "description": "Gateway warnings and errors per interval, by severity and bounded error class. Log messages themselves are never exported.",
-          "id": 31,
+          "id": 30,
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1868,7 +1784,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 56
+            "y": 51
           },
           "fieldConfig": {
             "defaults": {
@@ -1925,7 +1841,7 @@ data:
           "type": "table",
           "title": "Diagnostics by source",
           "description": "Warnings and errors in the selected range by event, subsystem and platform.",
-          "id": 32,
+          "id": 31,
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1934,7 +1850,7 @@ data:
             "h": 8,
             "w": 24,
             "x": 0,
-            "y": 64
+            "y": 59
           },
           "fieldConfig": {
             "defaults": {
@@ -1943,6 +1859,7 @@ data:
               "custom": {
                 "align": "auto"
               },
+              "mappings": [],
               "noValue": "none in range"
             },
             "overrides": []
@@ -1991,12 +1908,12 @@ data:
           "type": "row",
           "title": "Pipeline",
           "collapsed": false,
-          "id": 33,
+          "id": 32,
           "gridPos": {
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 72
+            "y": 67
           },
           "panels": []
         },
@@ -2004,7 +1921,7 @@ data:
           "type": "timeseries",
           "title": "Collector intake",
           "description": "Points, spans and log records per second: accepted after the token check, refused by the pipeline, and dropped because they are not shaped like Hermes.",
-          "id": 34,
+          "id": 33,
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -2013,7 +1930,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 73
+            "y": 68
           },
           "fieldConfig": {
             "defaults": {
@@ -2105,7 +2022,7 @@ data:
           "type": "timeseries",
           "title": "Requests by status",
           "description": "OTLP/HTTP requests at the collector per second, by HTTP status. 401 is a missing or wrong token.",
-          "id": 35,
+          "id": 34,
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -2114,7 +2031,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 73
+            "y": 68
           },
           "fieldConfig": {
             "defaults": {
@@ -2183,5 +2100,5 @@ data:
       "timezone": "browser",
       "title": "Hermes",
       "uid": "hermes",
-      "version": 1
+      "version": 2
     }

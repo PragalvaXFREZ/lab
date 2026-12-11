@@ -67,6 +67,21 @@ A gauge disappears 3 minutes after its last push. The event counters stay until 
 is a step in a continuous series. Dashboard queries count the first value of a new series too, because `increase()`
 alone misses it.
 
+## What Hermes 1.0.0 does not send
+
+Hermes hands every scheduled run to a worker process, and only the gateway process exports. Measured on the ProBook on
+11 December 2026: each run produced two `hermes.cron_execution` spans with `hermes.status=claimed` and nothing else,
+while Hermes's own run ledger recorded the same runs as `completed`. So:
+
+- `hermes_cron_executions_total` carries `claimed` (twice per run) and the states the gateway writes itself: `missed`,
+  `unknown` (the worker died), `failed` (the run could not be dispatched) and `cancelled`.
+- `completed`, a failure inside the worker, the delivery outcome and `hermes_cron_execution_duration_seconds` never
+  arrive.
+
+The dashboard's Cron row therefore shows run starts and gateway-ended runs, and says so in a text panel. The connector
+rules for the missing states stay in `values.yaml`, so they fill in if a later Hermes exports from its workers. At that
+point the dashboard's halving of `claimed` needs another look.
+
 ## Allowed flows
 
 | From | To | Port |
