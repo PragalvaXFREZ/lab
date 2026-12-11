@@ -15,5 +15,6 @@ The format is lightweight, after [Michael Nygard's ADRs](https://cognitect.com/b
 - [0007 - Host infra-portal from its own repository](./0007-host-infra-portal.md)
 - [0008 - Alerting to Discord and a shared PostgreSQL foundation](./0008-alerting-and-a-postgres-foundation.md)
 - [0009 - Tailscale remote access](./0009-tailscale-remote-access.md)
-- [0010 - kaizen-ingest gateway and a scoped token on the ProBook](./0010-kaizen-ingest-gateway.md)
+- [0010 - kaizen-ingest gateway and a scoped token on the ProBook](./0010-kaizen-ingest-gateway.md), amended by 0012
 - [0011 - A third node as a VM on a Proxmox host](./0011-a-third-node-as-a-proxmox-vm.md)
+- [0012 - Hermes telemetry as Prometheus metrics through one collector](./0012-hermes-telemetry.md)

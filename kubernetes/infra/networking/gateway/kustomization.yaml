@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - certificate.yaml
   - certificate-ingest.yaml
+  - certificate-otel.yaml
   - gateway.yaml
   - routes.yaml
   - reference-grants.yaml

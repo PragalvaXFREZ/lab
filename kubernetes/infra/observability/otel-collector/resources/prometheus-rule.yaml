@@ -1,0 +1,27 @@
+# Hermes pushes its gauges every 60 seconds. The collector drops a gauge it
+# has not received for 3 minutes (metric_expiration in values.yaml), so the
+# series is absent about 3 to 4 minutes after the last push. A gateway
+# restart takes well under that. absent() carries the namespace label from
+# the selector, so the alert routes like every other namespaced alert.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: otel-collector
+  namespace: otel-collector
+spec:
+  groups:
+    - name: hermes-telemetry
+      rules:
+        - alert: HermesTelemetrySilent
+          expr: >-
+            absent(hermes_gateway_up{namespace="otel-collector"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Hermes has sent no telemetry for about 15 minutes
+            description: >-
+              Prometheus has no hermes_gateway_up from the otel-collector namespace. The Hermes gateway on
+              the ProBook is down, its monitoring export is off, it cannot reach otel.lab.pragalva.me, its
+              token is refused (see the 401 count on the Hermes dashboard), or Prometheus cannot scrape the
+              collector.

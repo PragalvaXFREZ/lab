@@ -1,0 +1,23 @@
+# Separate from lan-services-tls and kaizen-ingest-tls so that adding or
+# removing this hostname never reissues another certificate.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: otel-collector-tls
+  namespace: gateway-system
+spec:
+  secretName: otel-collector-tls
+  renewBeforePercentage: 33
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-production
+  dnsNames:
+    - otel.lab.pragalva.me
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - server auth
