@@ -20,8 +20,8 @@ address the way `curl --resolve` does.
 
 The line must be in the template, not only in the file. On the ProBook, cloud-init runs `update_etc_hosts` at every
 boot and writes `/etc/hosts` again from `/etc/cloud/templates/hosts.debian.tmpl`. A line added to `/etc/hosts` by hand
-is gone after the next restart, and Hermes then logs `NameResolutionError` on every export. That happened after the
-power cut of 12 December 2026. The template now holds:
+is gone after the next restart, and Hermes then logs `NameResolutionError` on every export. That happened on
+12 December 2026, when the ProBook restarted twice. The template now holds:
 
 ```text
 192.168.1.244 otel.lab.pragalva.me
