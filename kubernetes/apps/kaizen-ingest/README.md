@@ -23,14 +23,16 @@ There is no public route and no DNS record. Clients pin the address:
 | `sealedsecret-db.yaml` | Secret `kaizen-ingest-db`: `DATABASE_URL` of role `kaizen_ingest`, the database owner. Only the migration job reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-role.yaml`. |
 | `sealedsecret-app-db.yaml` | Secret `kaizen-ingest-app-db`: `DATABASE_URL` of role `kaizen_ingest_app`. Only the gateway reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-app-role.yaml`. |
 | `sealedsecret-tokens.yaml` | `TOKEN_SHA256_HERMES_LOG`, `TOKEN_SHA256_PHONE` and `TOKEN_SHA256_HERMES_TELEMETRY`: the hex SHA-256 of each source token. The tokens are not in the cluster. A source whose key is missing does not exist: its token is refused like any unknown one. |
-| `migrate-job.yaml` | Applies `image/migrations/*.sql` as role `kaizen_ingest`, then sets the grants of `kaizen_ingest_app`. Argo CD Sync hook, sync wave 1. |
+| `migrate-job.yaml` | Applies `image/migrations/*.sql` as role `kaizen_ingest`, then sets the grants of `kaizen_ingest_app` and of the dashboard role `grafana_kaizen`. Argo CD Sync hook, sync wave 1. |
 | `deployment.yaml` | The gateway and its Service, on the Nitro next to the PostgreSQL primary. Sync wave 2. |
 | `network-policy.yaml` | Default deny for every pod in the namespace, with the flows below allowed. |
 | `reference-grant.yaml` | Lets the HTTPRoute in `gateway-system` reach the Service. |
 | `service-monitor.yaml` | Prometheus scrapes `/metrics` every 30 seconds. |
 | `prometheus-rule.yaml` | `KaizenIngestStale`, `KaizenIngestNoSuccessSeries`, `KaizenIngestConflict`, `KaizenTelemetryStale`. |
+| `dashboard-run-results.yaml` | The Grafana dashboard "Hermes run results", as a ConfigMap that Grafana's sidecar loads into the Hermes folder. |
 
-Outside this folder: the two roles, the `Database` resource and the ingress rule in `kubernetes/infra/storage/postgres/`,
+Outside this folder: the roles, the `Database` resource and the ingress rules in `kubernetes/infra/storage/postgres/`,
+Grafana's data source in `kubernetes/infra/observability/kps/secrets/`,
 and the listener, certificate and HTTPRoute in `kubernetes/infra/networking/gateway/`. Those go live when they merge. This folder goes live only
 when its Application is synced.
 
@@ -69,11 +71,47 @@ The views store nothing. A blank or torn line is skipped, a value of the wrong t
 was written twice counts once (the later line wins). Job names are in these rows. They are data in the database, and
 no name, error line or job id belongs in this repository: tests and examples use made-up ones.
 
-A dashboard reads these views as role `grafana_kaizen`, declared in `kubernetes/infra/storage/postgres/`. When the
-migration job has `READER_ROLE` set, every run sets that role's rights to SELECT on the six views above and nothing
-else. It cannot read schema `raw` or `mart`, or the planning views of schema `fact`.
+Not built yet: alerts on a job that keeps failing.
 
-Not built yet: the dashboard itself, and alerts on a job that keeps failing.
+### Dashboard
+
+"Hermes run results" (`/d/hermes-runs`, folder Hermes) shows the runs that did not complete with class, owner and line,
+the totals per job, and the provider tables. It is the one place outside the database where job names appear.
+
+- **Role.** Grafana logs in as `grafana_kaizen`, declared in `kubernetes/infra/storage/postgres/`. The migration job
+  has `READER_ROLE` set, so every run sets that role's rights to SELECT on the six views above and nothing else. It
+  cannot read schema `raw` or `mart`, or the planning views of schema `fact`. The role may open four connections.
+- **Data source.** The Secret `grafana-kaizen-datasource` in `monitoring` holds one provisioning file, sealed whole
+  because the password is inside it. Grafana's data source sidecar loads it without a restart. Its content, without
+  the password:
+
+  ```yaml
+  apiVersion: 1
+  datasources:
+    - name: Kaizen run results
+      uid: kaizen-postgres
+      type: grafana-postgresql-datasource
+      access: proxy
+      url: postgres-rw.postgres.svc:5432
+      user: grafana_kaizen
+      isDefault: false
+      editable: false
+      jsonData:
+        database: kaizen
+        sslmode: require
+        maxOpenConns: 2
+        maxIdleConns: 1
+        maxIdleConnsAuto: false
+        connMaxLifetime: 600
+        timescaledb: false
+      secureJsonData:
+        password: "<the role's password>"
+  ```
+
+- **A broken file stops Grafana from starting.** Grafana reads every file in its data source folder at startup. Keep
+  the file valid YAML with this `uid` and no `isDefault: true`.
+- **Anyone who can sign in to Grafana and use Explore can run SQL as this role.** That is why the role is this
+  narrow.
 
 Tables: `raw.line`, `raw.doc_version`, `raw.inbox`, `raw.manifest`, `raw.source_status` (`image/migrations/001_raw.sql`).
 Role `kaizen_ingest` owns them, and only the migration job logs in as it. The gateway logs in as `kaizen_ingest_app`,
@@ -143,6 +181,23 @@ kubectl create secret generic kaizen-ingest-app-db -n kaizen-ingest --dry-run=cl
 ```
 
 After sealing, bump `kaizen-ingest.pragalva.me/secrets-revision` in `deployment.yaml`.
+
+The dashboard role's password (`grafana-reader-password`, same folder) is sealed twice too: the `basic-auth` Secret in
+`postgres`, and Grafana's data source file. Write the file above with the password to a private folder first, and delete
+it after sealing:
+
+```bash
+D=~/.config/devata/kaizen-ingest
+kubectl create secret generic grafana-kaizen-role -n postgres --type=kubernetes.io/basic-auth --dry-run=client -o yaml \
+  --from-literal=username=grafana_kaizen --from-file=password=<(tr -d '\n' < "$D/grafana-reader-password") \
+  | kubeseal --context pragalva@devata --format yaml > ../../infra/storage/postgres/sealedsecret-grafana-kaizen-role.yaml
+kubectl create secret generic grafana-kaizen-datasource -n monitoring --dry-run=client -o yaml \
+  --from-file=kaizen-postgres.yaml="$PRIVATE_DIR/kaizen-postgres.yaml" \
+  | kubectl label --local -f - grafana_datasource=1 --dry-run=client -o yaml \
+  | kubeseal --context pragalva@devata --format yaml > ../../infra/observability/kps/secrets/grafana-kaizen-datasource.yaml
+```
+
+Neither needs a `secrets-revision` bump: the operator and Grafana's sidecar both pick the new Secret up.
 
 ## Verification
 

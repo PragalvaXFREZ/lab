@@ -4,6 +4,8 @@ The [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/
 
 That password never enters git in plaintext. The encrypted `grafana-admin` SealedSecret lives under `secrets/`, and `values.yaml` points the chart at the Secret it reconciles through `grafana.admin.existingSecret`.
 
+`secrets/grafana-kaizen-datasource.yaml` is a second kind of Secret: one Grafana data source file, sealed whole because a database password is inside it. Grafana's data source sidecar loads any Secret or ConfigMap in `monitoring` with the label `grafana_datasource: "1"`. Its content and the sealing steps are in [`../../../apps/kaizen-ingest/README.md`](../../../apps/kaizen-ingest/README.md), "Dashboard".
+
 `values.yaml` here is the recovered Helm override, minus the password. The child Application is [`../../../clusters/devata/kps.yaml`](../../../clusters/devata/kps.yaml). The full adoption procedure is the adopting-kube-prometheus-stack note in the homelab vault.
 
 The `resources/` directory contains objects whose lifecycle is independent of the chart: the Grafana claim, the overview dashboard, the control plane scrape targets, and the Alertmanager routing. Grafana uses a named Longhorn claim so its previous local-path claim can remain intact as a rollback point during storage transitions.
