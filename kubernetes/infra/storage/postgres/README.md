@@ -8,7 +8,7 @@ Consumers connect to `postgres-rw.postgres.svc` on port 5432. Each consumer need
 
 | File | Purpose |
 | --- | --- |
-| `cluster.yaml` | Two instances, PostgreSQL 18.7 minimal image, `local-path` storage, synchronous replication, the backup role, and the `kaizen_ingest` and `kaizen_ingest_app` roles. |
+| `cluster.yaml` | Two instances, PostgreSQL 18.7 minimal image, `local-path` storage, synchronous replication, the backup role, the `kaizen_ingest` and `kaizen_ingest_app` roles, and Grafana's read-only role `grafana_kaizen`. |
 | `database-kaizen.yaml` | Database `kaizen`, owned by `kaizen_ingest`, for [kaizen-ingest](../../../apps/kaizen-ingest/). Argo CD never prunes or deletes it, and the operator keeps it if the resource goes away. |
 | `pod-monitor.yaml` | Scrapes the exporter on port 9187 of each instance. |
 | `network-policy.yaml` | Default deny for every pod in the namespace, with the flows below allowed. |
@@ -17,6 +17,7 @@ Consumers connect to `postgres-rw.postgres.svc` on port 5432. Each consumer need
 | `backup/dump.sh`, `backup/upload.sh`, `backup/bucket-usage.sh` | The job scripts, mounted from a generated ConfigMap. |
 | `sealedsecret-backup-*.yaml` | The three encrypted backup Secrets below. |
 | `sealedsecret-kaizen-ingest-role.yaml`, `sealedsecret-kaizen-ingest-app-role.yaml` | Passwords of the `kaizen_ingest` and `kaizen_ingest_app` roles. |
+| `sealedsecret-grafana-kaizen-role.yaml` | Password of the `grafana_kaizen` role. |
 | `prometheus-rule.yaml` | Instance count, streaming, replication lag and backup age alerts. |
 
 ## Durability model
@@ -65,7 +66,7 @@ The private key for decryption exists only off-cluster. A lost private key makes
 
 ## Secrets
 
-Five Secrets in the `postgres` namespace, sealed into this directory as `sealedsecret-backup-s3.yaml`, `sealedsecret-backup-recipient.yaml`, `sealedsecret-backup-role.yaml`, `sealedsecret-kaizen-ingest-role.yaml` and `sealedsecret-kaizen-ingest-app-role.yaml`:
+Six Secrets in the `postgres` namespace, sealed into this directory as `sealedsecret-backup-s3.yaml`, `sealedsecret-backup-recipient.yaml`, `sealedsecret-backup-role.yaml`, `sealedsecret-kaizen-ingest-role.yaml`, `sealedsecret-kaizen-ingest-app-role.yaml` and `sealedsecret-grafana-kaizen-role.yaml`:
 
 | Secret | Type | Keys |
 | --- | --- | --- |
@@ -74,6 +75,7 @@ Five Secrets in the `postgres` namespace, sealed into this directory as `sealeds
 | `postgres-backup-role` | `kubernetes.io/basic-auth` | `username` (`backup`), `password` |
 | `kaizen-ingest-role` | `kubernetes.io/basic-auth` | `username` (`kaizen_ingest`, owner of database `kaizen`), `password`. The same password is sealed a second time in `kubernetes/apps/kaizen-ingest/` as the `DATABASE_URL` of the migration job. Rotate both in one pull request. |
 | `kaizen-ingest-app-role` | `kubernetes.io/basic-auth` | `username` (`kaizen_ingest_app`, the gateway), `password`. The same password is sealed a second time in `kubernetes/apps/kaizen-ingest/` as the `DATABASE_URL` of the gateway. Rotate both in one pull request. |
+| `grafana-kaizen-role` | `kubernetes.io/basic-auth` | `username` (`grafana_kaizen`, read-only), `password`. The role may open four connections. It reads six views of schema `fact` in database `kaizen` and nothing else; the kaizen-ingest migration job sets those grants on every run. The same password is sealed a second time in `kubernetes/infra/observability/kps/secrets/` inside Grafana's data source file. Rotate both in one pull request. |
 
 The OpenPGP private key never enters the cluster. Generate the key pair offline with a generic user ID, export only the public key for `postgres-backup-recipient`, and keep the private key with the off-cluster recovery material.
 
@@ -88,6 +90,7 @@ The operator creates `postgres-ca`, `postgres-app` and the replication certifica
 | Prometheus (`monitoring`) | instances | 9187 |
 | backup job (`app.kubernetes.io/name: postgres-backup`) | instances | 5432 |
 | kaizen-ingest gateway and migration job (namespace `kaizen-ingest`) | instances | 5432 |
+| Grafana (`app.kubernetes.io/name: grafana` in `monitoring`) | instances | 5432 |
 | instances | kube-dns, Kubernetes API | 53, any |
 | backup job | kube-dns, `*.r2.cloudflarestorage.com` | 53, 443 |
 | bucket-usage job (`app.kubernetes.io/name: postgres-bucket-usage`) | kube-dns, `*.r2.cloudflarestorage.com` | 53, 443 |

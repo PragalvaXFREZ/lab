@@ -69,7 +69,11 @@ The views store nothing. A blank or torn line is skipped, a value of the wrong t
 was written twice counts once (the later line wins). Job names are in these rows. They are data in the database, and
 no name, error line or job id belongs in this repository: tests and examples use made-up ones.
 
-Not built yet: a reader role for Grafana, a dashboard, and alerts on a job that keeps failing.
+A dashboard reads these views as role `grafana_kaizen`, declared in `kubernetes/infra/storage/postgres/`. When the
+migration job has `READER_ROLE` set, every run sets that role's rights to SELECT on the six views above and nothing
+else. It cannot read schema `raw` or `mart`, or the planning views of schema `fact`.
+
+Not built yet: the dashboard itself, and alerts on a job that keeps failing.
 
 Tables: `raw.line`, `raw.doc_version`, `raw.inbox`, `raw.manifest`, `raw.source_status` (`image/migrations/001_raw.sql`).
 Role `kaizen_ingest` owns them, and only the migration job logs in as it. The gateway logs in as `kaizen_ingest_app`,

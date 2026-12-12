@@ -7,7 +7,7 @@ import pytest
 from psycopg import sql
 
 from conftest import MIGRATIONS
-from kaizen_ingest.migrate import migrate
+from kaizen_ingest.migrate import READER_VIEWS, migrate
 
 
 def test_second_run_applies_nothing(database):
@@ -58,3 +58,37 @@ def test_each_run_resets_the_gateway_role_to_its_grants(database, tmp_path):
             conn.execute("delete from raw.t_new")
     with psycopg.connect(database["owner"], autocommit=True) as conn:
         conn.execute("drop table raw.t_new")
+
+
+def test_the_reader_role_reads_the_run_telemetry_views_and_nothing_else(database):
+    with psycopg.connect(database["reader"], autocommit=True) as conn:
+        for view in READER_VIEWS:
+            conn.execute(sql.SQL("select * from {} limit 1").format(sql.Identifier("fact", view))).fetchall()
+        # The planning facts, the raw lines and the marts are not for a dashboard login.
+        for other in ("fact.item", "fact.message", "raw.line", "raw.doc_version", "mart.weekly"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(f"select 1 from {other} limit 1")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("create table fact.reader_made_this (x int)")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("insert into raw.source_status default values")
+
+
+def test_each_run_resets_the_reader_role_to_its_views(database):
+    reader = sql.Identifier(database["reader_role"])
+    with psycopg.connect(database["owner"], autocommit=True) as conn:
+        conn.execute(sql.SQL("grant select on fact.item to {}").format(reader))
+        conn.execute(sql.SQL("grant usage on schema raw to {}").format(reader))
+        conn.execute(sql.SQL("grant select on raw.line to {}").format(reader))
+    migrate(database["owner"], MIGRATIONS, database["app_role"], database["reader_role"])
+    with psycopg.connect(database["reader"], autocommit=True) as conn:
+        conn.execute("select 1 from fact.run_failure limit 1")
+        for other in ("fact.item", "raw.line"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(f"select 1 from {other} limit 1")
+
+
+def test_without_a_reader_role_a_run_grants_nothing_new(database):
+    # The pinned job of an older deployment sets no READER_ROLE. Its run must still pass.
+    assert migrate(database["owner"], MIGRATIONS, database["app_role"]) == []
+
