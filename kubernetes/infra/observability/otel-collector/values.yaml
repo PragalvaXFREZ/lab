@@ -1,6 +1,6 @@
 # OpenTelemetry Collector for Hermes telemetry. See README.md and ADR 0012.
 #
-# One replica on talos-frez-vm. It accepts OTLP/HTTP with a bearer token,
+# One replica, kept off talos-frez-vm (ADR 0015). It accepts OTLP/HTTP with a bearer token,
 # keeps only signals shaped like the Hermes gateway monitoring plane, turns
 # Hermes events (spans) and diagnostics (logs) into counters and a cron
 # duration histogram, and serves every metric for Prometheus to scrape. It
@@ -13,8 +13,25 @@ image:
 command:
   name: otelcol-contrib
 
-nodeSelector:
-  kubernetes.io/hostname: talos-frez-vm
+# Never on talos-frez-vm, and on the Nitro 5 when it is there. A restart of the
+# node under the collector resets the event counters. See ADR 0015.
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: NotIn
+              values:
+                - talos-frez-vm
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - talos-lqv-w4u
 
 # The collector never calls the Kubernetes API.
 serviceAccount:

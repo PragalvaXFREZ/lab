@@ -38,7 +38,7 @@ getent hosts otel.lab.pragalva.me
 
 | File | Purpose |
 | --- | --- |
-| `values.yaml` | Chart values and the whole collector configuration (`alternateConfig`). One replica on `talos-frez-vm`. |
+| `values.yaml` | Chart values and the whole collector configuration (`alternateConfig`). One replica, never on `talos-frez-vm`, on `talos-lqv-w4u` when that node is there ([ADR 0015](../../../../docs/decisions/0015-the-collector-leaves-the-worker-vm.md)). |
 | `resources/sealedsecret-tokens.yaml` | Secret `otel-collector-tokens`, key `tokens`: one line per sender, the token and then the sender name. |
 | `resources/network-policy.yaml` | Default deny for the namespace, with the flows below allowed. |
 | `resources/reference-grant.yaml` | Lets the HTTPRoute in `gateway-system` reach the Service. |
