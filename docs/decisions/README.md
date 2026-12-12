@@ -17,6 +17,7 @@ The format is lightweight, after [Michael Nygard's ADRs](https://cognitect.com/b
 - [0009 - Tailscale remote access](./0009-tailscale-remote-access.md)
 - [0010 - kaizen-ingest gateway and a scoped token on the ProBook](./0010-kaizen-ingest-gateway.md), amended by 0012 and 0014
 - [0011 - A third node as a VM on a Proxmox host](./0011-a-third-node-as-a-proxmox-vm.md), amended by 0013
-- [0012 - Hermes telemetry as Prometheus metrics through one collector](./0012-hermes-telemetry.md)
+- [0012 - Hermes telemetry as Prometheus metrics through one collector](./0012-hermes-telemetry.md), amended by 0015
 - [0013 - Wall the agent VM on its own bridge port](./0013-wall-the-agent-vm-on-its-own-port.md)
 - [0014 - Run telemetry through kaizen-ingest, one line of an error at most](./0014-run-telemetry-through-kaizen-ingest.md)
+- [0015 - The collector leaves the worker VM](./0015-the-collector-leaves-the-worker-vm.md)
