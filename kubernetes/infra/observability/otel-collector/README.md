@@ -18,6 +18,22 @@ Prometheus -> pod :8889 (Hermes gauges), :8890 (Hermes event counters), :8888 (c
 The hostname has no DNS record. The ProBook resolves it through `/etc/hosts`, because the Hermes exporter cannot pin an
 address the way `curl --resolve` does.
 
+The line must be in the template, not only in the file. On the ProBook, cloud-init runs `update_etc_hosts` at every
+boot and writes `/etc/hosts` again from `/etc/cloud/templates/hosts.debian.tmpl`. A line added to `/etc/hosts` by hand
+is gone after the next restart, and Hermes then logs `NameResolutionError` on every export. That happened after the
+power cut of 12 December 2026. The template now holds:
+
+```text
+192.168.1.244 otel.lab.pragalva.me
+```
+
+To check without a restart, rebuild the file the way a boot does and look the name up:
+
+```bash
+sudo cloud-init single --name update_etc_hosts --frequency always
+getent hosts otel.lab.pragalva.me
+```
+
 ## Files
 
 | File | Purpose |
