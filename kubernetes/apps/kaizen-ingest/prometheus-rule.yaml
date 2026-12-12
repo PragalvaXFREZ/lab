@@ -1,6 +1,7 @@
 # Silent at rest: the ProBook mirror reconciles every 5 minutes. The rules
-# watch source hermes-log only. The phone source carries nothing yet, so a
-# phone rule would fire at once; add one when the phone sends daily.
+# watch the two mirror sources, hermes-log and hermes-telemetry. The phone
+# source carries nothing yet, so a phone rule would fire at once; add one
+# when the phone sends daily.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -25,6 +26,22 @@ spec:
               No mirror cycle from the ProBook has reconciled with the kaizen database for more than
               20 minutes. Either the mirror timer stopped, the ProBook cannot reach ingest.lab.pragalva.me,
               or the manifest does not match the stored rows (see kaizen_ingest_last_manifest_reconciled).
+        - alert: KaizenTelemetryStale
+          # No series exists until the first telemetry cycle reconciles, so
+          # this is silent before the ProBook side is installed. The ProBook
+          # writes a line for every 15 minutes whatever Hermes does.
+          expr: >-
+            (time() - max by (source) (kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"})) > 1800
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Hermes run telemetry has not reconciled for 30 minutes
+            description: >-
+              No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more
+              than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry
+              mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach
+              ingest.lab.pragalva.me, or the manifest does not match the stored rows.
         - alert: KaizenIngestNoSuccessSeries
           # Absent when the gateway is down, cannot read the database, or no
           # cycle has ever reconciled.
