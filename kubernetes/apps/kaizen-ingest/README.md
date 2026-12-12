@@ -22,7 +22,7 @@ There is no public route and no DNS record. Clients pin the address:
 | `namespace.yaml` | The `kaizen-ingest` namespace. Sync wave -1. |
 | `sealedsecret-db.yaml` | Secret `kaizen-ingest-db`: `DATABASE_URL` of role `kaizen_ingest`, the database owner. Only the migration job reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-role.yaml`. |
 | `sealedsecret-app-db.yaml` | Secret `kaizen-ingest-app-db`: `DATABASE_URL` of role `kaizen_ingest_app`. Only the gateway reads it. The same password is sealed in `kubernetes/infra/storage/postgres/sealedsecret-kaizen-ingest-app-role.yaml`. |
-| `sealedsecret-tokens.yaml` | `TOKEN_SHA256_HERMES_LOG`, `TOKEN_SHA256_PHONE`, and once it is sealed `TOKEN_SHA256_HERMES_TELEMETRY`: the hex SHA-256 of each source token. The tokens are not in the cluster. A source whose key is missing does not exist: its token is refused like any unknown one. |
+| `sealedsecret-tokens.yaml` | `TOKEN_SHA256_HERMES_LOG`, `TOKEN_SHA256_PHONE` and `TOKEN_SHA256_HERMES_TELEMETRY`: the hex SHA-256 of each source token. The tokens are not in the cluster. A source whose key is missing does not exist: its token is refused like any unknown one. |
 | `migrate-job.yaml` | Applies `image/migrations/*.sql` as role `kaizen_ingest`, then sets the grants of `kaizen_ingest_app`. Argo CD Sync hook, sync wave 1. |
 | `deployment.yaml` | The gateway and its Service, on the Nitro next to the PostgreSQL primary. Sync wave 2. |
 | `network-policy.yaml` | Default deny for every pod in the namespace, with the flows below allowed. |
