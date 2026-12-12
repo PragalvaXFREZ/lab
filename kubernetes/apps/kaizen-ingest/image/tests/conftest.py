@@ -2,8 +2,9 @@
 
 KAIZEN_TEST_ADMIN_URL points at a superuser on a disposable server. Each test
 session creates the production shape: an owner role that owns the database and
-runs the migrations, and a gateway role that the app logs in as. Neither is a
-superuser, so grant checks are real. All rows are synthetic.
+runs the migrations, a gateway role that the app logs in as, and a reader role
+for a dashboard. None is a superuser, so grant checks are real. All rows are
+synthetic.
 """
 
 import hashlib
@@ -34,7 +35,11 @@ def database():
         pytest.fail("set KAIZEN_TEST_ADMIN_URL to a superuser URL on a disposable PostgreSQL server")
     suffix = secrets.token_hex(4)
     db = f"kaizen_test_{suffix}"
-    roles = {"owner": f"kaizen_test_{suffix}", "app": f"kaizen_test_{suffix}_app"}
+    roles = {
+        "owner": f"kaizen_test_{suffix}",
+        "app": f"kaizen_test_{suffix}_app",
+        "reader": f"kaizen_test_{suffix}_read",
+    }
     urls = {}
     with psycopg.connect(admin_url, autocommit=True) as conn:
         for key, role in roles.items():
@@ -42,8 +47,13 @@ def database():
             conn.execute(sql.SQL("create role {} login password {}").format(sql.Identifier(role), sql.Literal(password)))
             urls[key] = make_conninfo(admin_url, user=role, password=password, dbname=db)
         conn.execute(sql.SQL("create database {} owner {}").format(sql.Identifier(db), sql.Identifier(roles["owner"])))
-    migrate(urls["owner"], MIGRATIONS, roles["app"])
-    yield {**urls, "app_role": roles["app"], "admin": make_conninfo(admin_url, dbname=db)}
+    migrate(urls["owner"], MIGRATIONS, roles["app"], roles["reader"])
+    yield {
+        **urls,
+        "app_role": roles["app"],
+        "reader_role": roles["reader"],
+        "admin": make_conninfo(admin_url, dbname=db),
+    }
     with psycopg.connect(admin_url, autocommit=True) as conn:
         conn.execute(sql.SQL("drop database {} with (force)").format(sql.Identifier(db)))
         for role in roles.values():

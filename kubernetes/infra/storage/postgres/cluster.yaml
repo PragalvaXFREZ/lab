@@ -84,6 +84,16 @@ spec:
         login: true
         passwordSecret:
           name: kaizen-ingest-app-role
+      # Grafana's read-only login for database kaizen. It owns nothing. The
+      # kaizen-ingest migration job grants it SELECT on the six run-telemetry
+      # views of schema fact, and nothing in raw or mart. The limit keeps a
+      # busy dashboard from using up max_connections.
+      - name: grafana_kaizen
+        ensure: present
+        login: true
+        connectionLimit: 4
+        passwordSecret:
+          name: grafana-kaizen-role
 
   storage:
     storageClass: local-path

@@ -9,7 +9,11 @@ The run connects as the owner of the database. After the files, it sets the
 privileges of the gateway role (APP_ROLE) on schema raw to exactly GRANTS, so
 the gateway can append rows but cannot change, delete or re-grant them.
 
-Usage: DATABASE_URL=<owner> APP_ROLE=<gateway role> python -m kaizen_ingest.migrate
+If READER_ROLE is set, the run also sets that role's privileges to exactly
+SELECT on the run-telemetry views in READER_VIEWS. It is the login a dashboard
+uses. It cannot read schema raw or mart, or any other view of schema fact.
+
+Usage: DATABASE_URL=<owner> APP_ROLE=<gateway role> [READER_ROLE=<role>] python -m kaizen_ingest.migrate
 """
 
 import hashlib
@@ -40,12 +44,22 @@ grant update on raw.source_status to {app};
 grant usage on all sequences in schema raw to {app};
 """
 
+# The run-telemetry views of 004_telemetry.sql. A view added later is not
+# readable until it is listed here.
+READER_VIEWS = ("run_outcome", "run_failure", "run_period", "run_total", "provider_period", "provider_total")
+
+READER_RESET = """
+revoke all on all tables in schema raw, fact, mart from {reader};
+revoke all on schema raw, fact, mart from {reader};
+grant usage on schema fact to {reader};
+"""
+
 
 def migration_files(directory: Path) -> list[Path]:
     return sorted(p for p in directory.glob("[0-9][0-9][0-9]_*.sql"))
 
 
-def migrate(database_url: str, directory: Path, app_role: str) -> list[str]:
+def migrate(database_url: str, directory: Path, app_role: str, reader_role: str | None = None) -> list[str]:
     """Return the names of the files applied by this run."""
     applied_now = []
     with psycopg.connect(database_url, autocommit=True) as conn:
@@ -69,6 +83,11 @@ def migrate(database_url: str, directory: Path, app_role: str) -> list[str]:
                 applied_now.append(path.name)
             with conn.transaction():
                 conn.execute(sql.SQL(GRANTS).format(app=sql.Identifier(app_role)))
+                if reader_role:
+                    reader = sql.Identifier(reader_role)
+                    conn.execute(sql.SQL(READER_RESET).format(reader=reader))
+                    for view in READER_VIEWS:
+                        conn.execute(sql.SQL("grant select on {} to {}").format(sql.Identifier("fact", view), reader))
         finally:
             conn.execute("select pg_advisory_unlock(%s)", (LOCK_KEY,))
     return applied_now
@@ -78,7 +97,9 @@ def main() -> None:
     directory = Path(os.environ.get("MIGRATIONS_DIR", "/app/migrations"))
     if not migration_files(directory):
         raise SystemExit(f"no migrations found in {directory}")
-    applied = migrate(os.environ["DATABASE_URL"], directory, os.environ["APP_ROLE"])
+    applied = migrate(
+        os.environ["DATABASE_URL"], directory, os.environ["APP_ROLE"], os.environ.get("READER_ROLE") or None
+    )
     print(f"applied {len(applied)} migration(s): {', '.join(applied) or 'none'}", file=sys.stderr)
 
 

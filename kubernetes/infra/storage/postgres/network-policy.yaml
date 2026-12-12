@@ -58,6 +58,16 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+    # Grafana reads the run-telemetry views of database kaizen as role
+    # grafana_kaizen.
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: grafana
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
