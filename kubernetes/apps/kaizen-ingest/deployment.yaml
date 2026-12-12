@@ -44,7 +44,7 @@ spec:
         - name: app
           # Pinned by digest. Each release changes this line and the one in migrate-job.yaml.
           # The reference that the kaizen-ingest workflow printed on main.
-          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-9a1eaa8@sha256:2044548bd674107c3fb7ef1821f83a94a506674c22362a78dddf0ff1cb43d5ba
+          image: ghcr.io/pragalvaxfrez/kaizen-ingest:sha-cd9ee42@sha256:1bad40e9afc84cbee2d4be63aee326b78c8031937e72bb64a2427f248655502d
           ports:
             - name: http
               containerPort: 8000
