@@ -18,7 +18,10 @@ spec:
           for: 10m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: Hermes, or its reporting
+            dashboard: https://grafana.pragalva.me/d/hermes
             summary: Hermes has sent no telemetry for about 15 minutes
             description: >-
               Prometheus has no hermes_gateway_up from the otel-collector namespace. The Hermes gateway on

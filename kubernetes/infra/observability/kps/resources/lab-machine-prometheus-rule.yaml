@@ -1,0 +1,23 @@
+# A lab machine is down when its kubelet has not reported Ready for 5 minutes.
+# The chart's KubeNodeNotReady covers the same in Grafana; this rule exists
+# only to carry the Discord "down" lane and its plain words.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab-machine
+  namespace: monitoring
+spec:
+  groups:
+    - name: lab.machines
+      rules:
+        - alert: LabMachineDown
+          expr: kube_node_status_condition{condition="Ready", status="true"} == 0
+          for: 5m
+          labels:
+            severity: warning
+            lane: down
+          annotations:
+            plain: the lab machine {{ $labels.node }}
+            dashboard: https://grafana.pragalva.me/d/devata-overview
+            summary: Node {{ $labels.node }} is not Ready
+            description: The node {{ $labels.node }} has not reported Ready for 5 minutes.

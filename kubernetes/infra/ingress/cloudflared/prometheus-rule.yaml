@@ -22,6 +22,9 @@ spec:
           for: 5m
           labels:
             severity: critical
+            lane: down
           annotations:
+            plain: your public sites (the Cloudflare tunnel)
+            dashboard: https://grafana.pragalva.me/d/devata-overview
             summary: The Cloudflare Tunnel has no active connections
             description: No active cloudflared connection has been observed for five minutes.

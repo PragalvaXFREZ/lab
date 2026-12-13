@@ -29,3 +29,20 @@ spec:
           annotations:
             summary: Argo CD Application {{ $labels.name }} is not Healthy
             description: The Application {{ $labels.name }} has not reported Healthy for 30 minutes.
+        # The Discord "down" lane for deployed things. Degraded or Missing
+        # only: an Application that is Progressing or Suspended is not down.
+        # ArgoCDApplicationUnhealthy above still covers every other state in
+        # Grafana.
+        - alert: ArgoCDApplicationDown
+          expr: >-
+            max by (name)
+            (argocd_app_info{health_status=~"Degraded|Missing"}) > 0
+          for: 15m
+          labels:
+            severity: warning
+            lane: down
+          annotations:
+            plain: "{{ $labels.name }}"
+            dashboard: https://grafana.pragalva.me/d/devata-overview
+            summary: Argo CD Application {{ $labels.name }} is Degraded or Missing
+            description: The Application {{ $labels.name }} has reported Degraded or Missing for 15 minutes.

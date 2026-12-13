@@ -14,7 +14,10 @@ spec:
           for: 10m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: the ProBook
+            dashboard: https://grafana.pragalva.me/d/hermes
             summary: The ProBook host does not answer probes
             description: Every probe of {{ $labels.instance }} has failed for 10 minutes.
         # No probe_success series means the exporter or the Probe is missing.
@@ -35,7 +38,10 @@ spec:
           for: 3m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: the home router
+            dashboard: https://grafana.pragalva.me/d/devata-overview
             summary: The home router does not answer
             description: The TP-Link at 192.168.0.1 has not answered a ping for 3 minutes. The lab has no way out, and this message can only reach Discord once the router is back.
         - alert: HomeInternetDown
@@ -43,7 +49,10 @@ spec:
           for: 3m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: the home internet
+            dashboard: https://grafana.pragalva.me/d/devata-overview
             summary: The home internet is down
             description: The router answers, but neither 1.1.1.1 nor 8.8.8.8 has answered a ping for 3 minutes. The fault is the line or the router's uplink, not the cluster. Discord gets this only after the internet is back; the resolved message marks the end. Failed Jobs during the outage are a consequence.
         - alert: RouterDNSFailing
@@ -51,7 +60,10 @@ spec:
           for: 5m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: name lookups through the home router
+            dashboard: https://grafana.pragalva.me/d/devata-overview
             summary: The router's DNS fails while the internet works
             description: The TP-Link at 192.168.0.1 has not answered a lookup of github.com for 5 minutes, while public addresses answer ping. The nodes ask it first and 1.1.1.1 second.
         - alert: ClusterDNSFailing
@@ -59,7 +71,10 @@ spec:
           for: 5m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: name lookups inside the lab
+            dashboard: https://grafana.pragalva.me/d/devata-overview
             summary: Cluster DNS fails while public DNS works
             description: CoreDNS at 10.96.0.10 has not answered a lookup of github.com for 5 minutes, while 1.1.1.1 or 8.8.8.8 answers. Look at CoreDNS and the Talos host DNS on the nodes.
         - alert: HomeNetworkProbesMissing

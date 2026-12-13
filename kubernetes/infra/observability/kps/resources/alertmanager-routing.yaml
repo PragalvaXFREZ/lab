@@ -3,8 +3,13 @@
 # applies no namespace matcher to a global AlertmanagerConfig, and the chart's
 # alertmanager.config is not read while this is set.
 #
-# Only warning and critical alerts reach Discord, through the last route.
-# Everything else ends in the null receiver.
+# Discord gets one kind of message: something deployed is down, or the
+# network is down (the user's choice of 14 December 2026, "option A" in the
+# vault note on Hermes telemetry). An alert reaches Discord only when its rule
+# carries the label lane: down, the annotation plain (a short name for what is
+# down, read after "Down:" and "Back:"), and dashboard, a Grafana link. Every other
+# alert, warning and critical included, ends in the null receiver and is seen
+# in Grafana's alert list and on the dashboards, not in Discord.
 #
 # The Discord webhook URL is read by the operator from the Secret
 # alertmanager-discord-webhook, key url, and written into the generated
@@ -13,12 +18,15 @@
 # valid, the operator stops reconciling the Alertmanager: a running pod keeps
 # its previous configuration, and no pod is created if none exists yet.
 #
-# Grouping is tuned for one operator reading a phone: one notification per
-# alert name and namespace, 1m group_wait so a burst after a restart arrives
-# as one message, 10m group_interval so changes to an open group are batched,
-# and a 24h repeat so a known problem is a daily reminder, not a stream.
+# One message when a thing goes down and one when it is back. The down route
+# groups by every label, so each alert is its own message, and repeats after
+# a year, which in practice is never. The notification log lives in an
+# emptyDir, so an Alertmanager restart during an outage sends the "down"
+# message once more.
 #
-# The inhibit rules are the chart's defaults, unchanged.
+# The inhibit rules are the chart's defaults, plus one: while the home router
+# or the internet is down, the things that depend on them are not announced
+# on their own.
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: AlertmanagerConfig
 metadata:
@@ -49,34 +57,49 @@ spec:
           - name: namespace
             matchType: "=~"
             value: dev|bootcamp|example-namespace|networking-namespace
-      # Delivery route. Info and none severities stay on the root null
-      # receiver.
-      - receiver: discord
+      # The down lane. Each alert is its own group, so one message when it
+      # starts and one when it ends.
+      - receiver: discord-down
+        groupBy:
+          - "..."
+        groupWait: 30s
+        groupInterval: 5m
+        repeatInterval: 8760h
         matchers:
-          - name: severity
-            matchType: "=~"
-            value: warning|critical
+          - name: lane
+            matchType: "="
+            value: down
   receivers:
     - name: "null"
-    # Title: status, alert name and severity. Body: namespace, the common
-    # summary, then one line per alert, marked when resolved. Discord limits
-    # the title to 256 and the body to 4096 characters; Alertmanager
-    # truncates longer text.
-    - name: discord
+    # Title: "Down:" or "Back:" and the plain sentence. Body: the Grafana
+    # link only. No alert names, severities, namespaces or advice: the user
+    # reads these on a phone and acts on none of that. No @mention and no
+    # Hermes job names, because neither was agreed.
+    - name: discord-down
       discordConfigs:
         - apiURL:
             name: alertmanager-discord-webhook
             key: url
           sendResolved: true
           title: >-
-            [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}]
-            {{ .CommonLabels.alertname }}{{ with .CommonLabels.severity }} ({{ . }}){{ end }}
+            {{ if eq .Status "firing" }}Down{{ else }}Back{{ end }}: {{ .CommonAnnotations.plain }}
           message: |-
-            {{ with .CommonLabels.namespace }}Namespace: {{ . }}
-            {{ end }}{{ with .CommonAnnotations.summary }}{{ . }}
-            {{ end }}{{ range .Alerts }}
-            - {{ if eq .Status "resolved" }}[resolved] {{ end }}{{ with .Annotations.description }}{{ . }}{{ else }}{{ .Annotations.summary }}{{ end }}{{ end }}
+            {{ with .CommonAnnotations.dashboard }}Details: {{ . }}{{ end }}
   inhibitRules:
+    # The house is cut off: what sits behind the router or the internet line
+    # is not announced on its own. Its own "down" would only arrive after
+    # the house is back, together with the house's "back".
+    - sourceMatch:
+        - name: alertname
+          matchType: "=~"
+          value: HomeRouterDown|HomeInternetDown
+      targetMatch:
+        - name: lane
+          matchType: "="
+          value: down
+        - name: alertname
+          matchType: "!~"
+          value: HomeRouterDown|HomeInternetDown
     - sourceMatch:
         - name: severity
           matchType: "="
