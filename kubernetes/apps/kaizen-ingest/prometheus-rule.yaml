@@ -2,6 +2,14 @@
 # watch the two mirror sources, hermes-log and hermes-telemetry. The phone
 # source carries nothing yet, so a phone rule would fire at once; add one
 # when the phone sends daily.
+#
+# The two stale rules are on the Discord down lane (lane: down, see
+# kubernetes/infra/observability/kps/resources/alertmanager-routing.yaml).
+# Each covers both ways a source can stop: the last-success time stops
+# moving, or the series is gone because the gateway is down or cannot read
+# the database. Both halves of the expression carry only the source label,
+# so a gateway that dies during a stale period continues the same alert and
+# never sends a false "Back".
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -12,58 +20,70 @@ spec:
     - name: kaizen-ingest
       rules:
         - alert: KaizenIngestStale
-          # The timestamp is read from the database at scrape time. max by
-          # (source) drops the pod and instance labels, so a new gateway pod
-          # continues the same alert instead of starting a new one.
+          # max_over_time keeps the last known time for a day after the
+          # series disappears; after that, absent_over_time takes over.
           expr: >-
-            (time() - max by (source) (kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"})) > 1200
+            (time() - max by (source) (max_over_time(kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}[1d])) > 1200)
+            or absent_over_time(kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}[1d])
           for: 5m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: Hermes log reporting
+            dashboard: https://grafana.pragalva.me/d/hermes
             summary: The Hermes log mirror has not reconciled for 20 minutes
             description: >-
               No mirror cycle from the ProBook has reconciled with the kaizen database for more than
               20 minutes. Either the mirror timer stopped, the ProBook cannot reach ingest.lab.pragalva.me,
-              or the manifest does not match the stored rows (see kaizen_ingest_last_manifest_reconciled).
+              the gateway is down or cannot read the database, or the manifest does not match the stored
+              rows (see kaizen_ingest_last_manifest_reconciled).
         - alert: KaizenTelemetryStale
-          # No series exists until the first telemetry cycle reconciles, so
-          # this is silent before the ProBook side is installed. The ProBook
-          # writes a line for every 15 minutes whatever Hermes does.
+          # The ProBook writes a line for every 15 minutes whatever Hermes
+          # does, so 30 minutes without a reconciled cycle is a stop.
           expr: >-
-            (time() - max by (source) (kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"})) > 1800
+            (time() - max by (source) (max_over_time(kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"}[1d])) > 1800)
+            or absent_over_time(kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"}[1d])
           for: 5m
           labels:
             severity: warning
+            lane: down
           annotations:
+            plain: Hermes run reporting
+            dashboard: https://grafana.pragalva.me/d/hermes-runs
             summary: Hermes run telemetry has not reconciled for 30 minutes
             description: >-
               No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more
               than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry
               mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach
-              ingest.lab.pragalva.me, or the manifest does not match the stored rows.
+              ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest
+              does not match the stored rows.
         - alert: KaizenIngestNoSuccessSeries
-          # Absent when the gateway is down, cannot read the database, or no
-          # cycle has ever reconciled.
+          # The cause behind a stale alert when the gateway is not scraped or
+          # cannot read the database. Off the down lane: the stale rules
+          # above already announce the symptom.
           expr: >-
             absent(kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"})
+            or absent(kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"})
           for: 20m
           labels:
             severity: warning
           annotations:
-            summary: No last-success time for the Hermes log mirror
+            summary: No last-success time for {{ $labels.source }}
             description: >-
-              Prometheus has no kaizen_ingest_last_success_timestamp_seconds for hermes-log. The gateway is
-              not scraped, cannot read the database (kaizen_ingest_database_up), or the mirror has never
-              reconciled a cycle.
+              Prometheus has no kaizen_ingest_last_success_timestamp_seconds for {{ $labels.source }}. The
+              gateway is not scraped, cannot read the database (kaizen_ingest_database_up), or the mirror
+              has never reconciled a cycle.
         - alert: KaizenIngestConflict
+          # Off the down lane: increase over an hour ends by itself an hour
+          # later, which would send a "Back" for something nobody fixed.
           expr: >-
-            increase(kaizen_ingest_conflicts_total{source="hermes-log"}[1h]) > 0
+            increase(kaizen_ingest_conflicts_total{source=~"hermes-log|hermes-telemetry"}[1h]) > 0
           labels:
             severity: warning
           annotations:
-            summary: A Hermes log line changed after it was mirrored
+            summary: A mirrored {{ $labels.source }} line changed after it was stored
             description: >-
               The gateway refused at least one line whose (file, line_no) is stored with another hash. The
-              log files are append-only, so a changed line means a rewrite on the ProBook. Nothing was written;
-              compare the file with raw.line before you act.
+              mirrored files are append-only, so a changed line means a rewrite on the ProBook. Nothing was
+              written; compare the file with raw.line before you act.

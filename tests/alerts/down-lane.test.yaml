@@ -1,0 +1,233 @@
+# Unit tests for the Discord down lane. Run with tests/alerts/run.sh.
+# The annotations are copied from the rules: a change to a rule's wording
+# fails here until the test is updated, which is on purpose.
+rule_files:
+  - .build/kaizen-ingest.yaml
+  - .build/blackbox-exporter.yaml
+evaluation_interval: 1m
+tests:
+  - name: healthy mirror sends nothing
+    interval: 1m
+    input_series:
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}
+        values: 0+60x1600
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"}
+        values: 0+60x1600
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: KaizenIngestStale
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: KaizenTelemetryStale
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: KaizenIngestNoSuccessSeries
+        exp_alerts: []
+      - eval_time: 25h
+        alertname: KaizenIngestStale
+        exp_alerts: []
+      - eval_time: 25h
+        alertname: KaizenTelemetryStale
+        exp_alerts: []
+      - eval_time: 25h
+        alertname: KaizenIngestNoSuccessSeries
+        exp_alerts: []
+  - name: 'telemetry mirror stops: down within 36 minutes'
+    interval: 1m
+    input_series:
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}
+        values: 0+60x1600
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"}
+        values: 0+0x60
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: KaizenTelemetryStale
+        exp_alerts: []
+      - eval_time: 37m
+        alertname: KaizenTelemetryStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+              source: hermes-telemetry
+            exp_annotations:
+              plain: Hermes run reporting
+              dashboard: https://grafana.pragalva.me/d/hermes-runs
+              summary: Hermes run telemetry has not reconciled for 30 minutes
+              description: No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest does not match the stored rows.
+  - name: 'gateway dies during a stale period: no false Back'
+    interval: 1m
+    input_series:
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}
+        values: 0+60x1600
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"}
+        values: 0+0x40 _x1560
+    alert_rule_test:
+      - eval_time: 37m
+        alertname: KaizenTelemetryStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+              source: hermes-telemetry
+            exp_annotations:
+              plain: Hermes run reporting
+              dashboard: https://grafana.pragalva.me/d/hermes-runs
+              summary: Hermes run telemetry has not reconciled for 30 minutes
+              description: No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest does not match the stored rows.
+      - eval_time: 60m
+        alertname: KaizenTelemetryStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+              source: hermes-telemetry
+            exp_annotations:
+              plain: Hermes run reporting
+              dashboard: https://grafana.pragalva.me/d/hermes-runs
+              summary: Hermes run telemetry has not reconciled for 30 minutes
+              description: No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest does not match the stored rows.
+      - eval_time: 24h
+        alertname: KaizenTelemetryStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+              source: hermes-telemetry
+            exp_annotations:
+              plain: Hermes run reporting
+              dashboard: https://grafana.pragalva.me/d/hermes-runs
+              summary: Hermes run telemetry has not reconciled for 30 minutes
+              description: No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest does not match the stored rows.
+      - eval_time: 24h40m
+        alertname: KaizenTelemetryStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+              source: hermes-telemetry
+            exp_annotations:
+              plain: Hermes run reporting
+              dashboard: https://grafana.pragalva.me/d/hermes-runs
+              summary: Hermes run telemetry has not reconciled for 30 minutes
+              description: No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest does not match the stored rows.
+      - eval_time: 25h
+        alertname: KaizenTelemetryStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+              source: hermes-telemetry
+            exp_annotations:
+              plain: Hermes run reporting
+              dashboard: https://grafana.pragalva.me/d/hermes-runs
+              summary: Hermes run telemetry has not reconciled for 30 minutes
+              description: No telemetry mirror cycle from the ProBook has reconciled with the kaizen database for more than 30 minutes. Failed runs and provider results are not arriving. Either the telemetry mirror timer or the exporter timer stopped on the ProBook, the ProBook cannot reach ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest does not match the stored rows.
+  - name: 'log mirror stops: down within 26 minutes'
+    interval: 1m
+    input_series:
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-telemetry"}
+        values: 0+60x1600
+      - series: kaizen_ingest_last_success_timestamp_seconds{source="hermes-log"}
+        values: 0+0x40
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: KaizenIngestStale
+        exp_alerts: []
+      - eval_time: 27m
+        alertname: KaizenIngestStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+              source: hermes-log
+            exp_annotations:
+              plain: Hermes log reporting
+              dashboard: https://grafana.pragalva.me/d/hermes
+              summary: The Hermes log mirror has not reconciled for 20 minutes
+              description: No mirror cycle from the ProBook has reconciled with the kaizen database for more than 20 minutes. Either the mirror timer stopped, the ProBook cannot reach ingest.lab.pragalva.me, the gateway is down or cannot read the database, or the manifest does not match the stored rows (see kaizen_ingest_last_manifest_reconciled).
+  - name: 'cluster DNS fails, router DNS works, outside DNS blocked: cluster DNS alert'
+    interval: 1m
+    input_series:
+      - series: probe_success{job="home-router",instance="192.168.0.1"}
+        values: 1x30
+      - series: probe_success{job="internet",instance="1.1.1.1"}
+        values: 1x30
+      - series: probe_success{job="dns-public",instance="1.1.1.1:53"}
+        values: "0x30"
+      - series: probe_success{job="dns-public",instance="8.8.8.8:53"}
+        values: "0x30"
+      - series: probe_success{job="dns-router",instance="192.168.0.1:53"}
+        values: 1x30
+      - series: probe_success{job="dns-cluster",instance="10.96.0.10:53"}
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ClusterDNSFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+            exp_annotations:
+              plain: name lookups inside the lab
+              dashboard: https://grafana.pragalva.me/d/devata-overview
+              summary: Cluster DNS fails while the router's DNS works
+              description: CoreDNS at 10.96.0.10 has not answered a lookup of github.com for 5 minutes, while the router at 192.168.0.1 answers. Look at CoreDNS and the Talos host DNS on the nodes.
+      - eval_time: 10m
+        alertname: RouterDNSFailing
+        exp_alerts: []
+  - name: 'router DNS fails: router alert only, cluster DNS is its consequence'
+    interval: 1m
+    input_series:
+      - series: probe_success{job="home-router",instance="192.168.0.1"}
+        values: 1x30
+      - series: probe_success{job="internet",instance="1.1.1.1"}
+        values: 1x30
+      - series: probe_success{job="dns-public",instance="1.1.1.1:53"}
+        values: "0x30"
+      - series: probe_success{job="dns-public",instance="8.8.8.8:53"}
+        values: "0x30"
+      - series: probe_success{job="dns-router",instance="192.168.0.1:53"}
+        values: "0x30"
+      - series: probe_success{job="dns-cluster",instance="10.96.0.10:53"}
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: RouterDNSFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              lane: down
+            exp_annotations:
+              plain: name lookups through the home router
+              dashboard: https://grafana.pragalva.me/d/devata-overview
+              summary: The router's DNS fails while the internet works
+              description: The TP-Link at 192.168.0.1 has not answered a lookup of github.com for 5 minutes, while public addresses answer ping. The nodes ask it first and 1.1.1.1 second, but the ISP blocks outside resolvers, so the router is the only one that answers.
+      - eval_time: 10m
+        alertname: ClusterDNSFailing
+        exp_alerts: []
+  - name: outside DNS blocked alone sends nothing
+    interval: 1m
+    input_series:
+      - series: probe_success{job="home-router",instance="192.168.0.1"}
+        values: 1x30
+      - series: probe_success{job="internet",instance="1.1.1.1"}
+        values: 1x30
+      - series: probe_success{job="dns-public",instance="1.1.1.1:53"}
+        values: "0x30"
+      - series: probe_success{job="dns-public",instance="8.8.8.8:53"}
+        values: "0x30"
+      - series: probe_success{job="dns-router",instance="192.168.0.1:53"}
+        values: 1x30
+      - series: probe_success{job="dns-cluster",instance="10.96.0.10:53"}
+        values: 1x30
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ClusterDNSFailing
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: RouterDNSFailing
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: HomeInternetDown
+        exp_alerts: []
