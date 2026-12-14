@@ -5,6 +5,7 @@ on:
     paths:
       - "kubernetes/**"
       - "tests/alerts/**"
+      - "tools/grafana/**"
       - ".github/workflows/ci.yaml"
 
 env:
@@ -84,3 +85,11 @@ jobs:
 
       - name: Check every PrometheusRule and run the unit tests
         run: tests/alerts/run.sh
+
+  dashboards:
+    name: dashboards match their generator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check generated dashboards
+        run: python3 tools/grafana/generate.py --check
