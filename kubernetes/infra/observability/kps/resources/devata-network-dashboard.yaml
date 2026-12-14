@@ -74,7 +74,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Router\"}",
               "legendFormat": "Router",
               "instant": true,
               "range": false
@@ -239,7 +239,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Router\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Router\"}[$__interval])",
               "legendFormat": "Router",
               "instant": false,
               "range": true,
@@ -350,7 +350,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Internet\"}",
               "legendFormat": "Internet",
               "instant": true,
               "range": false
@@ -515,7 +515,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Internet\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Internet\"}[$__interval])",
               "legendFormat": "Internet",
               "instant": false,
               "range": true,
@@ -626,7 +626,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Name lookups\"}",
               "legendFormat": "Name lookups",
               "instant": true,
               "range": false
@@ -791,7 +791,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Name lookups\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Name lookups\"}[$__interval])",
               "legendFormat": "Name lookups",
               "instant": false,
               "range": true,

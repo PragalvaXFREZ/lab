@@ -2,7 +2,8 @@
 """Writes the Grafana home page and the Home network page from one list of things.
 
 Each thing has one state expression with four values: 0 working, 1 needs a look, 2 down, 3 no news.
-The state word, the 7-day strip and the verdict all come from that expression, so they cannot disagree.
+Prometheus records it every minute as devata:thing_state{thing, area}, and the state word, the 7-day strip
+and the top line all read that series, so they cannot disagree and a page load costs one cheap query per panel.
 
     python3 tools/grafana/generate.py           write the ConfigMaps
     python3 tools/grafana/generate.py --check   fail if they are not what this script writes
@@ -49,15 +50,20 @@ def age(source):
     return f'time() - max(kaizen_ingest_last_success_timestamp_seconds{{source="{source}"}})'
 
 
+# Copies of the database that answered in the last 5 minutes.
+COPIES = '(count(max_over_time(cnpg_collector_up{namespace="postgres",cluster="postgres"}[5m]) == 1) or vector(0))'
+
 DAY = ("(date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours')"
        " at time zone 'Asia/Kathmandu'")
 
 JOBS = f"""with t as (
   select coalesce(sum(runs), 0) as runs, coalesce(sum(completed), 0) as ok
   from fact.run_total where period_start >= {DAY}),
+recent as (select coalesce(sum(runs - completed), 0) as bad from fact.run_total
+           where period_start >= now() - interval '3 hours'),
 last as (select max(period_end) as at from fact.run_period)
 select case when (select at from last) is null or (select at from last) < now() - interval '1 hour' then 3
-            when runs > ok then 1 else 0 end as state,
+            when (select bad from recent) > 0 then 1 else 0 end as state,
        format('%s of %s completed', ok, runs) as detail
 from t"""
 
@@ -109,10 +115,10 @@ THINGS = [
          why="Down: a Longhorn volume is faulted. Needs a look: a degraded volume, a failed Velero backup today,"
              " or a database backup older than 26 hours. The detail is the age of the last database backup."),
     dict(area="Devata", name="Database",
-         state=state('(count(cnpg_collector_up{namespace="postgres",cluster="postgres"} == 1) or vector(0)) < bool 1',
-                     '(count(cnpg_collector_up{namespace="postgres",cluster="postgres"} == 1) or vector(0)) < bool 2'),
-         detail=('count(cnpg_collector_up{namespace="postgres",cluster="postgres"} == 1)', "suffix: copies up"),
-         link=None, why="CloudNativePG. Down: no instance up. Needs a look: one of the two copies is missing."),
+         state=state(f'{COPIES} < bool 1', f'{COPIES} < bool 2'),
+         detail=(COPIES, "suffix:  of 2 up"),
+         link=None, why="CloudNativePG, over the last 5 minutes so one missed scrape does not count."
+                        " Down: no copy answers. Needs a look: one of the two copies is missing."),
     dict(area="Devata", name="Public sites",
          state=state('(sum(cloudflared_tunnel_ha_connections{namespace="cloudflare-tunnel"}) or vector(0)) < bool 1',
                      '(min(kube_deployment_status_replicas_available{namespace="cloudflare-tunnel",deployment="cloudflared"}) or vector(0)) < bool 2'),
@@ -129,7 +135,8 @@ THINGS = [
          detail=('max(probe_duration_seconds{job="probook"}) * 1000', "ms"), link=HERMES,
          why="The laptop Hermes runs on, pinged over Tailscale."),
     dict(area="Hermes", name="Jobs today", sql=JOBS, link=RUNS,
-         why="Hermes's day starts at 05:00. Needs a look: a run today did not complete. No news: no run totals for an hour."),
+         why="Hermes's day starts at 05:00; the count is for today. Needs a look: a run did not complete in the last 3 hours."
+             " No news: no run totals for an hour."),
     dict(area="Hermes", name="Model calls", sql=CALLS, link=RUNS,
          why="Needs a look: a model call failed today. Down: every call today failed. No news: the recorder was off or silent for an hour."),
     dict(area="Hermes", name="Reporting",
@@ -161,12 +168,28 @@ class Panels:
         return panel
 
 
+RECORD = "devata:thing_state"
+RAW = False  # True writes the state expressions inline, for a Prometheus that has no recorded series yet.
+
+
+def recorded(thing):
+    return thing["state"] if RAW else f'{RECORD}{{thing="{thing["name"]}"}}'
+
+
+def strip_expr(thing):
+    """The worst state in each step. No news (3) counts only when nothing else was recorded in the step."""
+    if RAW:
+        return thing["state"]
+    sel = recorded(thing)
+    return f"max_over_time(({sel} != 3)[$__interval:1m]) or max_over_time({sel}[$__interval])"
+
+
 def target(thing, instant=True, ref="A"):
     if "sql" in thing:
         return {"datasource": PG, "refId": ref, "format": "table", "rawQuery": True, "editorMode": "code",
                 "rawSql": thing["sql"]}
-    return {"datasource": PROM, "refId": ref, "expr": thing["state"], "legendFormat": thing["name"],
-            "instant": instant, "range": not instant}
+    return {"datasource": PROM, "refId": ref, "expr": recorded(thing) if instant else strip_expr(thing),
+            "legendFormat": thing["name"], "instant": instant, "range": not instant}
 
 
 def links(thing):
@@ -180,7 +203,8 @@ def state_panel(thing):
         "fieldConfig": {"defaults": {"displayName": thing["name"], "mappings": mappings(), "links": links(thing),
                                      "color": {"mode": "fixed", "fixedColor": NO_NEWS}, "noValue": "○ No news"},
                         "overrides": []},
-        "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "/^state$/" if "sql" in thing else "",
+        # The SQL's detail column is text, so the state is the only number a stat panel picks up.
+        "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "",
                                       "values": False},
                     "textMode": "value_and_name", "colorMode": "value", "graphMode": "none", "justifyMode": "auto",
                     "orientation": "horizontal", "wideLayout": True, "showPercentChange": False,
@@ -224,41 +248,40 @@ def strip_panel(thing):
     }
 
 
-def verdict_expr(things):
-    rows = [f'label_replace({t["state"]}, "thing", "{t["name"]}", "", "")' for t in things if "state" in t]
-    every = "(" + " or ".join(rows) + ")"
-    return every, (f"100 * (count({every} == 2) or vector(0)) + (count({every} == 1) or vector(0))"
-                   f" + (count({every} == 3) or vector(0))")
+MIXED = {"type": "datasource", "uid": "-- Mixed --"}
 
 
-WORDS = {0: "Everything is working.", 1: "One thing needs a look.", 2: "Two things need a look.",
-         3: "Three things need a look.", 4: "Four things need a look."}
+# The top line sorts by how bad a state is, not by its number: down, then needs a look, then no news.
+RANK = {2: 3, 1: 2, 3: 1, 0: 0}
+NAMED = 5  # Prometheus things named at most; the rows below hold the rest.
 
 
-def verdict(p, things):
-    every, expr = verdict_expr(things)
-    maps = [{"type": "value", "options": {str(k): {"text": v, "color": WORKING if k == 0 else LOOK, "index": k}}}
-            for k, v in WORDS.items()]
-    maps.append({"type": "range", "options": {"from": 5, "to": 99,
-                                              "result": {"text": "Several things need a look.", "color": LOOK}}})
-    maps.append({"type": "range", "options": {"from": 100, "to": 100000,
-                                              "result": {"text": "Something is down.", "color": DOWN}}})
-    p.add({"type": "stat", "title": "", "datasource": PROM,
-           "description": "Counts every thing below that reads from Prometheus. Jobs today and Model calls are not counted yet.",
-           "targets": [{"datasource": PROM, "refId": "A", "expr": expr, "instant": True, "range": False}],
-           "fieldConfig": {"defaults": {"mappings": maps, "color": {"mode": "fixed", "fixedColor": NO_NEWS}},
-                           "overrides": []},
-           "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-                       "textMode": "value", "colorMode": "value", "graphMode": "none", "justifyMode": "auto",
-                       "orientation": "auto", "text": {"valueSize": 30}}}, 0, 24, 3, advance=True)
-    p.add({"type": "stat", "title": "", "transparent": True, "datasource": PROM,
-           "targets": [{"datasource": PROM, "refId": "A", "expr": f"{every} > 0", "instant": True, "range": False,
-                        "legendFormat": "{{thing}}"}],
-           "fieldConfig": {"defaults": {"mappings": mappings(), "noValue": " ",
-                                        "color": {"mode": "fixed", "fixedColor": NO_NEWS}}, "overrides": []},
+def problems(p, things, show_all=False):
+    """The top line: what is not working, by name, worst first. Nothing to list reads as all working."""
+    keep = ">= 0" if show_all else "> 0"
+    if RAW:
+        every = " or ".join(f'label_replace({t["state"]}, "thing", "{t["name"]}", "", "")' for t in things if "state" in t)
+    else:
+        every = " or ".join(f'{RECORD}{{area="{a}"}}' for a in dict.fromkeys(t["area"] for t in things if "state" in t))
+    rank = " + ".join(f"{r} * (({every}) == bool {v})" for v, r in RANK.items() if r)
+    targets = [{"datasource": PROM, "refId": "A", "expr": f"sort_desc(topk({NAMED}, ({rank}) {keep}))",
+                "instant": True, "range": False, "legendFormat": "{{thing}}"}]
+    case = " ".join(f"when {v} then {r}" for v, r in RANK.items())
+    for i, t in enumerate(x for x in things if "sql" in x):
+        # One numeric column named after the thing, and a row only when it is not working.
+        sql = f'select case state {case} end as "{t["name"]}" from ({t["sql"]}) s where state {keep}'
+        targets.append({"datasource": PG, "refId": chr(66 + i), "format": "table", "rawQuery": True,
+                        "editorMode": "code", "rawSql": sql})
+    ranked = [{"type": "value", "options": {str(RANK[v]): {"text": text, "color": color, "index": v}}}
+              for v, text, color, _ in STATES]
+    p.add({"type": "stat", "title": "", "transparent": True, "datasource": MIXED, "targets": targets,
+           "description": f"What is not working, worst first, at most {NAMED} from Prometheus. The rows below hold the rest.",
+           "fieldConfig": {"defaults": {"mappings": ranked, "noValue": "● Everything is working",
+                                        "color": {"mode": "fixed", "fixedColor": WORKING}}, "overrides": []},
            "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
                        "textMode": "value_and_name", "colorMode": "value", "graphMode": "none",
-                       "justifyMode": "center", "orientation": "vertical", "text": {"titleSize": 14, "valueSize": 14}}},
+                       "justifyMode": "center", "orientation": "vertical", "wideLayout": True,
+                       "text": {"titleSize": 16, "valueSize": 16}}},
           0, 24, 2, advance=True)
 
 
@@ -273,8 +296,8 @@ def thing_rows(p, things, strip=True):
         p.y += ROW
 
 
-def engineers_row(p, panels):
-    row = {"type": "row", "title": "For engineers", "collapsed": True, "panels": []}
+def advanced_row(p, panels):
+    row = {"type": "row", "title": "Advanced", "collapsed": True, "panels": []}
     p.add(row, 0, 24, 1, advance=True)
     y = p.y
     for i, panel in enumerate(panels):
@@ -300,21 +323,23 @@ def dashboard(uid, title, description, panels, links_=None):
             "annotations": {"list": []}, "links": links_ or [], "panels": panels}
 
 
-def home():
+def home(show_all=False):
     p = Panels()
-    verdict(p, THINGS)
+    problems(p, THINGS, show_all)
     for area in AREAS:
         p.add({"type": "row", "title": area, "collapsed": False, "panels": []}, 0, 24, 1, advance=True)
         thing_rows(p, [t for t in THINGS if t["area"] == area])
-    engineers_row(p, [
-        timeseries("Probe answer time", "probe_duration_seconds", "{{job}} {{instance}}", "s",
-                   "blackbox-exporter probes, every 30 seconds."),
+    advanced_row(p, [
+        timeseries("Probe answer time", 'probe_duration_seconds{job!="dns-public"}', "{{job}} {{instance}}", "s",
+                   "blackbox-exporter probes, every 30 seconds. Log scale. Outside DNS is left out: the ISP blocks it,"
+                   " so it only ever times out.", log=True),
         timeseries("Scrape targets up", "sum by (job) (up)", "{{job}}", "short", "Prometheus targets per job."),
         {"type": "alertlist", "title": "Firing alerts", "description": "Grafana's view of Prometheus alerts.",
          "options": {"alertListOptions": {}, "showOptions": "current", "maxItems": 20, "sortOrder": 1,
                      "dashboardAlerts": False, "alertName": "", "stateFilter": {"firing": True, "pending": True}}},
-        timeseries("Node CPU", 'sum by (instance) (rate(node_cpu_seconds_total{mode!="idle"}[5m]))',
-                   "{{instance}}", "short", "CPU cores in use per machine."),
+        timeseries("Machine CPU", 'sum by (node) (rate(node_cpu_seconds_total{mode!="idle"}[5m])'
+                   ' * on (instance) group_left (node) label_replace(kube_node_info, "instance", "$1:9100", "internal_ip", "(.*)"))',
+                   "{{node}}", "short", "CPU cores in use per machine."),
     ])
     return dashboard("devata-overview", "Is everything OK?",
                      "Generated by tools/grafana/generate.py. Hover a state for what makes it orange or red.",
@@ -351,6 +376,20 @@ def network():
                      [{"title": "Is everything OK?", "url": "/d/devata-overview", "type": "link"}])
 
 
+def rules():
+    lines = ["# Generated by tools/grafana/generate.py. Edit the generator, not this file.",
+             "# One recorded state per thing on the Grafana pages: 0 working, 1 needs a look, 2 down, 3 no news.",
+             "apiVersion: monitoring.coreos.com/v1", "kind: PrometheusRule",
+             "metadata:", "  name: devata-things", "  namespace: monitoring",
+             "spec:", "  groups:", "    - name: devata.things", "      interval: 1m", "      rules:"]
+    for t in THINGS:
+        if "state" in t:
+            lines += [f"        - record: {RECORD}", f"          expr: {json.dumps(t['state'])}",
+                      "          labels:", f"            thing: {json.dumps(t['name'])}",
+                      f"            area: {json.dumps(t['area'])}"]
+    return "\n".join(lines) + "\n"
+
+
 def configmap(name, key, folder, board):
     body = json.dumps(board, indent=2, ensure_ascii=False)
     lines = "\n".join("    " + line for line in body.splitlines())
@@ -361,6 +400,7 @@ def configmap(name, key, folder, board):
 
 
 FILES = {
+    OUT / "devata-things-rule.yaml": rules,
     OUT / "devata-overview-dashboard.yaml":
         lambda: configmap("grafana-dashboard-devata-overview", "devata-overview.json", "/tmp/dashboards/Devata", home()),
     OUT / "devata-network-dashboard.yaml":

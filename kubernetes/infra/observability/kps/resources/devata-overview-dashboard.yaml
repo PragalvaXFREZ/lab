@@ -39,138 +39,10 @@ data:
         {
           "type": "stat",
           "title": "",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "description": "Counts every thing below that reads from Prometheus. Jobs today and Model calls are not counted yet.",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "refId": "A",
-              "expr": "100 * (count((label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Router\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Internet\", \"\", \"\") or label_replace((clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Name lookups\", \"\", \"\") or label_replace((clamp_max(2 * (sum(1 - max_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[5m])) > bool 0) + (sum(1 - min_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[1h])) > bool 0), 2)) or on() vector(3), \"thing\", \"Machines\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(argocd_app_info{health_status=~\"Degraded|Missing\"}) or vector(0)) > bool 0) + ((sum(argocd_app_info{health_status!~\"Healthy|Degraded|Missing\"}) or vector(0)) > bool 0), 2)) or on() vector(3), \"thing\", \"Apps\", \"\", \"\") or label_replace((clamp_max(2 * ((max(longhorn_volume_robustness{state=\"faulted\"}) or vector(0)) == bool 1) + (((max(longhorn_volume_robustness{state=\"degraded\"}) or vector(0)) + (sum(increase(velero_backup_failure_total[24h])) or vector(0)) + ((time() - max(kube_cronjob_status_last_successful_time{namespace=\"postgres\",cronjob=\"postgres-backup\"})) > bool 93600)) > bool 0), 2)) or on() vector(3), \"thing\", \"Storage and backups\", \"\", \"\") or label_replace((clamp_max(2 * ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 1) + ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Database\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(cloudflared_tunnel_ha_connections{namespace=\"cloudflare-tunnel\"}) or vector(0)) < bool 1) + ((min(kube_deployment_status_replicas_available{namespace=\"cloudflare-tunnel\",deployment=\"cloudflared\"}) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Public sites\", \"\", \"\") or label_replace((clamp_max(2 * (clamp_max((1 - max(hermes_gateway_up)) + (1 - min(hermes_platform_up)), 1)) + ((max(hermes_platform_degraded) + (max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0), 2)) or on() vector(3), \"thing\", \"Hermes\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"probook\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"probook\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"ProBook\", \"\", \"\") or label_replace((clamp_max(2 * (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 1800) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 1200) > bool 0) + (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 900) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 600) > bool 0), 2)) or on() vector(3), \"thing\", \"Reporting\", \"\", \"\") or label_replace(((clamp_max(2 * (vector(0)) + (vector(0)), 2)) * (1 - ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) + 3 * ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) or on() vector(3), \"thing\", \"Phone feed\", \"\", \"\")) == 2) or vector(0)) + (count((label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Router\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Internet\", \"\", \"\") or label_replace((clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Name lookups\", \"\", \"\") or label_replace((clamp_max(2 * (sum(1 - max_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[5m])) > bool 0) + (sum(1 - min_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[1h])) > bool 0), 2)) or on() vector(3), \"thing\", \"Machines\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(argocd_app_info{health_status=~\"Degraded|Missing\"}) or vector(0)) > bool 0) + ((sum(argocd_app_info{health_status!~\"Healthy|Degraded|Missing\"}) or vector(0)) > bool 0), 2)) or on() vector(3), \"thing\", \"Apps\", \"\", \"\") or label_replace((clamp_max(2 * ((max(longhorn_volume_robustness{state=\"faulted\"}) or vector(0)) == bool 1) + (((max(longhorn_volume_robustness{state=\"degraded\"}) or vector(0)) + (sum(increase(velero_backup_failure_total[24h])) or vector(0)) + ((time() - max(kube_cronjob_status_last_successful_time{namespace=\"postgres\",cronjob=\"postgres-backup\"})) > bool 93600)) > bool 0), 2)) or on() vector(3), \"thing\", \"Storage and backups\", \"\", \"\") or label_replace((clamp_max(2 * ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 1) + ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Database\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(cloudflared_tunnel_ha_connections{namespace=\"cloudflare-tunnel\"}) or vector(0)) < bool 1) + ((min(kube_deployment_status_replicas_available{namespace=\"cloudflare-tunnel\",deployment=\"cloudflared\"}) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Public sites\", \"\", \"\") or label_replace((clamp_max(2 * (clamp_max((1 - max(hermes_gateway_up)) + (1 - min(hermes_platform_up)), 1)) + ((max(hermes_platform_degraded) + (max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0), 2)) or on() vector(3), \"thing\", \"Hermes\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"probook\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"probook\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"ProBook\", \"\", \"\") or label_replace((clamp_max(2 * (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 1800) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 1200) > bool 0) + (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 900) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 600) > bool 0), 2)) or on() vector(3), \"thing\", \"Reporting\", \"\", \"\") or label_replace(((clamp_max(2 * (vector(0)) + (vector(0)), 2)) * (1 - ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) + 3 * ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) or on() vector(3), \"thing\", \"Phone feed\", \"\", \"\")) == 1) or vector(0)) + (count((label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Router\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Internet\", \"\", \"\") or label_replace((clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Name lookups\", \"\", \"\") or label_replace((clamp_max(2 * (sum(1 - max_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[5m])) > bool 0) + (sum(1 - min_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[1h])) > bool 0), 2)) or on() vector(3), \"thing\", \"Machines\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(argocd_app_info{health_status=~\"Degraded|Missing\"}) or vector(0)) > bool 0) + ((sum(argocd_app_info{health_status!~\"Healthy|Degraded|Missing\"}) or vector(0)) > bool 0), 2)) or on() vector(3), \"thing\", \"Apps\", \"\", \"\") or label_replace((clamp_max(2 * ((max(longhorn_volume_robustness{state=\"faulted\"}) or vector(0)) == bool 1) + (((max(longhorn_volume_robustness{state=\"degraded\"}) or vector(0)) + (sum(increase(velero_backup_failure_total[24h])) or vector(0)) + ((time() - max(kube_cronjob_status_last_successful_time{namespace=\"postgres\",cronjob=\"postgres-backup\"})) > bool 93600)) > bool 0), 2)) or on() vector(3), \"thing\", \"Storage and backups\", \"\", \"\") or label_replace((clamp_max(2 * ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 1) + ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Database\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(cloudflared_tunnel_ha_connections{namespace=\"cloudflare-tunnel\"}) or vector(0)) < bool 1) + ((min(kube_deployment_status_replicas_available{namespace=\"cloudflare-tunnel\",deployment=\"cloudflared\"}) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Public sites\", \"\", \"\") or label_replace((clamp_max(2 * (clamp_max((1 - max(hermes_gateway_up)) + (1 - min(hermes_platform_up)), 1)) + ((max(hermes_platform_degraded) + (max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0), 2)) or on() vector(3), \"thing\", \"Hermes\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"probook\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"probook\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"ProBook\", \"\", \"\") or label_replace((clamp_max(2 * (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 1800) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 1200) > bool 0) + (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 900) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 600) > bool 0), 2)) or on() vector(3), \"thing\", \"Reporting\", \"\", \"\") or label_replace(((clamp_max(2 * (vector(0)) + (vector(0)), 2)) * (1 - ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) + 3 * ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) or on() vector(3), \"thing\", \"Phone feed\", \"\", \"\")) == 3) or vector(0))",
-              "instant": true,
-              "range": false
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "mappings": [
-                {
-                  "type": "value",
-                  "options": {
-                    "0": {
-                      "text": "Everything is working.",
-                      "color": "#8FCB9B",
-                      "index": 0
-                    }
-                  }
-                },
-                {
-                  "type": "value",
-                  "options": {
-                    "1": {
-                      "text": "One thing needs a look.",
-                      "color": "#E69F00",
-                      "index": 1
-                    }
-                  }
-                },
-                {
-                  "type": "value",
-                  "options": {
-                    "2": {
-                      "text": "Two things need a look.",
-                      "color": "#E69F00",
-                      "index": 2
-                    }
-                  }
-                },
-                {
-                  "type": "value",
-                  "options": {
-                    "3": {
-                      "text": "Three things need a look.",
-                      "color": "#E69F00",
-                      "index": 3
-                    }
-                  }
-                },
-                {
-                  "type": "value",
-                  "options": {
-                    "4": {
-                      "text": "Four things need a look.",
-                      "color": "#E69F00",
-                      "index": 4
-                    }
-                  }
-                },
-                {
-                  "type": "range",
-                  "options": {
-                    "from": 5,
-                    "to": 99,
-                    "result": {
-                      "text": "Several things need a look.",
-                      "color": "#E69F00"
-                    }
-                  }
-                },
-                {
-                  "type": "range",
-                  "options": {
-                    "from": 100,
-                    "to": 100000,
-                    "result": {
-                      "text": "Something is down.",
-                      "color": "#F07B3F"
-                    }
-                  }
-                }
-              ],
-              "color": {
-                "mode": "fixed",
-                "fixedColor": "#8E8E9E"
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "value",
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "text": {
-              "valueSize": 30
-            }
-          },
-          "id": 1,
-          "gridPos": {
-            "x": 0,
-            "y": 0,
-            "w": 24,
-            "h": 3
-          }
-        },
-        {
-          "type": "stat",
-          "title": "",
           "transparent": true,
           "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+            "type": "datasource",
+            "uid": "-- Mixed --"
           },
           "targets": [
             {
@@ -179,12 +51,35 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Router\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Internet\", \"\", \"\") or label_replace((clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3), \"thing\", \"Name lookups\", \"\", \"\") or label_replace((clamp_max(2 * (sum(1 - max_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[5m])) > bool 0) + (sum(1 - min_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[1h])) > bool 0), 2)) or on() vector(3), \"thing\", \"Machines\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(argocd_app_info{health_status=~\"Degraded|Missing\"}) or vector(0)) > bool 0) + ((sum(argocd_app_info{health_status!~\"Healthy|Degraded|Missing\"}) or vector(0)) > bool 0), 2)) or on() vector(3), \"thing\", \"Apps\", \"\", \"\") or label_replace((clamp_max(2 * ((max(longhorn_volume_robustness{state=\"faulted\"}) or vector(0)) == bool 1) + (((max(longhorn_volume_robustness{state=\"degraded\"}) or vector(0)) + (sum(increase(velero_backup_failure_total[24h])) or vector(0)) + ((time() - max(kube_cronjob_status_last_successful_time{namespace=\"postgres\",cronjob=\"postgres-backup\"})) > bool 93600)) > bool 0), 2)) or on() vector(3), \"thing\", \"Storage and backups\", \"\", \"\") or label_replace((clamp_max(2 * ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 1) + ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Database\", \"\", \"\") or label_replace((clamp_max(2 * ((sum(cloudflared_tunnel_ha_connections{namespace=\"cloudflare-tunnel\"}) or vector(0)) < bool 1) + ((min(kube_deployment_status_replicas_available{namespace=\"cloudflare-tunnel\",deployment=\"cloudflared\"}) or vector(0)) < bool 2), 2)) or on() vector(3), \"thing\", \"Public sites\", \"\", \"\") or label_replace((clamp_max(2 * (clamp_max((1 - max(hermes_gateway_up)) + (1 - min(hermes_platform_up)), 1)) + ((max(hermes_platform_degraded) + (max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0), 2)) or on() vector(3), \"thing\", \"Hermes\", \"\", \"\") or label_replace((clamp_max(2 * (max(avg_over_time(probe_success{job=\"probook\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"probook\"}[1h])) < bool 0.9), 2)) or on() vector(3), \"thing\", \"ProBook\", \"\", \"\") or label_replace((clamp_max(2 * (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 1800) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 1200) > bool 0) + (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 900) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 600) > bool 0), 2)) or on() vector(3), \"thing\", \"Reporting\", \"\", \"\") or label_replace(((clamp_max(2 * (vector(0)) + (vector(0)), 2)) * (1 - ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) + 3 * ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) or on() vector(3), \"thing\", \"Phone feed\", \"\", \"\")) > 0",
+              "expr": "sort_desc(topk(5, (3 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 2) + 2 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 1) + 1 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 3)) > 0))",
               "instant": true,
               "range": false,
               "legendFormat": "{{thing}}"
+            },
+            {
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "refId": "B",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code",
+              "rawSql": "select case state when 2 then 3 when 1 then 2 when 3 then 1 when 0 then 0 end as \"Jobs today\" from (with t as (\n  select coalesce(sum(runs), 0) as runs, coalesce(sum(completed), 0) as ok\n  from fact.run_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nrecent as (select coalesce(sum(runs - completed), 0) as bad from fact.run_total\n           where period_start >= now() - interval '3 hours'),\nlast as (select max(period_end) as at from fact.run_period)\nselect case when (select at from last) is null or (select at from last) < now() - interval '1 hour' then 3\n            when (select bad from recent) > 0 then 1 else 0 end as state,\n       format('%s of %s completed', ok, runs) as detail\nfrom t) s where state > 0"
+            },
+            {
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "refId": "C",
+              "format": "table",
+              "rawQuery": true,
+              "editorMode": "code",
+              "rawSql": "select case state when 2 then 3 when 1 then 2 when 3 then 1 when 0 then 0 end as \"Model calls\" from (with t as (\n  select coalesce(sum(requests) filter (where ok), 0) as good, coalesce(sum(requests) filter (where not ok), 0) as bad\n  from fact.provider_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nlast as (select period_end, recorded from fact.provider_period order by period_start desc limit 1)\nselect case when (select period_end from last) is null or (select period_end from last) < now() - interval '1 hour'\n                 or not (select recorded from last) then 3\n            when bad > 0 and good = 0 then 2\n            when bad > 0 then 1 else 0 end as state,\n       format('%s failed of %s', bad, good + bad) as detail\nfrom t) s where state > 0"
             }
           ],
+          "description": "What is not working, worst first, at most 5 from Prometheus. The rows below hold the rest.",
           "fieldConfig": {
             "defaults": {
               "mappings": [
@@ -201,7 +96,7 @@ data:
                 {
                   "type": "value",
                   "options": {
-                    "1": {
+                    "2": {
                       "text": "▲ Needs a look",
                       "color": "#E69F00",
                       "index": 1
@@ -211,7 +106,7 @@ data:
                 {
                   "type": "value",
                   "options": {
-                    "2": {
+                    "3": {
                       "text": "■ Down",
                       "color": "#F07B3F",
                       "index": 2
@@ -221,7 +116,7 @@ data:
                 {
                   "type": "value",
                   "options": {
-                    "3": {
+                    "1": {
                       "text": "○ No news",
                       "color": "#8E8E9E",
                       "index": 3
@@ -229,10 +124,10 @@ data:
                   }
                 }
               ],
-              "noValue": " ",
+              "noValue": "● Everything is working",
               "color": {
                 "mode": "fixed",
-                "fixedColor": "#8E8E9E"
+                "fixedColor": "#8FCB9B"
               }
             },
             "overrides": []
@@ -250,15 +145,16 @@ data:
             "graphMode": "none",
             "justifyMode": "center",
             "orientation": "vertical",
+            "wideLayout": true,
             "text": {
-              "titleSize": 14,
-              "valueSize": 14
+              "titleSize": 16,
+              "valueSize": 16
             }
           },
-          "id": 2,
+          "id": 1,
           "gridPos": {
             "x": 0,
-            "y": 3,
+            "y": 0,
             "w": 24,
             "h": 2
           }
@@ -268,10 +164,10 @@ data:
           "title": "Home network",
           "collapsed": false,
           "panels": [],
-          "id": 3,
+          "id": 2,
           "gridPos": {
             "x": 0,
-            "y": 5,
+            "y": 2,
             "w": 24,
             "h": 1
           }
@@ -292,7 +188,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Router\"}",
               "legendFormat": "Router",
               "instant": true,
               "range": false
@@ -377,10 +273,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 4,
+          "id": 3,
           "gridPos": {
             "x": 0,
-            "y": 6,
+            "y": 3,
             "w": 9,
             "h": 1
           }
@@ -434,10 +330,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 5,
+          "id": 4,
           "gridPos": {
             "x": 9,
-            "y": 6,
+            "y": 3,
             "w": 5,
             "h": 1
           }
@@ -457,7 +353,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"home-router\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"home-router\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Router\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Router\"}[$__interval])",
               "legendFormat": "Router",
               "instant": false,
               "range": true,
@@ -544,10 +440,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 6,
+          "id": 5,
           "gridPos": {
             "x": 14,
-            "y": 6,
+            "y": 3,
             "w": 10,
             "h": 1
           }
@@ -568,7 +464,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Internet\"}",
               "legendFormat": "Internet",
               "instant": true,
               "range": false
@@ -653,10 +549,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 7,
+          "id": 6,
           "gridPos": {
             "x": 0,
-            "y": 7,
+            "y": 4,
             "w": 9,
             "h": 1
           }
@@ -710,10 +606,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 8,
+          "id": 7,
           "gridPos": {
             "x": 9,
-            "y": 7,
+            "y": 4,
             "w": 5,
             "h": 1
           }
@@ -733,7 +629,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"internet\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"internet\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Internet\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Internet\"}[$__interval])",
               "legendFormat": "Internet",
               "instant": false,
               "range": true,
@@ -820,10 +716,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 9,
+          "id": 8,
           "gridPos": {
             "x": 14,
-            "y": 7,
+            "y": 4,
             "w": 10,
             "h": 1
           }
@@ -844,7 +740,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Name lookups\"}",
               "legendFormat": "Name lookups",
               "instant": true,
               "range": false
@@ -929,10 +825,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 10,
+          "id": 9,
           "gridPos": {
             "x": 0,
-            "y": 8,
+            "y": 5,
             "w": 9,
             "h": 1
           }
@@ -986,10 +882,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 11,
+          "id": 10,
           "gridPos": {
             "x": 9,
-            "y": 8,
+            "y": 5,
             "w": 5,
             "h": 1
           }
@@ -1009,7 +905,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[5m]))) == bool 0) + (min(max by (job) (avg_over_time(probe_success{job=~\"dns-router|dns-cluster\"}[1h]))) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Name lookups\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Name lookups\"}[$__interval])",
               "legendFormat": "Name lookups",
               "instant": false,
               "range": true,
@@ -1096,10 +992,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 12,
+          "id": 11,
           "gridPos": {
             "x": 14,
-            "y": 8,
+            "y": 5,
             "w": 10,
             "h": 1
           }
@@ -1109,10 +1005,10 @@ data:
           "title": "Devata",
           "collapsed": false,
           "panels": [],
-          "id": 13,
+          "id": 12,
           "gridPos": {
             "x": 0,
-            "y": 9,
+            "y": 6,
             "w": 24,
             "h": 1
           }
@@ -1133,7 +1029,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (sum(1 - max_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[5m])) > bool 0) + (sum(1 - min_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[1h])) > bool 0), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Machines\"}",
               "legendFormat": "Machines",
               "instant": true,
               "range": false
@@ -1213,10 +1109,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 14,
+          "id": 13,
           "gridPos": {
             "x": 0,
-            "y": 10,
+            "y": 7,
             "w": 9,
             "h": 1
           }
@@ -1270,10 +1166,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 15,
+          "id": 14,
           "gridPos": {
             "x": 9,
-            "y": 10,
+            "y": 7,
             "w": 5,
             "h": 1
           }
@@ -1293,7 +1189,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (sum(1 - max_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[5m])) > bool 0) + (sum(1 - min_over_time(kube_node_status_condition{condition=\"Ready\",status=\"true\"}[1h])) > bool 0), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Machines\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Machines\"}[$__interval])",
               "legendFormat": "Machines",
               "instant": false,
               "range": true,
@@ -1375,10 +1271,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 16,
+          "id": 15,
           "gridPos": {
             "x": 14,
-            "y": 10,
+            "y": 7,
             "w": 10,
             "h": 1
           }
@@ -1399,7 +1295,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((sum(argocd_app_info{health_status=~\"Degraded|Missing\"}) or vector(0)) > bool 0) + ((sum(argocd_app_info{health_status!~\"Healthy|Degraded|Missing\"}) or vector(0)) > bool 0), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Apps\"}",
               "legendFormat": "Apps",
               "instant": true,
               "range": false
@@ -1479,10 +1375,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 17,
+          "id": 16,
           "gridPos": {
             "x": 0,
-            "y": 11,
+            "y": 8,
             "w": 9,
             "h": 1
           }
@@ -1536,10 +1432,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 18,
+          "id": 17,
           "gridPos": {
             "x": 9,
-            "y": 11,
+            "y": 8,
             "w": 5,
             "h": 1
           }
@@ -1559,7 +1455,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((sum(argocd_app_info{health_status=~\"Degraded|Missing\"}) or vector(0)) > bool 0) + ((sum(argocd_app_info{health_status!~\"Healthy|Degraded|Missing\"}) or vector(0)) > bool 0), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Apps\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Apps\"}[$__interval])",
               "legendFormat": "Apps",
               "instant": false,
               "range": true,
@@ -1641,10 +1537,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 19,
+          "id": 18,
           "gridPos": {
             "x": 14,
-            "y": 11,
+            "y": 8,
             "w": 10,
             "h": 1
           }
@@ -1665,7 +1561,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((max(longhorn_volume_robustness{state=\"faulted\"}) or vector(0)) == bool 1) + (((max(longhorn_volume_robustness{state=\"degraded\"}) or vector(0)) + (sum(increase(velero_backup_failure_total[24h])) or vector(0)) + ((time() - max(kube_cronjob_status_last_successful_time{namespace=\"postgres\",cronjob=\"postgres-backup\"})) > bool 93600)) > bool 0), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Storage and backups\"}",
               "legendFormat": "Storage and backups",
               "instant": true,
               "range": false
@@ -1745,10 +1641,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 20,
+          "id": 19,
           "gridPos": {
             "x": 0,
-            "y": 12,
+            "y": 9,
             "w": 9,
             "h": 1
           }
@@ -1802,10 +1698,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 21,
+          "id": 20,
           "gridPos": {
             "x": 9,
-            "y": 12,
+            "y": 9,
             "w": 5,
             "h": 1
           }
@@ -1825,7 +1721,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((max(longhorn_volume_robustness{state=\"faulted\"}) or vector(0)) == bool 1) + (((max(longhorn_volume_robustness{state=\"degraded\"}) or vector(0)) + (sum(increase(velero_backup_failure_total[24h])) or vector(0)) + ((time() - max(kube_cronjob_status_last_successful_time{namespace=\"postgres\",cronjob=\"postgres-backup\"})) > bool 93600)) > bool 0), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Storage and backups\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Storage and backups\"}[$__interval])",
               "legendFormat": "Storage and backups",
               "instant": false,
               "range": true,
@@ -1907,10 +1803,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 22,
+          "id": 21,
           "gridPos": {
             "x": 14,
-            "y": 12,
+            "y": 9,
             "w": 10,
             "h": 1
           }
@@ -1919,7 +1815,7 @@ data:
           "type": "stat",
           "title": "",
           "transparent": true,
-          "description": "CloudNativePG. Down: no instance up. Needs a look: one of the two copies is missing.",
+          "description": "CloudNativePG, over the last 5 minutes so one missed scrape does not count. Down: no copy answers. Needs a look: one of the two copies is missing.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -1931,7 +1827,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 1) + ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 2), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Database\"}",
               "legendFormat": "Database",
               "instant": true,
               "range": false
@@ -2011,10 +1907,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 23,
+          "id": 22,
           "gridPos": {
             "x": 0,
-            "y": 13,
+            "y": 10,
             "w": 9,
             "h": 1
           }
@@ -2034,7 +1930,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1)",
+              "expr": "(count(max_over_time(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"}[5m]) == 1) or vector(0))",
               "instant": true,
               "range": false
             }
@@ -2047,7 +1943,7 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
-              "unit": "suffix: copies up"
+              "unit": "suffix:  of 2 up"
             },
             "overrides": []
           },
@@ -2068,10 +1964,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 24,
+          "id": 23,
           "gridPos": {
             "x": 9,
-            "y": 13,
+            "y": 10,
             "w": 5,
             "h": 1
           }
@@ -2091,7 +1987,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 1) + ((count(cnpg_collector_up{namespace=\"postgres\",cluster=\"postgres\"} == 1) or vector(0)) < bool 2), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Database\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Database\"}[$__interval])",
               "legendFormat": "Database",
               "instant": false,
               "range": true,
@@ -2173,10 +2069,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 25,
+          "id": 24,
           "gridPos": {
             "x": 14,
-            "y": 13,
+            "y": 10,
             "w": 10,
             "h": 1
           }
@@ -2197,7 +2093,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((sum(cloudflared_tunnel_ha_connections{namespace=\"cloudflare-tunnel\"}) or vector(0)) < bool 1) + ((min(kube_deployment_status_replicas_available{namespace=\"cloudflare-tunnel\",deployment=\"cloudflared\"}) or vector(0)) < bool 2), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Public sites\"}",
               "legendFormat": "Public sites",
               "instant": true,
               "range": false
@@ -2277,10 +2173,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 26,
+          "id": 25,
           "gridPos": {
             "x": 0,
-            "y": 14,
+            "y": 11,
             "w": 9,
             "h": 1
           }
@@ -2334,10 +2230,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 27,
+          "id": 26,
           "gridPos": {
             "x": 9,
-            "y": 14,
+            "y": 11,
             "w": 5,
             "h": 1
           }
@@ -2357,7 +2253,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * ((sum(cloudflared_tunnel_ha_connections{namespace=\"cloudflare-tunnel\"}) or vector(0)) < bool 1) + ((min(kube_deployment_status_replicas_available{namespace=\"cloudflare-tunnel\",deployment=\"cloudflared\"}) or vector(0)) < bool 2), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Public sites\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Public sites\"}[$__interval])",
               "legendFormat": "Public sites",
               "instant": false,
               "range": true,
@@ -2439,10 +2335,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 28,
+          "id": 27,
           "gridPos": {
             "x": 14,
-            "y": 14,
+            "y": 11,
             "w": 10,
             "h": 1
           }
@@ -2452,10 +2348,10 @@ data:
           "title": "Hermes",
           "collapsed": false,
           "panels": [],
-          "id": 29,
+          "id": 28,
           "gridPos": {
             "x": 0,
-            "y": 15,
+            "y": 12,
             "w": 24,
             "h": 1
           }
@@ -2476,7 +2372,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (clamp_max((1 - max(hermes_gateway_up)) + (1 - min(hermes_platform_up)), 1)) + ((max(hermes_platform_degraded) + (max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Hermes\"}",
               "legendFormat": "Hermes",
               "instant": true,
               "range": false
@@ -2561,10 +2457,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 30,
+          "id": 29,
           "gridPos": {
             "x": 0,
-            "y": 16,
+            "y": 13,
             "w": 9,
             "h": 1
           }
@@ -2618,10 +2514,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 31,
+          "id": 30,
           "gridPos": {
             "x": 9,
-            "y": 16,
+            "y": 13,
             "w": 5,
             "h": 1
           }
@@ -2641,7 +2537,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (clamp_max((1 - max(hermes_gateway_up)) + (1 - min(hermes_platform_up)), 1)) + ((max(hermes_platform_degraded) + (max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Hermes\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Hermes\"}[$__interval])",
               "legendFormat": "Hermes",
               "instant": false,
               "range": true,
@@ -2728,10 +2624,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 32,
+          "id": 31,
           "gridPos": {
             "x": 14,
-            "y": 16,
+            "y": 13,
             "w": 10,
             "h": 1
           }
@@ -2752,7 +2648,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"probook\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"probook\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"ProBook\"}",
               "legendFormat": "ProBook",
               "instant": true,
               "range": false
@@ -2837,10 +2733,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 33,
+          "id": 32,
           "gridPos": {
             "x": 0,
-            "y": 17,
+            "y": 14,
             "w": 9,
             "h": 1
           }
@@ -2894,10 +2790,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 34,
+          "id": 33,
           "gridPos": {
             "x": 9,
-            "y": 17,
+            "y": 14,
             "w": 5,
             "h": 1
           }
@@ -2917,7 +2813,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"probook\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"probook\"}[1h])) < bool 0.9), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"ProBook\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"ProBook\"}[$__interval])",
               "legendFormat": "ProBook",
               "instant": false,
               "range": true,
@@ -3004,10 +2900,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 35,
+          "id": 34,
           "gridPos": {
             "x": 14,
-            "y": 17,
+            "y": 14,
             "w": 10,
             "h": 1
           }
@@ -3016,7 +2912,7 @@ data:
           "type": "stat",
           "title": "",
           "transparent": true,
-          "description": "Hermes's day starts at 05:00. Needs a look: a run today did not complete. No news: no run totals for an hour.",
+          "description": "Hermes's day starts at 05:00; the count is for today. Needs a look: a run did not complete in the last 3 hours. No news: no run totals for an hour.",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "kaizen-postgres"
@@ -3031,7 +2927,7 @@ data:
               "format": "table",
               "rawQuery": true,
               "editorMode": "code",
-              "rawSql": "with t as (\n  select coalesce(sum(runs), 0) as runs, coalesce(sum(completed), 0) as ok\n  from fact.run_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nlast as (select max(period_end) as at from fact.run_period)\nselect case when (select at from last) is null or (select at from last) < now() - interval '1 hour' then 3\n            when runs > ok then 1 else 0 end as state,\n       format('%s of %s completed', ok, runs) as detail\nfrom t"
+              "rawSql": "with t as (\n  select coalesce(sum(runs), 0) as runs, coalesce(sum(completed), 0) as ok\n  from fact.run_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nrecent as (select coalesce(sum(runs - completed), 0) as bad from fact.run_total\n           where period_start >= now() - interval '3 hours'),\nlast as (select max(period_end) as at from fact.run_period)\nselect case when (select at from last) is null or (select at from last) < now() - interval '1 hour' then 3\n            when (select bad from recent) > 0 then 1 else 0 end as state,\n       format('%s of %s completed', ok, runs) as detail\nfrom t"
             }
           ],
           "fieldConfig": {
@@ -3098,7 +2994,7 @@ data:
               "calcs": [
                 "lastNotNull"
               ],
-              "fields": "/^state$/",
+              "fields": "",
               "values": false
             },
             "textMode": "value_and_name",
@@ -3113,10 +3009,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 36,
+          "id": 35,
           "gridPos": {
             "x": 0,
-            "y": 18,
+            "y": 15,
             "w": 9,
             "h": 1
           }
@@ -3139,7 +3035,7 @@ data:
               "format": "table",
               "rawQuery": true,
               "editorMode": "code",
-              "rawSql": "with t as (\n  select coalesce(sum(runs), 0) as runs, coalesce(sum(completed), 0) as ok\n  from fact.run_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nlast as (select max(period_end) as at from fact.run_period)\nselect case when (select at from last) is null or (select at from last) < now() - interval '1 hour' then 3\n            when runs > ok then 1 else 0 end as state,\n       format('%s of %s completed', ok, runs) as detail\nfrom t"
+              "rawSql": "with t as (\n  select coalesce(sum(runs), 0) as runs, coalesce(sum(completed), 0) as ok\n  from fact.run_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nrecent as (select coalesce(sum(runs - completed), 0) as bad from fact.run_total\n           where period_start >= now() - interval '3 hours'),\nlast as (select max(period_end) as at from fact.run_period)\nselect case when (select at from last) is null or (select at from last) < now() - interval '1 hour' then 3\n            when (select bad from recent) > 0 then 1 else 0 end as state,\n       format('%s of %s completed', ok, runs) as detail\nfrom t"
             }
           ],
           "fieldConfig": {
@@ -3170,10 +3066,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 37,
+          "id": 36,
           "gridPos": {
             "x": 9,
-            "y": 18,
+            "y": 15,
             "w": 5,
             "h": 1
           }
@@ -3186,10 +3082,10 @@ data:
             "mode": "markdown",
             "content": ""
           },
-          "id": 38,
+          "id": 37,
           "gridPos": {
             "x": 14,
-            "y": 18,
+            "y": 15,
             "w": 10,
             "h": 1
           }
@@ -3280,7 +3176,7 @@ data:
               "calcs": [
                 "lastNotNull"
               ],
-              "fields": "/^state$/",
+              "fields": "",
               "values": false
             },
             "textMode": "value_and_name",
@@ -3295,10 +3191,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 39,
+          "id": 38,
           "gridPos": {
             "x": 0,
-            "y": 19,
+            "y": 16,
             "w": 9,
             "h": 1
           }
@@ -3352,10 +3248,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 40,
+          "id": 39,
           "gridPos": {
             "x": 9,
-            "y": 19,
+            "y": 16,
             "w": 5,
             "h": 1
           }
@@ -3368,10 +3264,10 @@ data:
             "mode": "markdown",
             "content": ""
           },
-          "id": 41,
+          "id": 40,
           "gridPos": {
             "x": 14,
-            "y": 19,
+            "y": 16,
             "w": 10,
             "h": 1
           }
@@ -3392,7 +3288,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 1800) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 1200) > bool 0) + (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 900) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 600) > bool 0), 2)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Reporting\"}",
               "legendFormat": "Reporting",
               "instant": true,
               "range": false
@@ -3477,10 +3373,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 42,
+          "id": 41,
           "gridPos": {
             "x": 0,
-            "y": 20,
+            "y": 17,
             "w": 9,
             "h": 1
           }
@@ -3534,10 +3430,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 43,
+          "id": 42,
           "gridPos": {
             "x": 9,
-            "y": 20,
+            "y": 17,
             "w": 5,
             "h": 1
           }
@@ -3557,7 +3453,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "(clamp_max(2 * (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 1800) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 1200) > bool 0) + (((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-telemetry\"})) > bool 900) + ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"hermes-log\"})) > bool 600) > bool 0), 2)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Reporting\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Reporting\"}[$__interval])",
               "legendFormat": "Reporting",
               "instant": false,
               "range": true,
@@ -3644,10 +3540,10 @@ data:
               "mode": "single"
             }
           },
-          "id": 44,
+          "id": 43,
           "gridPos": {
             "x": 14,
-            "y": 20,
+            "y": 17,
             "w": 10,
             "h": 1
           }
@@ -3668,7 +3564,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "((clamp_max(2 * (vector(0)) + (vector(0)), 2)) * (1 - ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) + 3 * ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) or on() vector(3)",
+              "expr": "devata:thing_state{thing=\"Phone feed\"}",
               "legendFormat": "Phone feed",
               "instant": true,
               "range": false
@@ -3748,10 +3644,10 @@ data:
               "valueSize": 15
             }
           },
-          "id": 45,
+          "id": 44,
           "gridPos": {
             "x": 0,
-            "y": 21,
+            "y": 18,
             "w": 9,
             "h": 1
           }
@@ -3805,10 +3701,10 @@ data:
               "valueSize": 14
             }
           },
-          "id": 46,
+          "id": 45,
           "gridPos": {
             "x": 9,
-            "y": 21,
+            "y": 18,
             "w": 5,
             "h": 1
           }
@@ -3828,7 +3724,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "((clamp_max(2 * (vector(0)) + (vector(0)), 2)) * (1 - ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) + 3 * ((time() - max(kaizen_ingest_last_success_timestamp_seconds{source=\"phone\"})) > bool 129600)) or on() vector(3)",
+              "expr": "max_over_time((devata:thing_state{thing=\"Phone feed\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Phone feed\"}[$__interval])",
               "legendFormat": "Phone feed",
               "instant": false,
               "range": true,
@@ -3910,23 +3806,23 @@ data:
               "mode": "single"
             }
           },
-          "id": 47,
+          "id": 46,
           "gridPos": {
             "x": 14,
-            "y": 21,
+            "y": 18,
             "w": 10,
             "h": 1
           }
         },
         {
           "type": "row",
-          "title": "For engineers",
+          "title": "Advanced",
           "collapsed": true,
           "panels": [
             {
               "type": "timeseries",
               "title": "Probe answer time",
-              "description": "blackbox-exporter probes, every 30 seconds.",
+              "description": "blackbox-exporter probes, every 30 seconds. Log scale. Outside DNS is left out: the ISP blocks it, so it only ever times out.",
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
@@ -3938,7 +3834,7 @@ data:
                     "uid": "prometheus"
                   },
                   "refId": "A",
-                  "expr": "probe_duration_seconds",
+                  "expr": "probe_duration_seconds{job!=\"dns-public\"}",
                   "legendFormat": "{{job}} {{instance}}"
                 }
               ],
@@ -3947,7 +3843,11 @@ data:
                   "unit": "s",
                   "custom": {
                     "lineWidth": 1,
-                    "fillOpacity": 0
+                    "fillOpacity": 0,
+                    "scaleDistribution": {
+                      "type": "log",
+                      "log": 10
+                    }
                   }
                 },
                 "overrides": []
@@ -3961,10 +3861,10 @@ data:
                   "mode": "multi"
                 }
               },
-              "id": 49,
+              "id": 48,
               "gridPos": {
                 "x": 0,
-                "y": 23,
+                "y": 20,
                 "w": 12,
                 "h": 8
               }
@@ -4007,10 +3907,10 @@ data:
                   "mode": "multi"
                 }
               },
-              "id": 50,
+              "id": 49,
               "gridPos": {
                 "x": 12,
-                "y": 23,
+                "y": 20,
                 "w": 12,
                 "h": 8
               }
@@ -4031,17 +3931,17 @@ data:
                   "pending": true
                 }
               },
-              "id": 51,
+              "id": 50,
               "gridPos": {
                 "x": 0,
-                "y": 31,
+                "y": 28,
                 "w": 12,
                 "h": 8
               }
             },
             {
               "type": "timeseries",
-              "title": "Node CPU",
+              "title": "Machine CPU",
               "description": "CPU cores in use per machine.",
               "datasource": {
                 "type": "prometheus",
@@ -4054,8 +3954,8 @@ data:
                     "uid": "prometheus"
                   },
                   "refId": "A",
-                  "expr": "sum by (instance) (rate(node_cpu_seconds_total{mode!=\"idle\"}[5m]))",
-                  "legendFormat": "{{instance}}"
+                  "expr": "sum by (node) (rate(node_cpu_seconds_total{mode!=\"idle\"}[5m]) * on (instance) group_left (node) label_replace(kube_node_info, \"instance\", \"$1:9100\", \"internal_ip\", \"(.*)\"))",
+                  "legendFormat": "{{node}}"
                 }
               ],
               "fieldConfig": {
@@ -4077,19 +3977,19 @@ data:
                   "mode": "multi"
                 }
               },
-              "id": 52,
+              "id": 51,
               "gridPos": {
                 "x": 12,
-                "y": 31,
+                "y": 28,
                 "w": 12,
                 "h": 8
               }
             }
           ],
-          "id": 48,
+          "id": 47,
           "gridPos": {
             "x": 0,
-            "y": 22,
+            "y": 19,
             "w": 24,
             "h": 1
           }
