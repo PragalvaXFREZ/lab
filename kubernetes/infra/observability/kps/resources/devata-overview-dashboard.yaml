@@ -51,10 +51,21 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "sort_desc(topk(5, (3 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 2) + 2 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 1) + 1 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 3)) > 0))",
+              "expr": "sort_desc(topk(5, (3 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 2) + 2 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 1) + 1 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 3)) > 0))",
               "instant": true,
               "range": false,
               "legendFormat": "{{thing}}"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "M",
+              "expr": "count((3 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 2) + 2 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 1) + 1 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 3)) > 0) - 5 > 0",
+              "instant": true,
+              "range": false,
+              "legendFormat": "In the rows below"
             },
             {
               "datasource": {
@@ -79,7 +90,7 @@ data:
               "rawSql": "select case state when 2 then 3 when 1 then 2 when 3 then 1 when 0 then 0 end as \"Model calls\" from (with t as (\n  select coalesce(sum(requests) filter (where ok), 0) as good, coalesce(sum(requests) filter (where not ok), 0) as bad\n  from fact.provider_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nlast as (select period_end, recorded from fact.provider_period order by period_start desc limit 1)\nselect case when (select period_end from last) is null or (select period_end from last) < now() - interval '1 hour'\n                 or not (select recorded from last) then 3\n            when bad > 0 and good = 0 then 2\n            when bad > 0 then 1 else 0 end as state,\n       format('%s failed of %s', bad, good + bad) as detail\nfrom t) s where state > 0"
             }
           ],
-          "description": "What is not working, worst first, at most 5 from Prometheus. The rows below hold the rest.",
+          "description": "What is not working, worst first. Past 5, the rest are counted, not named.",
           "fieldConfig": {
             "defaults": {
               "mappings": [
@@ -130,7 +141,31 @@ data:
                 "fixedColor": "#8FCB9B"
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "In the rows below"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": []
+                  },
+                  {
+                    "id": "unit",
+                    "value": "suffix:  more"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#8E8E9E"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "reduceOptions": {
@@ -353,7 +388,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Router\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Router\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Router\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Router\"}[$__interval])) or vector(3)",
               "legendFormat": "Router",
               "instant": false,
               "range": true,
@@ -629,7 +664,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Internet\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Internet\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Internet\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Internet\"}[$__interval])) or vector(3)",
               "legendFormat": "Internet",
               "instant": false,
               "range": true,
@@ -905,7 +940,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Name lookups\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Name lookups\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Name lookups\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Name lookups\"}[$__interval])) or vector(3)",
               "legendFormat": "Name lookups",
               "instant": false,
               "range": true,
@@ -1080,7 +1115,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Machines",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -1189,7 +1229,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Machines\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Machines\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Machines\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Machines\"}[$__interval])) or vector(3)",
               "legendFormat": "Machines",
               "instant": false,
               "range": true,
@@ -1243,7 +1283,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Machines",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -1346,7 +1391,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Apps",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -1455,7 +1505,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Apps\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Apps\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Apps\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Apps\"}[$__interval])) or vector(3)",
               "legendFormat": "Apps",
               "instant": false,
               "range": true,
@@ -1509,7 +1559,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Apps",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -1612,7 +1667,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Storage and backups",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -1721,7 +1781,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Storage and backups\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Storage and backups\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Storage and backups\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Storage and backups\"}[$__interval])) or vector(3)",
               "legendFormat": "Storage and backups",
               "instant": false,
               "range": true,
@@ -1775,7 +1835,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Storage and backups",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -1878,7 +1943,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Database",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -1987,7 +2057,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Database\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Database\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Database\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Database\"}[$__interval])) or vector(3)",
               "legendFormat": "Database",
               "instant": false,
               "range": true,
@@ -2041,7 +2111,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Database",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -2144,7 +2219,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Public sites",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -2253,7 +2333,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Public sites\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Public sites\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Public sites\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Public sites\"}[$__interval])) or vector(3)",
               "legendFormat": "Public sites",
               "instant": false,
               "range": true,
@@ -2307,7 +2387,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Public sites",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -2426,7 +2511,7 @@ data:
               "links": [
                 {
                   "title": "Open Hermes",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2537,7 +2622,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Hermes\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Hermes\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Hermes\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Hermes\"}[$__interval])) or vector(3)",
               "legendFormat": "Hermes",
               "instant": false,
               "range": true,
@@ -2594,7 +2679,7 @@ data:
               "links": [
                 {
                   "title": "Open Hermes",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2702,7 +2787,7 @@ data:
               "links": [
                 {
                   "title": "Open ProBook",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2813,7 +2898,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"ProBook\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"ProBook\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"ProBook\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"ProBook\"}[$__interval])) or vector(3)",
               "legendFormat": "ProBook",
               "instant": false,
               "range": true,
@@ -2870,7 +2955,7 @@ data:
               "links": [
                 {
                   "title": "Open ProBook",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2978,7 +3063,7 @@ data:
               "links": [
                 {
                   "title": "Open Jobs today",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3160,7 +3245,7 @@ data:
               "links": [
                 {
                   "title": "Open Model calls",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3342,7 +3427,7 @@ data:
               "links": [
                 {
                   "title": "Open Reporting",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3453,7 +3538,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Reporting\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Reporting\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Reporting\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Reporting\"}[$__interval])) or vector(3)",
               "legendFormat": "Reporting",
               "instant": false,
               "range": true,
@@ -3510,7 +3595,7 @@ data:
               "links": [
                 {
                   "title": "Open Reporting",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3615,7 +3700,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Phone feed",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -3724,7 +3814,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Phone feed\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Phone feed\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Phone feed\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Phone feed\"}[$__interval])) or vector(3)",
               "legendFormat": "Phone feed",
               "instant": false,
               "range": true,
@@ -3778,7 +3868,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Phone feed",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"

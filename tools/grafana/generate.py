@@ -79,8 +79,8 @@ select case when (select period_end from last) is null or (select period_end fro
 from t"""
 
 NETWORK = "/d/devata-network?${__url_time_range}"
-HERMES = "/d/hermes?${__url_time_range}"
-RUNS = "/d/hermes-runs?${__url_time_range}"
+DEVATA = "/d/devata-lab?${__url_time_range}"
+HERMES = "/d/devata-hermes?${__url_time_range}"
 
 # Each thing: name, area, state expression, detail (expression, unit), link, and why its thresholds are what they are.
 THINGS = [
@@ -98,12 +98,12 @@ THINGS = [
     dict(area="Devata", name="Machines",
          state=state('sum(1 - max_over_time(kube_node_status_condition{condition="Ready",status="true"}[5m])) > bool 0',
                      'sum(1 - min_over_time(kube_node_status_condition{condition="Ready",status="true"}[1h])) > bool 0'),
-         detail=('sum(kube_node_status_condition{condition="Ready",status="true"})', "suffix: ready"), link=None,
+         detail=('sum(kube_node_status_condition{condition="Ready",status="true"})', "suffix: ready"), link=DEVATA,
          why="Down: a machine not Ready for 5 minutes. Needs a look: a machine was not Ready in the last hour."),
     dict(area="Devata", name="Apps",
          state=state('(sum(argocd_app_info{health_status=~"Degraded|Missing"}) or vector(0)) > bool 0',
                      '(sum(argocd_app_info{health_status!~"Healthy|Degraded|Missing"}) or vector(0)) > bool 0'),
-         detail=('count(argocd_app_info{health_status="Healthy"})', "suffix: healthy"), link=None,
+         detail=('count(argocd_app_info{health_status="Healthy"})', "suffix: healthy"), link=DEVATA,
          why="Argo CD health. Down: an app is Degraded or Missing. Needs a look: an app is Progressing, Suspended or Unknown."),
     dict(area="Devata", name="Storage and backups",
          state=state('(max(longhorn_volume_robustness{state="faulted"}) or vector(0)) == bool 1',
@@ -111,43 +111,60 @@ THINGS = [
                      ' + (sum(increase(velero_backup_failure_total[24h])) or vector(0))'
                      ' + ((time() - max(kube_cronjob_status_last_successful_time{namespace="postgres",cronjob="postgres-backup"})) > bool 93600)) > bool 0'),
          detail=('time() - max(kube_cronjob_status_last_successful_time{namespace="postgres",cronjob="postgres-backup"})',
-                 "dtdurations"), link=None,
+                 "dtdurations"), link=DEVATA,
          why="Down: a Longhorn volume is faulted. Needs a look: a degraded volume, a failed Velero backup today,"
              " or a database backup older than 26 hours. The detail is the age of the last database backup."),
     dict(area="Devata", name="Database",
          state=state(f'{COPIES} < bool 1', f'{COPIES} < bool 2'),
          detail=(COPIES, "suffix:  of 2 up"),
-         link=None, why="CloudNativePG, over the last 5 minutes so one missed scrape does not count."
+         link=DEVATA, why="CloudNativePG, over the last 5 minutes so one missed scrape does not count."
                         " Down: no copy answers. Needs a look: one of the two copies is missing."),
     dict(area="Devata", name="Public sites",
          state=state('(sum(cloudflared_tunnel_ha_connections{namespace="cloudflare-tunnel"}) or vector(0)) < bool 1',
                      '(min(kube_deployment_status_replicas_available{namespace="cloudflare-tunnel",deployment="cloudflared"}) or vector(0)) < bool 2'),
          detail=('sum(cloudflared_tunnel_ha_connections{namespace="cloudflare-tunnel"})', "suffix: tunnel links"),
-         link=None, why="The Cloudflare tunnel. Down: no connection to Cloudflare. Needs a look: fewer than 2 cloudflared pods."),
-    dict(area="Hermes", name="Hermes",
+         link=DEVATA, why="The Cloudflare tunnel. Down: no connection to Cloudflare. Needs a look: fewer than 2 cloudflared pods."),
+    dict(area="Hermes", name="Hermes", area_page=False,
          state=state('clamp_max((1 - max(hermes_gateway_up)) + (1 - min(hermes_platform_up)), 1)',
                      '(max(hermes_platform_degraded) + (max(hermes_cron_jobs_overdue) > bool 0)'
                      ' + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0'),
          detail=('max(hermes_cron_jobs_enabled)', "suffix: jobs on"), link=HERMES,
          why="Down: the gateway or a chat platform is down. Needs a look: a platform is degraded, a job is overdue,"
              " or the scheduler has not ticked for 5 minutes. No news: Hermes has sent nothing."),
+    dict(area="Hermes", name="Gateway", home=False,
+         state=state('1 - max(hermes_gateway_up)',
+                     '(max(hermes_gateway_memory_pressure{hermes_memory_pressure!~"ok|unknown"}) or vector(0)) > bool 0'),
+         detail=('max(hermes_gateway_active_agents)', "suffix:  active"), link=HERMES,
+         why="The Hermes process on the ProBook. Down: it reports itself not running. Needs a look: memory pressure."
+             " The detail is how many conversations it is working on."),
+    dict(area="Hermes", name="Chat platforms", home=False,
+         state=state('((count(hermes_platform_up == 0) or vector(0)) > bool 0) and on() count(hermes_platform_up)',
+                     '(sum(hermes_platform_degraded) or vector(0)) > bool 0'),
+         detail=('count(hermes_platform_up == 1)', "suffix:  connected"), link=HERMES,
+         why="Discord and the webhook. Down: one is disconnected. Needs a look: one reports itself degraded."),
+    dict(area="Hermes", name="Scheduler", home=False,
+         state=state('max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 900',
+                     '((max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0'),
+         detail=('max(hermes_cron_jobs_enabled)', "suffix:  jobs on"), link=HERMES,
+         why="The clock that starts Hermes's jobs. Down: no tick for 15 minutes. Needs a look: a job is overdue,"
+             " or no tick for 5 minutes."),
     dict(area="Hermes", name="ProBook", state=probe("probook"),
          detail=('max(probe_duration_seconds{job="probook"}) * 1000', "ms"), link=HERMES,
          why="The laptop Hermes runs on, pinged over Tailscale."),
-    dict(area="Hermes", name="Jobs today", sql=JOBS, link=RUNS,
+    dict(area="Hermes", name="Jobs today", sql=JOBS, link=HERMES,
          why="Hermes's day starts at 05:00; the count is for today. Needs a look: a run did not complete in the last 3 hours."
              " No news: no run totals for an hour."),
-    dict(area="Hermes", name="Model calls", sql=CALLS, link=RUNS,
+    dict(area="Hermes", name="Model calls", sql=CALLS, link=HERMES,
          why="Needs a look: a model call failed today. Down: every call today failed. No news: the recorder was off or silent for an hour."),
     dict(area="Hermes", name="Reporting",
          state=state(f'(({age("hermes-telemetry")}) > bool 1800) + (({age("hermes-log")}) > bool 1200) > bool 0',
                      f'(({age("hermes-telemetry")}) > bool 900) + (({age("hermes-log")}) > bool 600) > bool 0'),
-         detail=(age("hermes-telemetry"), "dtdurations"), link=RUNS,
+         detail=(age("hermes-telemetry"), "dtdurations"), link=HERMES,
          why="The copy of Hermes's run results and logs into the lab. Down: 30 minutes without a reconciled cycle,"
              " the same as the Discord alert. The detail is the age of the newest run result."),
     dict(area="Hermes", name="Phone feed",
          state=state("vector(0)", "vector(0)", no_news=f'({age("phone")}) > bool 129600'),
-         detail=(age("phone"), "dtdurations"), link=None,
+         detail=(age("phone"), "dtdurations"), link=HERMES,
          why="Data from the iPhone Shortcut. No news after 36 hours without a delivery."),
 ]
 
@@ -177,11 +194,13 @@ def recorded(thing):
 
 
 def strip_expr(thing):
-    """The worst state in each step. No news (3) counts only when nothing else was recorded in the step."""
+    """The worst state in each step. No news (3) counts only when nothing else was recorded in the step,
+    and a step with nothing recorded at all is no news too, so the strip never has gaps."""
     if RAW:
         return thing["state"]
     sel = recorded(thing)
-    return f"max_over_time(({sel} != 3)[$__interval:1m]) or max_over_time({sel}[$__interval])"
+    return (f"max(max_over_time(({sel} != 3)[$__interval:1m])) or max(max_over_time({sel}[$__interval]))"
+            " or vector(3)")
 
 
 def target(thing, instant=True, ref="A"):
@@ -253,7 +272,8 @@ MIXED = {"type": "datasource", "uid": "-- Mixed --"}
 
 # The top line sorts by how bad a state is, not by its number: down, then needs a look, then no news.
 RANK = {2: 3, 1: 2, 3: 1, 0: 0}
-NAMED = 5  # Prometheus things named at most; the rows below hold the rest.
+NAMED = 5  # Prometheus things named at most; past that the line says how many more the rows hold.
+MORE = "In the rows below"
 
 
 def problems(p, things, show_all=False):
@@ -262,10 +282,12 @@ def problems(p, things, show_all=False):
     if RAW:
         every = " or ".join(f'label_replace({t["state"]}, "thing", "{t["name"]}", "", "")' for t in things if "state" in t)
     else:
-        every = " or ".join(f'{RECORD}{{area="{a}"}}' for a in dict.fromkeys(t["area"] for t in things if "state" in t))
+        every = f'{RECORD}{{thing=~"{"|".join(t["name"] for t in things if "state" in t)}"}}'
     rank = " + ".join(f"{r} * (({every}) == bool {v})" for v, r in RANK.items() if r)
     targets = [{"datasource": PROM, "refId": "A", "expr": f"sort_desc(topk({NAMED}, ({rank}) {keep}))",
-                "instant": True, "range": False, "legendFormat": "{{thing}}"}]
+                "instant": True, "range": False, "legendFormat": "{{thing}}"},
+               {"datasource": PROM, "refId": "M", "expr": f"count(({rank}) {keep}) - {NAMED} > 0",
+                "instant": True, "range": False, "legendFormat": MORE}]
     case = " ".join(f"when {v} then {r}" for v, r in RANK.items())
     for i, t in enumerate(x for x in things if "sql" in x):
         # One numeric column named after the thing, and a row only when it is not working.
@@ -275,9 +297,12 @@ def problems(p, things, show_all=False):
     ranked = [{"type": "value", "options": {str(RANK[v]): {"text": text, "color": color, "index": v}}}
               for v, text, color, _ in STATES]
     p.add({"type": "stat", "title": "", "transparent": True, "datasource": MIXED, "targets": targets,
-           "description": f"What is not working, worst first, at most {NAMED} from Prometheus. The rows below hold the rest.",
+           "description": f"What is not working, worst first. Past {NAMED}, the rest are counted, not named.",
            "fieldConfig": {"defaults": {"mappings": ranked, "noValue": "● Everything is working",
-                                        "color": {"mode": "fixed", "fixedColor": WORKING}}, "overrides": []},
+                                        "color": {"mode": "fixed", "fixedColor": WORKING}},
+                           "overrides": [{"matcher": {"id": "byName", "options": MORE}, "properties": [
+                               {"id": "mappings", "value": []}, {"id": "unit", "value": "suffix:  more"},
+                               {"id": "color", "value": {"mode": "fixed", "fixedColor": NO_NEWS}}]}]},
            "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
                        "textMode": "value_and_name", "colorMode": "value", "graphMode": "none",
                        "justifyMode": "center", "orientation": "vertical", "wideLayout": True,
@@ -323,12 +348,20 @@ def dashboard(uid, title, description, panels, links_=None):
             "annotations": {"list": []}, "links": links_ or [], "panels": panels}
 
 
+def on_home(area=None):
+    return [t for t in THINGS if t.get("home", True) and area in (None, t["area"])]
+
+
+def on_area_page(area):
+    return [t for t in THINGS if t.get("area_page", True) and t["area"] == area]
+
+
 def home(show_all=False):
     p = Panels()
-    problems(p, THINGS, show_all)
+    problems(p, on_home(), show_all)
     for area in AREAS:
         p.add({"type": "row", "title": area, "collapsed": False, "panels": []}, 0, 24, 1, advance=True)
-        thing_rows(p, [t for t in THINGS if t["area"] == area])
+        thing_rows(p, on_home(area))
     advanced_row(p, [
         timeseries("Probe answer time", 'probe_duration_seconds{job!="dns-public"}', "{{job}} {{instance}}", "s",
                    "blackbox-exporter probes, every 30 seconds. Log scale. Outside DNS is left out: the ISP blocks it,"
@@ -372,8 +405,196 @@ def network():
                      log=True), 0, 12, 8)
     p.add(timeseries("Name lookups", 'probe_duration_seconds{job=~"dns-router|dns-cluster"}',
                      "{{job}}", "s", "Time to answer a lookup of github.com. Log scale.", log=True), 12, 12, 8, advance=True)
-    return dashboard("devata-network", "Home network", "Generated by tools/grafana/generate.py.", p.items,
-                     [{"title": "Is everything OK?", "url": "/d/devata-overview", "type": "link"}])
+    return dashboard("devata-network", "Home network", "Generated by tools/grafana/generate.py.", p.items, BACK)
+
+
+def sql(query, fmt="table", ref="A"):
+    return {"datasource": PG, "refId": ref, "format": fmt, "rawQuery": True, "editorMode": "code", "rawSql": query}
+
+
+def prom_table(expr, ref):
+    return {"datasource": PROM, "refId": ref, "expr": expr, "instant": True, "range": False, "format": "table"}
+
+
+def table(title, desc, targets, overrides=(), transformations=(), sort=None):
+    return {"type": "table", "title": title, "description": desc,
+            "datasource": MIXED if len({t["datasource"]["uid"] for t in targets}) > 1 else targets[0]["datasource"],
+            "targets": list(targets), "transformations": list(transformations),
+            "fieldConfig": {"defaults": {"custom": {"align": "auto", "cellOptions": {"type": "color-text"}},
+                                         "color": {"mode": "thresholds"},
+                                         "thresholds": {"mode": "absolute", "steps": [{"color": "text", "value": None}]}},
+                            "overrides": list(overrides)},
+            "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False},
+                        "sortBy": [sort] if sort else []}}
+
+
+def field(name, **props):
+    """An override for one column: unit, decimals, mappings, or a warn level that turns the cell orange."""
+    out = []
+    for key, value in props.items():
+        if key == "warn":
+            out.append({"id": "thresholds", "value": {"mode": "absolute", "steps": [
+                {"color": "text", "value": None}, {"color": LOOK, "value": value}]}})
+        else:
+            out.append({"id": {"mappings": "mappings", "unit": "unit", "decimals": "decimals",
+                               "width": "custom.width"}[key], "value": value})
+    return {"matcher": {"id": "byName", "options": name}, "properties": out}
+
+
+def section(p, title):
+    p.add({"type": "row", "title": title, "collapsed": False, "panels": []}, 0, 24, 1, advance=True)
+
+
+# Kubernetes node names for node-exporter series, joined on the machine's IP.
+NODE_OF = 'label_replace(kube_node_info, "instance", "$1:9100", "internal_ip", "(.*)")'
+
+
+def per_node(metric):
+    return f"max by (node) ({metric} * on (instance) group_left (node) {NODE_OF})"
+
+
+def devata_page():
+    p = Panels()
+    things = on_area_page("Devata")
+    problems(p, things)
+    thing_rows(p, things)
+    section(p, "Machines")
+    ready = [{"type": "value", "options": {"1": {"text": "● Ready", "color": WORKING, "index": 0},
+                                           "0": {"text": "■ Not ready", "color": DOWN, "index": 1}}}]
+    p.add(table("", "Now. Disk is the /var partition, where Talos keeps containers and volumes.", [
+        prom_table('max by (node) (kube_node_status_condition{condition="Ready",status="true"})', "A"),
+        prom_table(f'100 * (1 - avg by (node) (rate(node_cpu_seconds_total{{mode="idle"}}[5m])'
+                   f' * on (instance) group_left (node) {NODE_OF}))', "B"),
+        prom_table(f'100 * (1 - {per_node("node_memory_MemAvailable_bytes")} / {per_node("node_memory_MemTotal_bytes")})', "C"),
+        prom_table(f'100 * (1 - {per_node("node_filesystem_avail_bytes{mountpoint=\"/var\"}")}'
+                   f' / {per_node("node_filesystem_size_bytes{mountpoint=\"/var\"}")})', "D"),
+        prom_table(per_node("node_hwmon_temp_celsius"), "E"),
+    ], overrides=[
+        field("Ready", mappings=ready), field("CPU", unit="percent", decimals=0, warn=80),
+        field("Memory", unit="percent", decimals=0, warn=85), field("Disk", unit="percent", decimals=0, warn=80),
+        field("Hottest sensor", unit="celsius", decimals=0, warn=80),
+    ], transformations=[
+        {"id": "merge", "options": {}},
+        {"id": "organize", "options": {"excludeByName": {"Time": True},
+                                       "renameByName": {"node": "Machine", "Value #A": "Ready", "Value #B": "CPU",
+                                                        "Value #C": "Memory", "Value #D": "Disk",
+                                                        "Value #E": "Hottest sensor"}}},
+    ]), 0, 24, 5, advance=True)
+    section(p, "Apps")
+    health = [{"type": "value", "options": {"Healthy": {"text": "● Healthy", "color": WORKING, "index": 0}}},
+              {"type": "regex", "options": {"pattern": "Degraded|Missing",
+                                            "result": {"text": "■ $0", "color": DOWN, "index": 1}}},
+              {"type": "regex", "options": {"pattern": "(.+)", "result": {"text": "▲ $1", "color": LOOK, "index": 2}}}]
+    sync = [{"type": "value", "options": {"Synced": {"text": "Synced", "color": "text", "index": 0}}},
+            {"type": "regex", "options": {"pattern": "(.+)", "result": {"text": "$1", "color": LOOK, "index": 1}}}]
+    p.add(table("", "Argo CD's view of every app it deploys from the lab repo. Not healthy first.", [
+        # The value ranks the row: 2 degraded or missing, 1 anything else not healthy, 0 healthy.
+        prom_table('max by (name, health_status, sync_status) ('
+                   '2 * argocd_app_info{health_status=~"Degraded|Missing"}'
+                   ' or argocd_app_info{health_status!~"Healthy|Degraded|Missing"}'
+                   ' or 0 * argocd_app_info{health_status="Healthy"})', "A"),
+    ], overrides=[field("Health", mappings=health), field("In step with git", mappings=sync)], transformations=[
+        {"id": "sortBy", "options": {"sort": [{"field": "Value", "desc": True}]}},
+        {"id": "organize", "options": {"excludeByName": {"Time": True, "Value": True},
+                                       "indexByName": {"name": 0, "health_status": 1, "sync_status": 2},
+                                       "renameByName": {"name": "App", "health_status": "Health",
+                                                        "sync_status": "In step with git"}}},
+    ]), 0, 24, 9, advance=True)
+    advanced_row(p, [
+        timeseries("Machine CPU", f'sum by (node) (rate(node_cpu_seconds_total{{mode!="idle"}}[5m])'
+                   f' * on (instance) group_left (node) {NODE_OF})', "{{node}}", "short", "CPU cores in use per machine."),
+        timeseries("Machine memory", f'100 * (1 - {per_node("node_memory_MemAvailable_bytes")}'
+                   f' / {per_node("node_memory_MemTotal_bytes")})', "{{node}}", "percent", "Memory in use per machine."),
+        timeseries("Disk busy", f'max by (node) (rate(node_disk_io_time_seconds_total[5m])'
+                   f' * on (instance) group_left (node) {NODE_OF})', "{{node}}", "percentunit",
+                   "Share of time the busiest disk on each machine was working. Near 100% means queries and writes wait."),
+        timeseries("Pods restarting", "sum by (namespace) (increase(kube_pod_container_status_restarts_total[1h])) > 0",
+                   "{{namespace}}", "short", "Container restarts per namespace in the last hour."),
+    ])
+    return dashboard("devata-lab", "Devata", "Generated by tools/grafana/generate.py.", p.items, BACK)
+
+
+JOB = "coalesce(nullif(job_name, ''), job)"
+
+
+def hermes_page():
+    p = Panels()
+    things = on_area_page("Hermes")
+    problems(p, things)
+    thing_rows(p, things)
+
+    section(p, "Jobs")
+    done = [{"type": "value", "options": {"0": {"text": "All completed", "color": "#4E7A57", "index": 0},
+                                          "1": {"text": "One or more did not complete", "color": LOOK, "index": 1}}}]
+    p.add({"type": "state-timeline", "title": "", "transparent": True, "datasource": PG,
+           "description": "One line per job, one block per hour with runs. Orange: a run in that hour did not complete.",
+           "targets": [sql(f"""select date_trunc('hour', period_start) as time, {JOB} as metric,
+       case when sum(runs - completed) > 0 then 1 else 0 end as value
+from fact.run_total
+where $__timeFilter(period_start) and runs > 0
+group by 1, 2
+order by 1""", fmt="time_series")],
+           "fieldConfig": {"defaults": {"mappings": done, "color": {"mode": "fixed", "fixedColor": "#2C2F36"},
+                                        "custom": {"fillOpacity": 90, "lineWidth": 0}}, "overrides": []},
+           "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
+                       "legend": {"showLegend": False}, "tooltip": {"mode": "single"}}}, 0, 24, 8, advance=True)
+    p.add(table("Today", "Since 05:00 Kathmandu time, Hermes's day.", [sql(f"""select {JOB} as "Job",
+       sum(runs) as "Runs",
+       sum(runs - completed) as "Did not complete",
+       max(period_end) filter (where runs > 0) as "Last run",
+       max(longest_ms) / 1000.0 as "Longest"
+from fact.run_total
+where period_start >= {DAY}
+group by 1
+order by 3 desc, 2 desc""")], overrides=[
+        field("Job", width=520), field("Did not complete", warn=1), field("Last run", unit="dateTimeFromNow"),
+        field("Longest", unit="s", decimals=0),
+    ]), 0, 24, 8, advance=True)
+
+    section(p, "Model calls")
+    p.add(table("Today", "Every call Hermes made to a model since 05:00. Failed counts calls that got an error.",
+                [sql(f"""select model as "Model", provider as "Provider",
+       sum(requests) as "Calls",
+       coalesce(sum(requests) filter (where not ok), 0) as "Failed",
+       sum(duration_ms)::float / nullif(sum(requests), 0) / 1000 as "Average time",
+       sum(input_tokens) as "Tokens in",
+       sum(output_tokens) as "Tokens out"
+from fact.provider_total
+where period_start >= {DAY}
+group by 1, 2
+order by 3 desc""")], overrides=[
+        field("Failed", warn=1), field("Average time", unit="s", decimals=1),
+        field("Tokens in", unit="short"), field("Tokens out", unit="short"),
+    ]), 0, 24, 5, advance=True)
+    bars = timeseries("Calls per hour", "", "", "short", "Answered and failed calls, per hour.")
+    bars.update(datasource=PG, targets=[sql("""select date_trunc('hour', period_start) as time,
+       case when ok then 'Answered' else 'Failed' end as metric,
+       sum(requests) as value
+from fact.provider_total
+where $__timeFilter(period_start)
+group by 1, 2
+order by 1""", fmt="time_series")])
+    bars["fieldConfig"]["defaults"]["custom"].update(drawStyle="bars", fillOpacity=80, stacking={"mode": "normal"})
+    bars["fieldConfig"]["overrides"] = [
+        {"matcher": {"id": "byName", "options": n}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": c}}]}
+        for n, c in (("Answered", "#4E7A57"), ("Failed", LOOK))]
+    p.add(bars, 0, 24, 7, advance=True)
+
+    advanced_row(p, [
+        timeseries("Conversations in progress", "max(hermes_gateway_active_agents)", "active", "short",
+                   "Conversations the gateway is working on."),
+        timeseries("Gateway diagnostics", "sum by (hermes_error_class) (increase(hermes_gateway_diagnostics_total[1h]))",
+                   "{{hermes_error_class}}", "short", "Errors the gateway logged, per hour, by kind."),
+        timeseries("Scheduler heartbeat age", "max(hermes_cron_scheduler_heartbeat_age_seconds)", "age", "s",
+                   "Seconds since the scheduler last ticked. It ticks about once a minute."),
+        {"type": "text", "title": "Older pages", "options": {"mode": "markdown", "content":
+            "- [Gateway detail](/d/hermes): lifecycle, platforms, the scheduler and the pipeline in full.\n"
+            "- [Run results](/d/hermes-runs): every run that did not complete, by class and owner."}},
+    ])
+    return dashboard("devata-hermes", "Hermes", "Generated by tools/grafana/generate.py.", p.items, BACK)
+
+
+BACK = [{"title": "Is everything OK?", "url": "/d/devata-overview", "type": "link"}]
 
 
 def rules():
@@ -400,6 +621,10 @@ def configmap(name, key, folder, board):
 
 
 FILES = {
+    OUT / "devata-lab-dashboard.yaml":
+        lambda: configmap("grafana-dashboard-devata-lab", "devata-lab.json", "/tmp/dashboards/Devata", devata_page()),
+    OUT / "devata-hermes-dashboard.yaml":
+        lambda: configmap("grafana-dashboard-devata-hermes", "devata-hermes.json", "/tmp/dashboards/Devata", hermes_page()),
     OUT / "devata-things-rule.yaml": rules,
     OUT / "devata-overview-dashboard.yaml":
         lambda: configmap("grafana-dashboard-devata-overview", "devata-overview.json", "/tmp/dashboards/Devata", home()),

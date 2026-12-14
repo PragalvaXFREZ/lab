@@ -239,7 +239,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Router\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Router\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Router\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Router\"}[$__interval])) or vector(3)",
               "legendFormat": "Router",
               "instant": false,
               "range": true,
@@ -515,7 +515,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Internet\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Internet\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Internet\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Internet\"}[$__interval])) or vector(3)",
               "legendFormat": "Internet",
               "instant": false,
               "range": true,
@@ -791,7 +791,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Name lookups\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Name lookups\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Name lookups\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Name lookups\"}[$__interval])) or vector(3)",
               "legendFormat": "Name lookups",
               "instant": false,
               "range": true,
