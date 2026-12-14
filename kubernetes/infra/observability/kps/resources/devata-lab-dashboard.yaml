@@ -61,9 +61,20 @@ data:
               "instant": true,
               "range": false,
               "legendFormat": "{{thing}}"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "M",
+              "expr": "count((3 * ((devata:thing_state{thing=~\"Machines|Apps|Storage and backups|Database|Public sites\"}) == bool 2) + 2 * ((devata:thing_state{thing=~\"Machines|Apps|Storage and backups|Database|Public sites\"}) == bool 1) + 1 * ((devata:thing_state{thing=~\"Machines|Apps|Storage and backups|Database|Public sites\"}) == bool 3)) > 0) - 5 > 0",
+              "instant": true,
+              "range": false,
+              "legendFormat": "In the rows below"
             }
           ],
-          "description": "What is not working, worst first, at most 5 from Prometheus. The rows below hold the rest.",
+          "description": "What is not working, worst first. Past 5, the rest are counted, not named.",
           "fieldConfig": {
             "defaults": {
               "mappings": [
@@ -114,7 +125,31 @@ data:
                 "fixedColor": "#8FCB9B"
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "In the rows below"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": []
+                  },
+                  {
+                    "id": "unit",
+                    "value": "suffix:  more"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#8E8E9E"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "reduceOptions": {
@@ -324,7 +359,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Machines\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Machines\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Machines\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Machines\"}[$__interval])) or vector(3)",
               "legendFormat": "Machines",
               "instant": false,
               "range": true,
@@ -600,7 +635,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Apps\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Apps\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Apps\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Apps\"}[$__interval])) or vector(3)",
               "legendFormat": "Apps",
               "instant": false,
               "range": true,
@@ -876,7 +911,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Storage and backups\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Storage and backups\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Storage and backups\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Storage and backups\"}[$__interval])) or vector(3)",
               "legendFormat": "Storage and backups",
               "instant": false,
               "range": true,
@@ -1152,7 +1187,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Database\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Database\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Database\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Database\"}[$__interval])) or vector(3)",
               "legendFormat": "Database",
               "instant": false,
               "range": true,
@@ -1428,7 +1463,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Public sites\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Public sites\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Public sites\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Public sites\"}[$__interval])) or vector(3)",
               "legendFormat": "Public sites",
               "instant": false,
               "range": true,

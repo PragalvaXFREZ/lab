@@ -64,6 +64,17 @@ data:
             },
             {
               "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "refId": "M",
+              "expr": "count((3 * ((devata:thing_state{thing=~\"Gateway|Chat platforms|Scheduler|ProBook|Reporting|Phone feed\"}) == bool 2) + 2 * ((devata:thing_state{thing=~\"Gateway|Chat platforms|Scheduler|ProBook|Reporting|Phone feed\"}) == bool 1) + 1 * ((devata:thing_state{thing=~\"Gateway|Chat platforms|Scheduler|ProBook|Reporting|Phone feed\"}) == bool 3)) > 0) - 5 > 0",
+              "instant": true,
+              "range": false,
+              "legendFormat": "In the rows below"
+            },
+            {
+              "datasource": {
                 "type": "grafana-postgresql-datasource",
                 "uid": "kaizen-postgres"
               },
@@ -85,7 +96,7 @@ data:
               "rawSql": "select case state when 2 then 3 when 1 then 2 when 3 then 1 when 0 then 0 end as \"Model calls\" from (with t as (\n  select coalesce(sum(requests) filter (where ok), 0) as good, coalesce(sum(requests) filter (where not ok), 0) as bad\n  from fact.provider_total where period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'),\nlast as (select period_end, recorded from fact.provider_period order by period_start desc limit 1)\nselect case when (select period_end from last) is null or (select period_end from last) < now() - interval '1 hour'\n                 or not (select recorded from last) then 3\n            when bad > 0 and good = 0 then 2\n            when bad > 0 then 1 else 0 end as state,\n       format('%s failed of %s', bad, good + bad) as detail\nfrom t) s where state > 0"
             }
           ],
-          "description": "What is not working, worst first, at most 5 from Prometheus. The rows below hold the rest.",
+          "description": "What is not working, worst first. Past 5, the rest are counted, not named.",
           "fieldConfig": {
             "defaults": {
               "mappings": [
@@ -136,7 +147,31 @@ data:
                 "fixedColor": "#8FCB9B"
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "In the rows below"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": []
+                  },
+                  {
+                    "id": "unit",
+                    "value": "suffix:  more"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#8E8E9E"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "reduceOptions": {
@@ -346,7 +381,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Gateway\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Gateway\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Gateway\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Gateway\"}[$__interval])) or vector(3)",
               "legendFormat": "Gateway",
               "instant": false,
               "range": true,
@@ -622,7 +657,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Chat platforms\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Chat platforms\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Chat platforms\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Chat platforms\"}[$__interval])) or vector(3)",
               "legendFormat": "Chat platforms",
               "instant": false,
               "range": true,
@@ -898,7 +933,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Scheduler\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Scheduler\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Scheduler\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Scheduler\"}[$__interval])) or vector(3)",
               "legendFormat": "Scheduler",
               "instant": false,
               "range": true,
@@ -1174,7 +1209,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"ProBook\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"ProBook\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"ProBook\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"ProBook\"}[$__interval])) or vector(3)",
               "legendFormat": "ProBook",
               "instant": false,
               "range": true,
@@ -1814,7 +1849,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Reporting\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Reporting\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Reporting\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Reporting\"}[$__interval])) or vector(3)",
               "legendFormat": "Reporting",
               "instant": false,
               "range": true,
@@ -2090,7 +2125,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "max_over_time((devata:thing_state{thing=\"Phone feed\"} != 3)[$__interval:1m]) or max_over_time(devata:thing_state{thing=\"Phone feed\"}[$__interval])",
+              "expr": "max(max_over_time((devata:thing_state{thing=\"Phone feed\"} != 3)[$__interval:1m])) or max(max_over_time(devata:thing_state{thing=\"Phone feed\"}[$__interval])) or vector(3)",
               "legendFormat": "Phone feed",
               "instant": false,
               "range": true,

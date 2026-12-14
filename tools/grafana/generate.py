@@ -194,11 +194,13 @@ def recorded(thing):
 
 
 def strip_expr(thing):
-    """The worst state in each step. No news (3) counts only when nothing else was recorded in the step."""
+    """The worst state in each step. No news (3) counts only when nothing else was recorded in the step,
+    and a step with nothing recorded at all is no news too, so the strip never has gaps."""
     if RAW:
         return thing["state"]
     sel = recorded(thing)
-    return f"max_over_time(({sel} != 3)[$__interval:1m]) or max_over_time({sel}[$__interval])"
+    return (f"max(max_over_time(({sel} != 3)[$__interval:1m])) or max(max_over_time({sel}[$__interval]))"
+            " or vector(3)")
 
 
 def target(thing, instant=True, ref="A"):
@@ -270,7 +272,8 @@ MIXED = {"type": "datasource", "uid": "-- Mixed --"}
 
 # The top line sorts by how bad a state is, not by its number: down, then needs a look, then no news.
 RANK = {2: 3, 1: 2, 3: 1, 0: 0}
-NAMED = 5  # Prometheus things named at most; the rows below hold the rest.
+NAMED = 5  # Prometheus things named at most; past that the line says how many more the rows hold.
+MORE = "In the rows below"
 
 
 def problems(p, things, show_all=False):
@@ -282,7 +285,9 @@ def problems(p, things, show_all=False):
         every = f'{RECORD}{{thing=~"{"|".join(t["name"] for t in things if "state" in t)}"}}'
     rank = " + ".join(f"{r} * (({every}) == bool {v})" for v, r in RANK.items() if r)
     targets = [{"datasource": PROM, "refId": "A", "expr": f"sort_desc(topk({NAMED}, ({rank}) {keep}))",
-                "instant": True, "range": False, "legendFormat": "{{thing}}"}]
+                "instant": True, "range": False, "legendFormat": "{{thing}}"},
+               {"datasource": PROM, "refId": "M", "expr": f"count(({rank}) {keep}) - {NAMED} > 0",
+                "instant": True, "range": False, "legendFormat": MORE}]
     case = " ".join(f"when {v} then {r}" for v, r in RANK.items())
     for i, t in enumerate(x for x in things if "sql" in x):
         # One numeric column named after the thing, and a row only when it is not working.
@@ -292,9 +297,12 @@ def problems(p, things, show_all=False):
     ranked = [{"type": "value", "options": {str(RANK[v]): {"text": text, "color": color, "index": v}}}
               for v, text, color, _ in STATES]
     p.add({"type": "stat", "title": "", "transparent": True, "datasource": MIXED, "targets": targets,
-           "description": f"What is not working, worst first, at most {NAMED} from Prometheus. The rows below hold the rest.",
+           "description": f"What is not working, worst first. Past {NAMED}, the rest are counted, not named.",
            "fieldConfig": {"defaults": {"mappings": ranked, "noValue": "● Everything is working",
-                                        "color": {"mode": "fixed", "fixedColor": WORKING}}, "overrides": []},
+                                        "color": {"mode": "fixed", "fixedColor": WORKING}},
+                           "overrides": [{"matcher": {"id": "byName", "options": MORE}, "properties": [
+                               {"id": "mappings", "value": []}, {"id": "unit", "value": "suffix:  more"},
+                               {"id": "color", "value": {"mode": "fixed", "fixedColor": NO_NEWS}}]}]},
            "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
                        "textMode": "value_and_name", "colorMode": "value", "graphMode": "none",
                        "justifyMode": "center", "orientation": "vertical", "wideLayout": True,
