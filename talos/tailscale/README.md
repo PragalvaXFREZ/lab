@@ -1,6 +1,6 @@
 # Tailscale remote access
 
-Tailscale runs as a Talos extension service on both nodes. It gives admin devices the Talos API and the Kubernetes API from outside the home network. It does not depend on Kubernetes, Cilium, Argo CD, or another host on the LAN. [ADR 0009](../../docs/decisions/0009-tailscale-remote-access.md) records the decision.
+Tailscale runs as a Talos extension service on all three nodes. It gives admin devices the Talos API and the Kubernetes API from outside the home network. It does not depend on Kubernetes, Cilium, Argo CD, or another host on the LAN. [ADR 0009](../../docs/decisions/0009-tailscale-remote-access.md) records the decision.
 
 ## What runs on each node
 
@@ -12,7 +12,7 @@ Tailscale runs as a Talos extension service on both nodes. It gives admin device
 | Variable | Value |
 | --- | --- |
 | `TS_AUTHKEY` | One-off auth key. Not reusable, not ephemeral, expires after one day, tagged `tag:devata`. Pre-approved, if device approval is on. |
-| `TS_HOSTNAME` | The node hostname, `talos-lqv-w4u` or `talos-opt-7040`. |
+| `TS_HOSTNAME` | The node hostname: `talos-lqv-w4u`, `talos-opt-7040` or `talos-frez-vm`. |
 | `TS_AUTH_ONCE` | `true`. The node logs in only when it has no identity. |
 | `TS_ACCEPT_DNS` | `false`. Tailscale leaves the node resolver alone. |
 | `TS_EXTRA_ARGS` | `--netfilter-mode=off`. Tailscale writes no firewall rules. |
@@ -36,6 +36,17 @@ The policy must be in place before you enroll a node.
 | `talos-lqv-w4u` | `192.168.1.9` |
 | `talos-opt-7040` | `192.168.1.10` |
 | `talos-frez-vm` | `192.168.1.21` |
+
+All three are enrolled. `talos-frez-vm` joined on 14 December 2026; until then it restarted every 71 minutes,
+because its Tailscale service waited for this configuration and Talos stops a boot that has not finished after
+70 minutes. Do not apply a machine configuration rendered before enrollment to it: one without the
+`ExtensionServiceConfig` named `tailscale` brings that loop back. Render a new one as
+[`../machineconfigs/README.md`](../machineconfigs/README.md) says.
+
+Off the home network, run `enroll.sh` through a node that is already on the tailnet: point a copy of the
+talosconfig at it with `talosctl --talosconfig <copy> config endpoint <its tailnet address>` and set
+`TALOSCONFIG=<copy>`. The OptiPlex forwards the request to the node address given; the worker
+`talos-lqv-w4u` answers `no request forwarding`.
 
 `enroll.sh` runs on macOS. It checks that the address belongs to the named node, then patches the machine configuration without a reboot. Set `TALOSCTL` to a `talosctl` v1.12.11 binary if the default `talosctl` is another version.
 
