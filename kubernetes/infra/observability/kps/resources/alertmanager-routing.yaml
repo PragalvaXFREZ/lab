@@ -4,8 +4,7 @@
 # alertmanager.config is not read while this is set.
 #
 # Discord gets one kind of message: something deployed is down, or the
-# network is down (the user's choice of 14 December 2026, "option A" in the
-# vault note on Hermes telemetry). An alert reaches Discord only when its rule
+# network is down. An alert reaches Discord only when its rule
 # carries the label lane: down, the annotation plain (a short name for what is
 # down, read after "Down:" and "Back:"), and dashboard, a Grafana link. Every other
 # alert, warning and critical included, ends in the null receiver and is seen
@@ -72,9 +71,9 @@ spec:
   receivers:
     - name: "null"
     # Title: "Down:" or "Back:" and the plain sentence. Body: the Grafana
-    # link only. No alert names, severities, namespaces or advice: the user
-    # reads these on a phone and acts on none of that. No @mention and no
-    # Hermes job names, because neither was agreed.
+    # link only. No alert names, severities, namespaces or advice: these are
+    # read on a phone, and none of that changes what happens next. No
+    # @mention and no Hermes job names.
     - name: discord-down
       discordConfigs:
         - apiURL:
