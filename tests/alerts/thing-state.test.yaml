@@ -1,0 +1,43 @@
+# The recorded state behind the Grafana pages: 0 working, 1 needs a look, 2 down, 3 no news.
+rule_files:
+  - .build/devata-things.yaml
+evaluation_interval: 1m
+tests:
+  # The router answers for 70 minutes, stops for 10, then answers again.
+  - interval: 1m
+    input_series:
+      - series: 'probe_success{job="home-router"}'
+        values: '1x70 0x10 1x60'
+    promql_expr_test:
+      - expr: devata:thing_state{thing="Router"}
+        eval_time: 60m
+        exp_samples:
+          - labels: 'devata:thing_state{thing="Router", area="Home network"}'
+            value: 0
+      - expr: devata:thing_state{thing="Router"}
+        eval_time: 78m
+        exp_samples:
+          - labels: 'devata:thing_state{thing="Router", area="Home network"}'
+            value: 2
+      # Answering again, but under 90% of the last hour.
+      - expr: devata:thing_state{thing="Router"}
+        eval_time: 90m
+        exp_samples:
+          - labels: 'devata:thing_state{thing="Router", area="Home network"}'
+            value: 1
+  # The phone feed: fine until 36 hours pass without a delivery, then no news.
+  - interval: 1h
+    input_series:
+      - series: 'kaizen_ingest_last_success_timestamp_seconds{source="phone"}'
+        values: '0x48'
+    promql_expr_test:
+      - expr: devata:thing_state{thing="Phone feed"}
+        eval_time: 30h
+        exp_samples:
+          - labels: 'devata:thing_state{thing="Phone feed", area="Hermes"}'
+            value: 0
+      - expr: devata:thing_state{thing="Phone feed"}
+        eval_time: 40h
+        exp_samples:
+          - labels: 'devata:thing_state{thing="Phone feed", area="Hermes"}'
+            value: 3
