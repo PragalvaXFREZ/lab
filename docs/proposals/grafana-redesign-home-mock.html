@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  .g { background:#111217; color:#ccccdc; border-radius:var(--radius); padding:16px; font-family: Inter, system-ui, -apple-system, sans-serif; font-size:13px; }
+  .bar { display:flex; justify-content:space-between; align-items:baseline; color:#8e8e9e; font-size:12px; margin-bottom:12px; }
+  .bar b { color:#ccccdc; font-weight:500; font-size:14px; }
+  .verdict { border:1px solid #2c2d33; border-radius:4px; padding:14px 16px; margin-bottom:12px; background:#181b1f; }
+  .verdict h1 { font-size:20px; font-weight:500; margin:0 0 4px; color:#e6e6ef; letter-spacing:0; }
+  .verdict p { margin:0; color:#9a9aaa; font-size:12.5px; line-height:1.5; }
+  .panel { border:1px solid #2c2d33; border-radius:4px; background:#181b1f; margin-bottom:10px; }
+  .ph { display:flex; justify-content:space-between; padding:8px 12px 6px; }
+  .ph span { color:#e6e6ef; font-weight:500; font-size:13px; }
+  .ph em { font-style:normal; color:#7c7c8c; font-size:11.5px; }
+  .row { display:grid; grid-template-columns: 1.35fr 1.05fr 1.9fr 92px 10px; gap:10px; align-items:center; padding:7px 12px; border-top:1px solid #22252b; }
+  .row:hover { background:#1e2127; }
+  .name { color:#d8d8e4; }
+  .st { white-space:nowrap; }
+  .ok   { color:#8e8e9e; }
+  .look { color:#E69F00; }
+  .down { color:#F07B3F; font-weight:500; }
+  .none { color:#8e8e9e; }
+  .det { color:#8e8e9e; font-size:12px; }
+  .strip { display:flex; gap:2px; }
+  .strip i { display:block; width:11px; height:14px; border-radius:1px; background:#3a3d45; }
+  .strip i.l { background:#E69F00; } .strip i.d { background:#D55E00; } .strip i.n { background:transparent; border:1px solid #4a4d55; box-sizing:border-box; }
+  .chev { color:#5c5f68; }
+  .key { display:flex; flex-wrap:wrap; gap:6px 18px; padding:10px 12px; color:#8e8e9e; font-size:12px; border-top:1px solid #22252b; }
+  .eng { border:1px solid #2c2d33; border-radius:4px; padding:8px 12px; color:#9a9aaa; background:#15171b; }
+  .mocknote { color:#6c6c7c; font-size:11px; margin-top:10px; }
+</style></head>
+<body>
+<div class="g">
+  <div class="bar"><b>Devata · Is everything OK?</b><span>Kathmandu time · last 7 days · refreshed 16:02</span></div>
+
+  <div class="verdict">
+    <h1>Two things need a look. Everything else is working.</h1>
+    <p>Outside name lookups have been down since Saturday, and the phone has sent nothing for 10 days.<br>
+    Click any line to see what is behind it.</p>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><span>Home network</span><em>left: now · right: each day this week</em></div>
+    <div class="row"><span class="name">The home router</span><span class="st ok">● Working</span><span class="det">Answers in 4 ms</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">The internet</span><span class="st ok">● Working</span><span class="det">Google answers in 66 ms</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Lookups through the router</span><span class="st look">▲ Needs a look</span><span class="det">Failed twice today, 11:16 and 15:58</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i class="l"></i><i class="l"></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Outside name lookups</span><span class="st down">■ Down</span><span class="det">Since Sat 13 Dec. The house cannot ask 8.8.8.8 or 1.1.1.1</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i class="d"></i><i class="d"></i></span><span class="chev">›</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><span>The lab</span><em>3 machines in the cupboard</em></div>
+    <div class="row"><span class="name">The lab machines</span><span class="st ok">● Working</span><span class="det">3 of 3 up</span><span class="strip"><i></i><i></i><i></i><i class="l"></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Your apps</span><span class="st ok">● Working</span><span class="det">25 of 25 healthy</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Storage</span><span class="st ok">● Working</span><span class="det">Every disk copy in step</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">The database</span><span class="st ok">● Working</span><span class="det">Both copies up, backed up today</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Your public sites</span><span class="st ok">● Working</span><span class="det">The tunnel to Cloudflare is open</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><span>Hermes</span><em>runs on the ProBook</em></div>
+    <div class="row"><span class="name">The ProBook</span><span class="st ok">● Working</span><span class="det">On and on the network</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Hermes</span><span class="st ok">● Working</span><span class="det">Up since 01:15, connected to Discord</span><span class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Scheduled jobs today</span><span class="st ok">● Working</span><span class="det">Every job ran, none failed</span><span class="strip"><i></i><i></i><i class="l"></i><i></i><i></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">Model calls</span><span class="st ok">● Working</span><span class="det">Last one 09:01, none failed today</span><span class="strip"><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i></i><i></i></span><span class="chev">›</span></div>
+    <div class="row"><span class="name">The phone feed</span><span class="st look">○ No news</span><span class="det">Nothing received for 10 days</span><span class="strip"><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i></span><span class="chev">›</span></div>
+    <div class="key"><span>● grey: working</span><span style="color:#E69F00">▲ orange: look today</span><span style="color:#F07B3F">■ red: down now</span><span>○ hollow: no news, so we do not know</span></div>
+  </div>
+
+  <div class="eng">▸ For engineers: signals, queries and thresholds (closed)</div>
+  <div class="mocknote">Mock. Real states from 14 Dec where known (DNS, phone feed, Hermes); other values are examples.</div>
+</div>
+</body></html>
