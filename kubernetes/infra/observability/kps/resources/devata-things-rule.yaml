@@ -56,6 +56,21 @@ spec:
             thing: "Hermes"
             area: "Hermes"
         - record: devata:thing_state
+          expr: "(clamp_max(2 * (1 - max(hermes_gateway_up)) + ((max(hermes_gateway_memory_pressure{hermes_memory_pressure!~\"ok|unknown\"}) or vector(0)) > bool 0), 2)) or on() vector(3)"
+          labels:
+            thing: "Gateway"
+            area: "Hermes"
+        - record: devata:thing_state
+          expr: "(clamp_max(2 * (((count(hermes_platform_up == 0) or vector(0)) > bool 0) and on() count(hermes_platform_up)) + ((sum(hermes_platform_degraded) or vector(0)) > bool 0), 2)) or on() vector(3)"
+          labels:
+            thing: "Chat platforms"
+            area: "Hermes"
+        - record: devata:thing_state
+          expr: "(clamp_max(2 * (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 900) + (((max(hermes_cron_jobs_overdue) > bool 0) + (max(hermes_cron_scheduler_heartbeat_age_seconds) > bool 300)) > bool 0), 2)) or on() vector(3)"
+          labels:
+            thing: "Scheduler"
+            area: "Hermes"
+        - record: devata:thing_state
           expr: "(clamp_max(2 * (max(avg_over_time(probe_success{job=\"probook\"}[5m])) == bool 0) + (max(avg_over_time(probe_success{job=\"probook\"}[1h])) < bool 0.9), 2)) or on() vector(3)"
           labels:
             thing: "ProBook"

@@ -51,7 +51,7 @@ data:
                 "uid": "prometheus"
               },
               "refId": "A",
-              "expr": "sort_desc(topk(5, (3 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 2) + 2 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 1) + 1 * ((devata:thing_state{area=\"Home network\"} or devata:thing_state{area=\"Devata\"} or devata:thing_state{area=\"Hermes\"}) == bool 3)) > 0))",
+              "expr": "sort_desc(topk(5, (3 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 2) + 2 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 1) + 1 * ((devata:thing_state{thing=~\"Router|Internet|Name lookups|Machines|Apps|Storage and backups|Database|Public sites|Hermes|ProBook|Reporting|Phone feed\"}) == bool 3)) > 0))",
               "instant": true,
               "range": false,
               "legendFormat": "{{thing}}"
@@ -1080,7 +1080,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Machines",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -1243,7 +1248,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Machines",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -1346,7 +1356,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Apps",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -1509,7 +1524,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Apps",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -1612,7 +1632,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Storage and backups",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -1775,7 +1800,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Storage and backups",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -1878,7 +1908,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Database",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -2041,7 +2076,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Database",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -2144,7 +2184,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Public sites",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -2307,7 +2352,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Public sites",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
@@ -2426,7 +2476,7 @@ data:
               "links": [
                 {
                   "title": "Open Hermes",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2594,7 +2644,7 @@ data:
               "links": [
                 {
                   "title": "Open Hermes",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2702,7 +2752,7 @@ data:
               "links": [
                 {
                   "title": "Open ProBook",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2870,7 +2920,7 @@ data:
               "links": [
                 {
                   "title": "Open ProBook",
-                  "url": "/d/hermes?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -2978,7 +3028,7 @@ data:
               "links": [
                 {
                   "title": "Open Jobs today",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3160,7 +3210,7 @@ data:
               "links": [
                 {
                   "title": "Open Model calls",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3342,7 +3392,7 @@ data:
               "links": [
                 {
                   "title": "Open Reporting",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3510,7 +3560,7 @@ data:
               "links": [
                 {
                   "title": "Open Reporting",
-                  "url": "/d/hermes-runs?${__url_time_range}"
+                  "url": "/d/devata-hermes?${__url_time_range}"
                 }
               ],
               "color": {
@@ -3615,7 +3665,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Phone feed",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#8E8E9E"
@@ -3778,7 +3833,12 @@ data:
                   }
                 }
               ],
-              "links": [],
+              "links": [
+                {
+                  "title": "Open Phone feed",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "color": {
                 "mode": "fixed",
                 "fixedColor": "#2C2F36"
