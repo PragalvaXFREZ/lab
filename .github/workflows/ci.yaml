@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "kubernetes/**"
+      - "tests/alerts/**"
       - ".github/workflows/ci.yaml"
 
 env:
   KUBECONFORM_VERSION: v0.8.0
+  PROMTOOL_VERSION: 3.8.0
 
 jobs:
   kubeconform:
@@ -67,3 +69,18 @@ jobs:
             helm template "$name" "$chart" --repo "$repo" --version "$version" --namespace "$ns" "${args[@]}" > /dev/null
             echo "::endgroup::"
           done
+
+  alert-rules:
+    name: promtool check and test alert rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # yq (mikefarah) is on the runner image.
+      - name: Install promtool
+        run: |
+          curl -sSL "https://github.com/prometheus/prometheus/releases/download/v${PROMTOOL_VERSION}/prometheus-${PROMTOOL_VERSION}.linux-amd64.tar.gz" \
+            | sudo tar xz -C /usr/local/bin --strip-components=1 "prometheus-${PROMTOOL_VERSION}.linux-amd64/promtool"
+
+      - name: Check every PrometheusRule and run the unit tests
+        run: tests/alerts/run.sh

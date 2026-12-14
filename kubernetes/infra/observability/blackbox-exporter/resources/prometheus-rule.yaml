@@ -31,6 +31,10 @@ spec:
             description: Prometheus has recorded no probe result for the ProBook host for 15 minutes.
     # One alert per kind of home network failure. Each rule below fires only
     # when the layer under it works, so an outage names its own cause.
+    #
+    # The dns-public probe (1.1.1.1 and 8.8.8.8 on port 53) has no rule. The
+    # ISP blocks outside resolvers for the whole house; the probe stays as a
+    # record of that policy, not as a health signal.
     - name: blackbox.home-network
       rules:
         - alert: HomeRouterDown
@@ -65,9 +69,12 @@ spec:
             plain: name lookups through the home router
             dashboard: https://grafana.pragalva.me/d/devata-overview
             summary: The router's DNS fails while the internet works
-            description: The TP-Link at 192.168.0.1 has not answered a lookup of github.com for 5 minutes, while public addresses answer ping. The nodes ask it first and 1.1.1.1 second.
+            description: The TP-Link at 192.168.0.1 has not answered a lookup of github.com for 5 minutes, while public addresses answer ping. The nodes ask it first and 1.1.1.1 second, but the ISP blocks outside resolvers, so the router is the only one that answers.
         - alert: ClusterDNSFailing
-          expr: max(probe_success{job="dns-cluster"}) == 0 and on() max(probe_success{job="dns-public"}) == 1
+          # Gated on the router's DNS, the resolver the nodes can reach. The
+          # ISP blocks 1.1.1.1 and 8.8.8.8 on port 53, so a gate on
+          # dns-public kept this rule from ever firing.
+          expr: max(probe_success{job="dns-cluster"}) == 0 and on() max(probe_success{job="dns-router"}) == 1
           for: 5m
           labels:
             severity: warning
@@ -75,8 +82,8 @@ spec:
           annotations:
             plain: name lookups inside the lab
             dashboard: https://grafana.pragalva.me/d/devata-overview
-            summary: Cluster DNS fails while public DNS works
-            description: CoreDNS at 10.96.0.10 has not answered a lookup of github.com for 5 minutes, while 1.1.1.1 or 8.8.8.8 answers. Look at CoreDNS and the Talos host DNS on the nodes.
+            summary: Cluster DNS fails while the router's DNS works
+            description: CoreDNS at 10.96.0.10 has not answered a lookup of github.com for 5 minutes, while the router at 192.168.0.1 answers. Look at CoreDNS and the Talos host DNS on the nodes.
         - alert: HomeNetworkProbesMissing
           expr: absent(probe_success{job="internet"}) or absent(probe_success{job="home-router"}) or absent(probe_success{job="dns-cluster"})
           for: 15m
