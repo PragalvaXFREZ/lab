@@ -72,5 +72,6 @@ spec:
           emptyDir: {}
         - name: audit
           hostPath:
+            # No type check: the Talos kubelet runs in a container that does not
+            # see this directory, so a check fails although the mount works.
             path: /var/log/audit/kube
-            type: Directory
