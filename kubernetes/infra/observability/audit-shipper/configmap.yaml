@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: audit-shipper
+  namespace: logging
+data:
+  promtail.yaml: |
+    server:
+      http_listen_port: 3101
+      grpc_listen_port: 0
+    positions:
+      filename: /positions/positions.yaml
+    clients:
+      - url: http://loki.logging.svc.cluster.local:3100/loki/api/v1/push
+    scrape_configs:
+      - job_name: kube-audit
+        static_configs:
+          - targets: [localhost]
+            labels:
+              job: kube-audit
+              __path__: /var/log/audit/kube/kube-apiserver.log
+        pipeline_stages:
+          - json:
+              expressions:
+                stage: stage
+                time: stageTimestamp
+                user: user.username
+                verb: verb
+                group: objectRef.apiGroup
+                resource: objectRef.resource
+                subresource: objectRef.subresource
+                policy: annotations."validation.policy.admission.k8s.io/validation_failure"
+          # One line for each request: the one written when it ended.
+          - drop:
+              source: stage
+              expression: ^(RequestReceived|ResponseStarted)$
+          # "admin" and "pragalva" are people, "claude" is the agent, and every
+          # name that starts with "system:" is a part of the cluster.
+          - template:
+              source: caller
+              template: '{{ if hasPrefix "system:serviceaccount:argocd:" .user }}argocd{{ else if hasPrefix "system:" .user }}system{{ else }}{{ .user }}{{ end }}'
+          - template:
+              source: write
+              template: '{{ if regexMatch "^(create|update|patch|delete|deletecollection)$" .verb }}yes{{ else }}no{{ end }}'
+          # What is worth keeping:
+          #   every request from a person or an agent,
+          #   every request that an admission policy marked,
+          #   every deletion,
+          #   every change that Argo CD makes, except its own status,
+          #   every change to rights, admission rules and certificates.
+          - template:
+              source: keep
+              template: >-
+                {{ if and (ne .caller "system") (ne .caller "argocd") }}yes
+                {{- else if .policy }}yes
+                {{- else if hasPrefix "delete" .verb }}yes
+                {{- else if and (eq .caller "argocd") (eq .write "yes") (not (regexMatch "^(applications|events|leases|selfsubjectaccessreviews)$" (default "" .resource))) }}yes
+                {{- else if and (eq .write "yes") (regexMatch "^(rbac.authorization.k8s.io|admissionregistration.k8s.io|certificates.k8s.io)$" (default "" .group)) }}yes
+                {{- else }}no{{ end }}
+          - drop:
+              source: keep
+              expression: ^\s*no\s*$
+          # The query string of an exec request holds the command, and a command
+          # can hold a password. It stays on the node and is not copied here.
+          - replace:
+              expression: '"requestURI":"[^"?]*(\?[^"]*)"'
+              replace: '?removed'
+          - labels:
+              caller:
+          - timestamp:
+              source: time
+              format: RFC3339Nano

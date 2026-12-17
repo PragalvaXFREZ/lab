@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: audit-shipper
+  namespace: logging
+  labels:
+    app.kubernetes.io/name: audit-shipper
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: audit-shipper
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: audit-shipper
+      annotations:
+        # Change this when configmap.yaml changes, so the pod restarts.
+        devata.pragalva.me/config-revision: "1"
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      securityContext:
+        # Talos writes the audit log as this user, with mode 0600.
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: promtail
+          image: docker.io/grafana/promtail:3.5.1@sha256:65bfae480b572854180c78f7dc567a4ad2ba548b0c410e696baa1e0fa6381299
+          args: ["-config.file=/etc/audit-shipper/promtail.yaml"]
+          ports:
+            - name: http
+              containerPort: 3101
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/audit-shipper
+            - name: positions
+              mountPath: /positions
+            - name: audit
+              mountPath: /var/log/audit/kube
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: audit-shipper
+        - name: positions
+          emptyDir: {}
+        - name: audit
+          hostPath:
+            path: /var/log/audit/kube
+            type: Directory
