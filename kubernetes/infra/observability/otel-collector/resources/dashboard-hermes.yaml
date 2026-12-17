@@ -34,21 +34,8 @@ data:
       "graphTooltip": 1,
       "panels": [
         {
-          "type": "row",
-          "title": "Gateway",
-          "collapsed": false,
-          "id": 1,
-          "gridPos": {
-            "h": 1,
-            "w": 24,
-            "x": 0,
-            "y": 0
-          },
-          "panels": []
-        },
-        {
           "type": "stat",
-          "title": "Gateway",
+          "title": "Gateway now",
           "description": "hermes.gateway.up from the last push. No data means Hermes has sent nothing for 3 minutes.",
           "id": 2,
           "datasource": {
@@ -56,10 +43,10 @@ data:
             "uid": "prometheus"
           },
           "gridPos": {
-            "h": 4,
-            "w": 4,
             "x": 0,
-            "y": 1
+            "y": 0,
+            "w": 24,
+            "h": 3
           },
           "fieldConfig": {
             "defaults": {
@@ -72,12 +59,12 @@ data:
                   "options": {
                     "0": {
                       "text": "down",
-                      "color": "red",
+                      "color": "#ED646D",
                       "index": 0
                     },
                     "1": {
                       "text": "up",
-                      "color": "green",
+                      "color": "#35AD91",
                       "index": 1
                     }
                   }
@@ -87,11 +74,11 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "#ED646D",
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "#35AD91",
                     "value": 1
                   }
                 ]
@@ -100,9 +87,9 @@ data:
             "overrides": []
           },
           "options": {
-            "colorMode": "background",
+            "colorMode": "value",
             "graphMode": "none",
-            "justifyMode": "auto",
+            "justifyMode": "left",
             "orientation": "auto",
             "reduceOptions": {
               "calcs": [
@@ -111,7 +98,7 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "auto",
+            "textMode": "value",
             "wideLayout": true,
             "showPercentChange": false
           },
@@ -127,622 +114,12 @@ data:
               "instant": true,
               "range": false
             }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Version",
-          "description": "Hermes version reported by the gateway.",
-          "id": 3,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 4,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "blue",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "none",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "name",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max by (service_version) (hermes_gateway_up{namespace=\"otel-collector\"})",
-              "legendFormat": "{{service_version}}",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Previous exit",
-          "description": "How the previous gateway life ended: none, unclean, suspected_oom, oom_kill_host, oom_kill_cgroup, watchdog, watchdog_memory_starved or unknown.",
-          "id": 4,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 8,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "blue",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "none",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "name",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max by (hermes_previous_exit) (hermes_gateway_previous_exit{namespace=\"otel-collector\"})",
-              "legendFormat": "{{hermes_previous_exit}}",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Restart requested",
-          "description": "1 while a gateway restart has been requested.",
-          "id": 5,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 12,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_gateway_restart_requested{namespace=\"otel-collector\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Event export",
-          "description": "Health snapshot events per minute. Hermes sends one every 5 seconds, so about 12.",
-          "id": 6,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 16,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "0",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "red",
-                    "value": null
-                  },
-                  {
-                    "color": "green",
-                    "value": 6
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(rate(hermes_gateway_snapshots_total{namespace=\"otel-collector\"}[5m])) * 60",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Collector memory",
-          "description": "Working set of the collector pod.",
-          "id": 7,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 20,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "bytes",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "blue",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "none",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum(container_memory_working_set_bytes{namespace=\"otel-collector\", container!=\"\", container!=\"POD\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
+          ],
+          "transparent": true
         },
         {
           "type": "state-timeline",
-          "title": "Gateway state",
-          "description": "hermes.gateway.state. A state stays visible up to 3 minutes after it changes.",
-          "id": 8,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 12,
-            "x": 0,
-            "y": 5
-          },
-          "fieldConfig": {
-            "defaults": {
-              "mappings": [],
-              "custom": {
-                "fillOpacity": 80,
-                "lineWidth": 0
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showValue": "never",
-            "mergeValues": true,
-            "rowHeight": 0.8,
-            "alignValue": "left",
-            "legend": {
-              "showLegend": false
-            },
-            "tooltip": {
-              "mode": "single"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max by (hermes_gateway_state) (hermes_gateway_state{namespace=\"otel-collector\"})",
-              "legendFormat": "{{hermes_gateway_state}}",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "state-timeline",
-          "title": "Memory pressure",
-          "description": "Host memory pressure from the gateway's 30 second heartbeat.",
-          "id": 9,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 6,
-            "w": 12,
-            "x": 12,
-            "y": 5
-          },
-          "fieldConfig": {
-            "defaults": {
-              "mappings": [],
-              "custom": {
-                "fillOpacity": 80,
-                "lineWidth": 0
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "showValue": "never",
-            "mergeValues": true,
-            "rowHeight": 0.8,
-            "alignValue": "left",
-            "legend": {
-              "showLegend": false
-            },
-            "tooltip": {
-              "mode": "single"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max by (hermes_memory_pressure) (hermes_gateway_memory_pressure{namespace=\"otel-collector\"})",
-              "legendFormat": "{{hermes_memory_pressure}}",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Work in progress",
-          "description": "active_agents: foreground turns, running cron jobs and API runs. background_work: detached subagents, background processes and kanban workers. background_delegations: async delegation slots in use.",
-          "id": 10,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 11
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 10,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "min": 0,
-              "decimals": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_gateway_active_agents{namespace=\"otel-collector\"})",
-              "legendFormat": "active agents",
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_gateway_background_work{namespace=\"otel-collector\"})",
-              "legendFormat": "background work",
-              "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_gateway_background_delegations{namespace=\"otel-collector\"})",
-              "legendFormat": "background delegations",
-              "refId": "C"
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Busy and drainable",
-          "description": "1 while the gateway is busy (has active work) and while it can drain.",
-          "id": 11,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 11
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 10,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "min": 0,
-              "decimals": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_gateway_busy{namespace=\"otel-collector\"})",
-              "legendFormat": "busy",
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_gateway_drainable{namespace=\"otel-collector\"})",
-              "legendFormat": "drainable",
-              "refId": "B"
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "title": "Platforms",
-          "collapsed": false,
-          "id": 12,
-          "gridPos": {
-            "h": 1,
-            "w": 24,
-            "x": 0,
-            "y": 19
-          },
-          "panels": []
-        },
-        {
-          "type": "state-timeline",
-          "title": "Platform connection",
+          "title": "Platform connections over time",
           "description": "hermes.platform.up per messaging platform.",
           "id": 13,
           "datasource": {
@@ -750,10 +127,10 @@ data:
             "uid": "prometheus"
           },
           "gridPos": {
-            "h": 6,
-            "w": 12,
             "x": 0,
-            "y": 20
+            "y": 3,
+            "w": 24,
+            "h": 6
           },
           "fieldConfig": {
             "defaults": {
@@ -763,12 +140,12 @@ data:
                   "options": {
                     "0": {
                       "text": "down",
-                      "color": "red",
+                      "color": "#ED646D",
                       "index": 0
                     },
                     "1": {
                       "text": "up",
-                      "color": "green",
+                      "color": "#35AD91",
                       "index": 1
                     }
                   }
@@ -782,11 +159,11 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "#ED646D",
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "#35AD91",
                     "value": 1
                   }
                 ]
@@ -795,7 +172,7 @@ data:
             "overrides": []
           },
           "options": {
-            "showValue": "never",
+            "showValue": "auto",
             "mergeValues": true,
             "rowHeight": 0.8,
             "alignValue": "left",
@@ -819,1270 +196,1911 @@ data:
           ]
         },
         {
-          "type": "table",
-          "title": "Platform state now",
-          "description": "Each platform's last reported state, with the bounded error code. Degraded is yes when the state is fatal, degraded, error or failed.",
-          "id": 14,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
+          "type": "row",
+          "title": "Gateway health and workload",
+          "collapsed": true,
+          "id": 1,
           "gridPos": {
-            "h": 6,
-            "w": 12,
-            "x": 12,
-            "y": 20
+            "x": 0,
+            "y": 9,
+            "w": 24,
+            "h": 1
           },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "custom": {
-                "align": "auto"
-              },
-              "mappings": [
-                {
-                  "type": "value",
-                  "options": {
-                    "0": {
-                      "text": "no",
-                      "index": 0
-                    },
-                    "1": {
-                      "text": "yes",
-                      "color": "red",
-                      "index": 1
-                    }
-                  }
-                }
-              ],
-              "noValue": "none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "transformations": [
+          "panels": [
             {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true
-                },
-                "renameByName": {
-                  "hermes_platform": "Platform",
-                  "hermes_platform_state": "State",
-                  "hermes_error_code": "Error code",
-                  "Value": "Degraded"
-                }
-              }
-            }
-          ],
-          "targets": [
-            {
+              "type": "stat",
+              "title": "Version",
+              "description": "Hermes version reported by the gateway.",
+              "id": 3,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "max by (hermes_platform, hermes_platform_state, hermes_error_code) (hermes_platform_degraded{namespace=\"otel-collector\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false,
-              "format": "table"
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 4,
+                "y": 10
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#659ADD",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "name",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max by (service_version) (hermes_gateway_up{namespace=\"otel-collector\"})",
+                  "legendFormat": "{{service_version}}",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Previous exit",
+              "description": "How the previous gateway life ended: none, unclean, suspected_oom, oom_kill_host, oom_kill_cgroup, watchdog, watchdog_memory_starved or unknown.",
+              "id": 4,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 8,
+                "y": 10
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#659ADD",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "name",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max by (hermes_previous_exit) (hermes_gateway_previous_exit{namespace=\"otel-collector\"})",
+                  "legendFormat": "{{hermes_previous_exit}}",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Restart requested",
+              "description": "1 while a gateway restart has been requested.",
+              "id": 5,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 12,
+                "y": 10
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_gateway_restart_requested{namespace=\"otel-collector\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Event export",
+              "description": "Health snapshot events per minute. Hermes sends one every 5 seconds, so about 12.",
+              "id": 6,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 16,
+                "y": 10
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "0",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#ED646D",
+                        "value": null
+                      },
+                      {
+                        "color": "#35AD91",
+                        "value": 6
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(rate(hermes_gateway_snapshots_total{namespace=\"otel-collector\"}[5m])) * 60",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Collector memory",
+              "description": "Working set of the collector pod.",
+              "id": 7,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 20,
+                "y": 10
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#659ADD",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(container_memory_working_set_bytes{namespace=\"otel-collector\", container!=\"\", container!=\"POD\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "state-timeline",
+              "title": "Gateway state",
+              "description": "hermes.gateway.state. A state stays visible up to 3 minutes after it changes.",
+              "id": 8,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 6,
+                "w": 12,
+                "x": 0,
+                "y": 14
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [],
+                  "custom": {
+                    "fillOpacity": 80,
+                    "lineWidth": 0
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "showValue": "never",
+                "mergeValues": true,
+                "rowHeight": 0.8,
+                "alignValue": "left",
+                "legend": {
+                  "showLegend": false
+                },
+                "tooltip": {
+                  "mode": "single"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max by (hermes_gateway_state) (hermes_gateway_state{namespace=\"otel-collector\"})",
+                  "legendFormat": "{{hermes_gateway_state}}",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "state-timeline",
+              "title": "Memory pressure",
+              "description": "Host memory pressure from the gateway's 30 second heartbeat.",
+              "id": 9,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 6,
+                "w": 12,
+                "x": 12,
+                "y": 14
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "mappings": [],
+                  "custom": {
+                    "fillOpacity": 80,
+                    "lineWidth": 0
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "showValue": "never",
+                "mergeValues": true,
+                "rowHeight": 0.8,
+                "alignValue": "left",
+                "legend": {
+                  "showLegend": false
+                },
+                "tooltip": {
+                  "mode": "single"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max by (hermes_memory_pressure) (hermes_gateway_memory_pressure{namespace=\"otel-collector\"})",
+                  "legendFormat": "{{hermes_memory_pressure}}",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "timeseries",
+              "title": "Work in progress",
+              "description": "active_agents: foreground turns, running cron jobs and API runs. background_work: detached subagents, background processes and kanban workers. background_delegations: async delegation slots in use.",
+              "id": 10,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 20
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "min": 0,
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_gateway_active_agents{namespace=\"otel-collector\"})",
+                  "legendFormat": "active agents",
+                  "refId": "A"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_gateway_background_work{namespace=\"otel-collector\"})",
+                  "legendFormat": "background work",
+                  "refId": "B"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_gateway_background_delegations{namespace=\"otel-collector\"})",
+                  "legendFormat": "background delegations",
+                  "refId": "C"
+                }
+              ]
+            },
+            {
+              "type": "timeseries",
+              "title": "Busy and drainable",
+              "description": "1 while the gateway is busy (has active work) and while it can drain.",
+              "id": 11,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 20
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "min": 0,
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_gateway_busy{namespace=\"otel-collector\"})",
+                  "legendFormat": "busy",
+                  "refId": "A"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_gateway_drainable{namespace=\"otel-collector\"})",
+                  "legendFormat": "drainable",
+                  "refId": "B"
+                }
+              ]
             }
           ]
         },
         {
           "type": "row",
-          "title": "Cron",
-          "collapsed": false,
-          "id": 15,
+          "title": "Current platform details",
+          "collapsed": true,
+          "id": 12,
           "gridPos": {
-            "h": 1,
+            "x": 0,
+            "y": 10,
             "w": 24,
-            "x": 0,
-            "y": 26
+            "h": 1
           },
-          "panels": []
-        },
-        {
-          "type": "stat",
-          "title": "Enabled jobs",
-          "description": "",
-          "id": 16,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 0,
-            "y": 27
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "blue",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "none",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
+          "panels": [
             {
+              "type": "table",
+              "title": "Platform state now",
+              "description": "Each platform's last reported state, with the bounded error code. Degraded is yes when the state is fatal, degraded, error or failed.",
+              "id": 14,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "max(hermes_cron_jobs_enabled{namespace=\"otel-collector\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Running now",
-          "description": "",
-          "id": 17,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 4,
-            "y": 27
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "blue",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "none",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
+              "gridPos": {
+                "h": 6,
+                "w": 12,
+                "x": 12,
+                "y": 11
               },
-              "expr": "max(hermes_cron_jobs_running{namespace=\"otel-collector\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Overdue",
-          "description": "Enabled jobs past their next run time plus the scheduler's grace window.",
-          "id": 18,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 8,
-            "y": 27
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "custom": {
+                    "align": "auto",
+                    "wrapText": true
                   },
-                  {
-                    "color": "orange",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "no",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "yes",
+                          "color": "#ED646D",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ],
+                  "noValue": "none in range"
+                },
+                "overrides": []
               },
-              "expr": "max(hermes_cron_jobs_overdue{namespace=\"otel-collector\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Job store",
-          "description": "1 when the cron store is writable.",
-          "id": 19,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 12,
-            "y": 27
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "transformations": [
                 {
-                  "type": "value",
+                  "id": "organize",
                   "options": {
-                    "0": {
-                      "text": "not writable",
-                      "color": "red",
-                      "index": 0
+                    "excludeByName": {
+                      "Time": true
                     },
-                    "1": {
-                      "text": "writable",
-                      "color": "green",
-                      "index": 1
+                    "renameByName": {
+                      "hermes_platform": "Platform",
+                      "hermes_platform_state": "State",
+                      "hermes_error_code": "Error code",
+                      "Value": "Degraded"
                     }
                   }
                 }
               ],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "red",
-                    "value": null
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
                   },
-                  {
-                    "color": "green",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "min(hermes_cron_store_writable{namespace=\"otel-collector\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
+                  "expr": "max by (hermes_platform, hermes_platform_state, hermes_error_code) (hermes_platform_degraded{namespace=\"otel-collector\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false,
+                  "format": "table"
+                }
+              ]
             }
           ]
         },
         {
-          "type": "stat",
-          "title": "Skipped runs",
-          "description": "Runs skipped because the store was degraded.",
-          "id": 20,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
+          "type": "row",
+          "title": "Scheduler and job starts",
+          "collapsed": true,
+          "id": 15,
           "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 16,
-            "y": 27
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_cron_store_skipped_runs{namespace=\"otel-collector\"})",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Catch-up runs",
-          "description": "Stale occurrences the scheduler collapsed and ran once late, in the selected range.",
-          "id": 21,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 20,
-            "y": 27
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "0",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(max_over_time(hermes_cron_scheduler_catch_up_occurrences{namespace=\"otel-collector\"}[$__range])) - max(min_over_time(hermes_cron_scheduler_catch_up_occurrences{namespace=\"otel-collector\"}[$__range]))",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Scheduler freshness",
-          "description": "Seconds since the scheduler ticked and since its last successful tick. Hermes's own guidance: worry above 180 s and 300 s.",
-          "id": 22,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
             "x": 0,
-            "y": 31
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 10,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
-                },
-                "thresholdsStyle": {
-                  "mode": "line"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 180
-                  },
-                  {
-                    "color": "red",
-                    "value": 300
-                  }
-                ]
-              },
-              "min": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_cron_scheduler_heartbeat_age_seconds{namespace=\"otel-collector\"})",
-              "legendFormat": "heartbeat age",
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "max(hermes_cron_scheduler_last_success_age_seconds{namespace=\"otel-collector\"})",
-              "legendFormat": "last success age",
-              "refId": "B"
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Runs started",
-          "description": "Scheduled runs started per interval, by job. Hermes sends two claimed events for each run it hands to a worker, so the count is halved. Jobs appear only as opaque hashed keys.",
-          "id": 23,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 31
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "custom": {
-                "drawStyle": "bars",
-                "lineWidth": 1,
-                "fillOpacity": 60,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "normal",
-                  "group": "A"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "min": 0,
-              "decimals": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "round(sum by (hermes_job_key) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"}[$__interval]))) / 2)",
-              "legendFormat": "{{hermes_job_key}}",
-              "refId": "A"
-            }
-          ],
-          "interval": "2m"
-        },
-        {
-          "type": "table",
-          "title": "Runs started by job",
-          "description": "Scheduled runs started per job in the selected range (claimed events, halved).",
-          "id": 24,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 0,
-            "y": 39
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "custom": {
-                "align": "auto"
-              },
-              "mappings": [],
-              "noValue": "none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "transformations": [
-            {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true
-                },
-                "renameByName": {
-                  "hermes_job_key": "Job",
-                  "Value": "Runs"
-                }
-              }
-            }
-          ],
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "round(sum by (hermes_job_key) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"}[$__range]))) / 2) > 0",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false,
-              "format": "table"
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Runs closed by the gateway",
-          "description": "Runs in the selected range that the gateway itself ended: missed (the scheduler skipped the slot), unknown (the worker died), failed (the run could not be dispatched) or cancelled.",
-          "id": 25,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 4,
-            "x": 8,
-            "y": 39
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "round(sum(((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"}[$__range])))) or vector(0)",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Missed, lost, failed or cancelled runs",
-          "description": "The same runs per interval, by state and bounded error class. The none line at 0 means nothing was reported.",
-          "id": 26,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 39
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "custom": {
-                "drawStyle": "bars",
-                "lineWidth": 1,
-                "fillOpacity": 60,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "normal",
-                  "group": "A"
-                }
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "min": 0,
-              "decimals": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "round(sum by (hermes_status, hermes_error_class) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"}[$__interval]))))",
-              "legendFormat": "{{hermes_status}} {{hermes_error_class}}",
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "label_replace(vector(0), \"hermes_status\", \"none\", \"\", \"\")",
-              "legendFormat": "none",
-              "refId": "B"
-            }
-          ],
-          "interval": "2m"
-        },
-        {
-          "type": "text",
-          "title": "What this section cannot show",
-          "id": 27,
-          "gridPos": {
-            "h": 3,
+            "y": 11,
             "w": 24,
-            "x": 0,
-            "y": 47
+            "h": 1
           },
-          "options": {
-            "mode": "markdown",
-            "content": "Hermes 1.0.0 hands every scheduled run to a worker process, and only the gateway process exports. So the **completed** state, the **run time** and the **delivery outcome** of a run never arrive, and a run that fails inside its worker is not reported. What does arrive: every start, and the runs the gateway ends itself. A job key is `sha256:` plus the first 24 hex digits of the SHA-256 of the Hermes job id."
-          }
+          "panels": [
+            {
+              "type": "stat",
+              "title": "Enabled jobs",
+              "description": "",
+              "id": 16,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 0,
+                "y": 12
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#659ADD",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_cron_jobs_enabled{namespace=\"otel-collector\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Running now",
+              "description": "",
+              "id": 17,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 4,
+                "y": 12
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#659ADD",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_cron_jobs_running{namespace=\"otel-collector\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Overdue",
+              "description": "Enabled jobs past their next run time plus the scheduler's grace window.",
+              "id": 18,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 8,
+                "y": 12
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_cron_jobs_overdue{namespace=\"otel-collector\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Job store",
+              "description": "1 when the cron store is writable.",
+              "id": 19,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 12,
+                "y": 12
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "not writable",
+                          "color": "#ED646D",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "writable",
+                          "color": "#35AD91",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#ED646D",
+                        "value": null
+                      },
+                      {
+                        "color": "#35AD91",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "min(hermes_cron_store_writable{namespace=\"otel-collector\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Skipped runs",
+              "description": "Runs skipped because the store was degraded.",
+              "id": 20,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 16,
+                "y": 12
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_cron_store_skipped_runs{namespace=\"otel-collector\"})",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Catch-up runs",
+              "description": "Stale occurrences the scheduler collapsed and ran once late, in the selected range.",
+              "id": 21,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 20,
+                "y": 12
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "0",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(max_over_time(hermes_cron_scheduler_catch_up_occurrences{namespace=\"otel-collector\"}[$__range])) - max(min_over_time(hermes_cron_scheduler_catch_up_occurrences{namespace=\"otel-collector\"}[$__range]))",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "timeseries",
+              "title": "Scheduler freshness",
+              "description": "Seconds since the scheduler ticked and since its last successful tick. Hermes's own guidance: worry above 180 s and 300 s.",
+              "id": 22,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 16
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "s",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "line"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 180
+                      },
+                      {
+                        "color": "#ED646D",
+                        "value": 300
+                      }
+                    ]
+                  },
+                  "min": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_cron_scheduler_heartbeat_age_seconds{namespace=\"otel-collector\"})",
+                  "legendFormat": "heartbeat age",
+                  "refId": "A"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "max(hermes_cron_scheduler_last_success_age_seconds{namespace=\"otel-collector\"})",
+                  "legendFormat": "last success age",
+                  "refId": "B"
+                }
+              ]
+            },
+            {
+              "type": "timeseries",
+              "title": "Runs started",
+              "description": "Scheduled runs started per interval, by job. Hermes sends two claimed events for each run it hands to a worker, so the count is halved. Jobs appear only as opaque hashed keys.",
+              "id": 23,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 16
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "custom": {
+                    "drawStyle": "bars",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "normal",
+                      "group": "A"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "min": 0,
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "round(sum by (hermes_job_key) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"}[$__interval]))) / 2)",
+                  "legendFormat": "{{hermes_job_key}}",
+                  "refId": "A"
+                }
+              ],
+              "interval": "2m"
+            },
+            {
+              "type": "table",
+              "title": "Runs started by job",
+              "description": "Scheduled runs started per job in the selected range (claimed events, halved).",
+              "id": 24,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 8,
+                "x": 0,
+                "y": 24
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "custom": {
+                    "align": "auto",
+                    "wrapText": true
+                  },
+                  "mappings": [],
+                  "noValue": "none in range"
+                },
+                "overrides": []
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "transformations": [
+                {
+                  "id": "organize",
+                  "options": {
+                    "excludeByName": {
+                      "Time": true
+                    },
+                    "renameByName": {
+                      "hermes_job_key": "Job",
+                      "Value": "Runs"
+                    }
+                  }
+                }
+              ],
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "round(sum by (hermes_job_key) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=\"claimed\"}[$__range]))) / 2) > 0",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false,
+                  "format": "table"
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Runs closed by the gateway",
+              "description": "Runs in the selected range that the gateway itself ended: missed (the scheduler skipped the slot), unknown (the worker died), failed (the run could not be dispatched) or cancelled.",
+              "id": 25,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 4,
+                "x": 8,
+                "y": 24
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "round(sum(((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} offset $__range) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"}[$__range])))) or vector(0)",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false
+                }
+              ]
+            },
+            {
+              "type": "timeseries",
+              "title": "Missed, lost, failed or cancelled runs",
+              "description": "The same runs per interval, by state and bounded error class. The none line at 0 means nothing was reported.",
+              "id": 26,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 24
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "custom": {
+                    "drawStyle": "bars",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "normal",
+                      "group": "A"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "min": 0,
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "round(sum by (hermes_status, hermes_error_class) (((hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} unless hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"} offset $__interval) * 1 or increase(hermes_cron_executions_total{namespace=\"otel-collector\", hermes_status=~\"missed|unknown|failed|cancelled\"}[$__interval]))))",
+                  "legendFormat": "{{hermes_status}} {{hermes_error_class}}",
+                  "refId": "A"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "label_replace(vector(0), \"hermes_status\", \"none\", \"\", \"\")",
+                  "legendFormat": "none",
+                  "refId": "B"
+                }
+              ],
+              "interval": "2m"
+            },
+            {
+              "type": "text",
+              "title": "What this section cannot show",
+              "id": 27,
+              "gridPos": {
+                "h": 3,
+                "w": 24,
+                "x": 0,
+                "y": 32
+              },
+              "options": {
+                "mode": "markdown",
+                "content": "Hermes 1.0.0 hands every scheduled run to a worker process, and only the gateway process exports. So the **completed** state, the **run time** and the **delivery outcome** of a run never arrive, and a run that fails inside its worker is not reported. What does arrive: every start, and the runs the gateway ends itself. A job key is `sha256:` plus the first 24 hex digits of the SHA-256 of the Hermes job id."
+              }
+            }
+          ]
         },
         {
           "type": "row",
           "title": "Lifecycle and diagnostics",
-          "collapsed": false,
+          "collapsed": true,
           "id": 28,
           "gridPos": {
-            "h": 1,
+            "x": 0,
+            "y": 12,
             "w": 24,
-            "x": 0,
-            "y": 50
+            "h": 1
           },
-          "panels": []
-        },
-        {
-          "type": "table",
-          "title": "Gateway lifecycle",
-          "description": "State changes and exits in the selected range. exit_reason is a bounded class.",
-          "id": 29,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 51
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "custom": {
-                "align": "auto"
-              },
-              "mappings": [],
-              "noValue": "none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "transformations": [
+          "panels": [
             {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true
-                },
-                "renameByName": {
-                  "hermes_name": "Event",
-                  "hermes_old_state": "From",
-                  "hermes_new_state": "To",
-                  "hermes_exit_reason": "Exit reason",
-                  "Value": "Times"
-                }
-              }
-            }
-          ],
-          "targets": [
-            {
+              "type": "table",
+              "title": "Gateway lifecycle",
+              "description": "State changes and exits in the selected range. exit_reason is a bounded class.",
+              "id": 29,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "round(sum by (hermes_name, hermes_old_state, hermes_new_state, hermes_exit_reason) (((hermes_gateway_transitions_total{namespace=\"otel-collector\"} unless hermes_gateway_transitions_total{namespace=\"otel-collector\"} offset $__range) * 1 or increase(hermes_gateway_transitions_total{namespace=\"otel-collector\"}[$__range])))) > 0",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false,
-              "format": "table"
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Diagnostics",
-          "description": "Gateway warnings and errors per interval, by severity and bounded error class. Log messages themselves are never exported.",
-          "id": 30,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 51
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "custom": {
-                "drawStyle": "bars",
-                "lineWidth": 1,
-                "fillOpacity": 60,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "normal",
-                  "group": "A"
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 13
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "custom": {
+                    "align": "auto",
+                    "wrapText": true
+                  },
+                  "mappings": [],
+                  "noValue": "none in range"
+                },
+                "overrides": []
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
                 }
               },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
+              "transformations": [
+                {
+                  "id": "organize",
+                  "options": {
+                    "excludeByName": {
+                      "Time": true
+                    },
+                    "renameByName": {
+                      "hermes_name": "Event",
+                      "hermes_old_state": "From",
+                      "hermes_new_state": "To",
+                      "hermes_exit_reason": "Exit reason",
+                      "Value": "Times"
+                    }
                   }
-                ]
-              },
-              "min": 0,
-              "decimals": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "round(sum by (hermes_severity, hermes_error_class) (((hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} unless hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} offset $__interval) * 1 or increase(hermes_gateway_diagnostics_total{namespace=\"otel-collector\"}[$__interval]))))",
-              "legendFormat": "{{hermes_severity}} {{hermes_error_class}}",
-              "refId": "A"
-            }
-          ],
-          "interval": "2m"
-        },
-        {
-          "type": "table",
-          "title": "Diagnostics by source",
-          "description": "Warnings and errors in the selected range by event, subsystem and platform.",
-          "id": 31,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 24,
-            "x": 0,
-            "y": 59
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "custom": {
-                "align": "auto"
-              },
-              "mappings": [],
-              "noValue": "none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "transformations": [
-            {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true
-                },
-                "renameByName": {
-                  "hermes_name": "Event",
-                  "hermes_subsystem": "Subsystem",
-                  "hermes_platform": "Platform",
-                  "hermes_severity": "Severity",
-                  "hermes_error_class": "Error class",
-                  "Value": "Times"
                 }
-              }
-            }
-          ],
-          "targets": [
+              ],
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "round(sum by (hermes_name, hermes_old_state, hermes_new_state, hermes_exit_reason) (((hermes_gateway_transitions_total{namespace=\"otel-collector\"} unless hermes_gateway_transitions_total{namespace=\"otel-collector\"} offset $__range) * 1 or increase(hermes_gateway_transitions_total{namespace=\"otel-collector\"}[$__range])))) > 0",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false,
+                  "format": "table"
+                }
+              ]
+            },
             {
+              "type": "timeseries",
+              "title": "Diagnostics",
+              "description": "Gateway warnings and errors per interval, by severity and bounded error class. Log messages themselves are never exported.",
+              "id": 30,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "round(sum by (hermes_name, hermes_subsystem, hermes_platform, hermes_severity, hermes_error_class) (((hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} unless hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} offset $__range) * 1 or increase(hermes_gateway_diagnostics_total{namespace=\"otel-collector\"}[$__range])))) > 0",
-              "legendFormat": "",
-              "refId": "A",
-              "instant": true,
-              "range": false,
-              "format": "table"
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 13
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "custom": {
+                    "drawStyle": "bars",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "normal",
+                      "group": "A"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "min": 0,
+                  "decimals": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "round(sum by (hermes_severity, hermes_error_class) (((hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} unless hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} offset $__interval) * 1 or increase(hermes_gateway_diagnostics_total{namespace=\"otel-collector\"}[$__interval]))))",
+                  "legendFormat": "{{hermes_severity}} {{hermes_error_class}}",
+                  "refId": "A"
+                }
+              ],
+              "interval": "2m"
+            },
+            {
+              "type": "table",
+              "title": "Diagnostics by source",
+              "description": "Warnings and errors in the selected range by event, subsystem and platform.",
+              "id": 31,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 21
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "custom": {
+                    "align": "auto",
+                    "wrapText": true
+                  },
+                  "mappings": [],
+                  "noValue": "none in range"
+                },
+                "overrides": []
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "transformations": [
+                {
+                  "id": "organize",
+                  "options": {
+                    "excludeByName": {
+                      "Time": true
+                    },
+                    "renameByName": {
+                      "hermes_name": "Event",
+                      "hermes_subsystem": "Subsystem",
+                      "hermes_platform": "Platform",
+                      "hermes_severity": "Severity",
+                      "hermes_error_class": "Error class",
+                      "Value": "Times"
+                    }
+                  }
+                }
+              ],
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "round(sum by (hermes_name, hermes_subsystem, hermes_platform, hermes_severity, hermes_error_class) (((hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} unless hermes_gateway_diagnostics_total{namespace=\"otel-collector\"} offset $__range) * 1 or increase(hermes_gateway_diagnostics_total{namespace=\"otel-collector\"}[$__range])))) > 0",
+                  "legendFormat": "",
+                  "refId": "A",
+                  "instant": true,
+                  "range": false,
+                  "format": "table"
+                }
+              ]
             }
           ]
         },
         {
           "type": "row",
-          "title": "Pipeline",
-          "collapsed": false,
+          "title": "Telemetry pipeline",
+          "collapsed": true,
           "id": 32,
           "gridPos": {
-            "h": 1,
+            "x": 0,
+            "y": 13,
             "w": 24,
-            "x": 0,
-            "y": 67
+            "h": 1
           },
-          "panels": []
-        },
-        {
-          "type": "timeseries",
-          "title": "Collector intake",
-          "description": "Points, spans and log records per second: accepted after the token check, refused by the pipeline, and dropped because they are not shaped like Hermes.",
-          "id": 33,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 68
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "ops",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 10,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
+          "panels": [
+            {
+              "type": "timeseries",
+              "title": "Collector intake",
+              "description": "Points, spans and log records per second: accepted after the token check, refused by the pipeline, and dropped because they are not shaped like Hermes.",
+              "id": 33,
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 14
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "ops",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "min": 0
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
                 }
               },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "min": 0
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(rate(otelcol_receiver_accepted_metric_points{namespace=\"otel-collector\"}[5m]))",
+                  "legendFormat": "accepted metric points",
+                  "refId": "A"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(rate(otelcol_receiver_accepted_spans{namespace=\"otel-collector\"}[5m]))",
+                  "legendFormat": "accepted spans",
+                  "refId": "B"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum(rate(otelcol_receiver_accepted_log_records{namespace=\"otel-collector\"}[5m]))",
+                  "legendFormat": "accepted log records",
+                  "refId": "C"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "(sum(rate(otelcol_receiver_refused_metric_points{namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate(otelcol_receiver_refused_spans{namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate(otelcol_receiver_refused_log_records{namespace=\"otel-collector\"}[5m])) or vector(0))",
+                  "legendFormat": "refused",
+                  "refId": "D"
+                },
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "(sum(rate({__name__=~\"otelcol_processor_filter_datapoints[._]filtered\", namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate({__name__=~\"otelcol_processor_filter_spans[._]filtered\", namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate({__name__=~\"otelcol_processor_filter_logs[._]filtered\", namespace=\"otel-collector\"}[5m])) or vector(0))",
+                  "legendFormat": "dropped by the allowlist",
+                  "refId": "E"
+                }
+              ]
             },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
             {
+              "type": "timeseries",
+              "title": "Requests by status",
+              "description": "OTLP/HTTP requests at the collector per second, by HTTP status. 401 is a missing or wrong token.",
+              "id": 34,
               "datasource": {
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(rate(otelcol_receiver_accepted_metric_points{namespace=\"otel-collector\"}[5m]))",
-              "legendFormat": "accepted metric points",
-              "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
+              "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 14
               },
-              "expr": "sum(rate(otelcol_receiver_accepted_spans{namespace=\"otel-collector\"}[5m]))",
-              "legendFormat": "accepted spans",
-              "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "reqps",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineWidth": 2,
+                    "fillOpacity": 12,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "gradientMode": "opacity"
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      }
+                    ]
+                  },
+                  "min": 0
+                },
+                "overrides": []
               },
-              "expr": "sum(rate(otelcol_receiver_accepted_log_records{namespace=\"otel-collector\"}[5m]))",
-              "legendFormat": "accepted log records",
-              "refId": "C"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "(sum(rate(otelcol_receiver_refused_metric_points{namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate(otelcol_receiver_refused_spans{namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate(otelcol_receiver_refused_log_records{namespace=\"otel-collector\"}[5m])) or vector(0))",
-              "legendFormat": "refused",
-              "refId": "D"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "(sum(rate({__name__=~\"otelcol_processor_filter_datapoints[._]filtered\", namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate({__name__=~\"otelcol_processor_filter_spans[._]filtered\", namespace=\"otel-collector\"}[5m])) or vector(0)) + (sum(rate({__name__=~\"otelcol_processor_filter_logs[._]filtered\", namespace=\"otel-collector\"}[5m])) or vector(0))",
-              "legendFormat": "dropped by the allowlist",
-              "refId": "E"
-            }
-          ]
-        },
-        {
-          "type": "timeseries",
-          "title": "Requests by status",
-          "description": "OTLP/HTTP requests at the collector per second, by HTTP status. 401 is a missing or wrong token.",
-          "id": 34,
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 68
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "reqps",
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 10,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "mode": "none",
-                  "group": "A"
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
                 }
               },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  }
-                ]
-              },
-              "min": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "expr": "sum by (\"http.response.status_code\") (rate({__name__=~\"http[._]server[._]request[._]duration_count\", namespace=\"otel-collector\", \"server.port\"=\"4318\"}[5m]))",
-              "legendFormat": "{{http.response.status_code}}",
-              "refId": "A"
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                  },
+                  "expr": "sum by (\"http.response.status_code\") (rate({__name__=~\"http[._]server[._]request[._]duration_count\", namespace=\"otel-collector\", \"server.port\"=\"4318\"}[5m]))",
+                  "legendFormat": "{{http.response.status_code}}",
+                  "refId": "A"
+                }
+              ]
             }
           ]
         }
@@ -2101,7 +2119,23 @@ data:
         "to": "now"
       },
       "timezone": "browser",
-      "title": "Hermes",
+      "title": "Hermes gateway and scheduler",
       "uid": "hermes",
-      "version": 3
+      "version": 3,
+      "links": [
+        {
+          "title": "Hermes overview",
+          "type": "link",
+          "url": "/d/devata-hermes",
+          "icon": "dashboard",
+          "keepTime": true
+        },
+        {
+          "title": "Run results",
+          "type": "link",
+          "url": "/d/hermes-runs",
+          "icon": "dashboard",
+          "keepTime": true
+        }
+      ]
     }

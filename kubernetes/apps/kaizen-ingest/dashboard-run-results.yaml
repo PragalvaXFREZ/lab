@@ -22,479 +22,138 @@ data:
       "graphTooltip": 1,
       "links": [
         {
-          "title": "Hermes health",
+          "title": "Hermes overview",
+          "type": "link",
+          "url": "/d/devata-hermes",
+          "icon": "dashboard",
+          "keepTime": true
+        },
+        {
+          "title": "Gateway and scheduler",
           "type": "link",
           "url": "/d/hermes",
-          "icon": "dashboard"
+          "icon": "dashboard",
+          "keepTime": true
         }
       ],
       "panels": [
         {
-          "type": "row",
-          "title": "In the chosen time range",
-          "id": 1,
-          "collapsed": false,
+          "type": "timeseries",
+          "title": "Run outcomes over time",
+          "description": "Each bar is one period, split by how the runs ended.",
+          "id": 13,
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "kaizen-postgres"
+          },
           "gridPos": {
-            "h": 1,
+            "x": 0,
+            "y": 0,
             "w": 24,
-            "x": 0,
-            "y": 0
-          },
-          "panels": []
-        },
-        {
-          "type": "stat",
-          "title": "Data age",
-          "description": "Time since the end of the last 15-minute period stored. The ProBook sends every 5 minutes, so more than 30 minutes means the exporter or the sender stopped.",
-          "id": 2,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 0,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "dtdurations",
-              "decimals": 0,
-              "noValue": "no data",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "red",
-                    "value": 1800
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select extract(epoch from now() - max(period_end)) as age from fact.run_period",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Runs",
-          "description": "Every run that ended in the range, from the 15-minute totals.",
-          "id": 3,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 4,
-            "y": 1
+            "h": 7
           },
           "fieldConfig": {
             "defaults": {
               "unit": "none",
               "decimals": 0,
-              "noValue": "0",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "text",
-                    "value": null
-                  }
-                ]
+              "min": 0,
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "lineWidth": 0,
+                "stacking": {
+                  "mode": "normal",
+                  "group": "A"
+                }
               }
             },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select coalesce(sum(runs), 0) as runs from fact.run_period where $__timeFilter(period_end)",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Failed or unknown",
-          "description": "Runs that started and did not complete. Missed runs are counted on their own.",
-          "id": 4,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 8,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "0",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "completed"
+                },
+                "properties": [
                   {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "red",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select count(*) as runs from fact.run_failure where $__timeFilter(ended_at) and status <> 'missed'",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Missed",
-          "description": "Runs that came due while Hermes was off: a power cut, a restart or an upgrade.",
-          "id": 5,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 12,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "0",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select count(*) as runs from fact.run_failure where $__timeFilter(ended_at) and status = 'missed'",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Periods with gaps",
-          "description": "15-minute periods the exporter could not count in full, because Hermes keeps only its last 1,000 finished runs.",
-          "id": 6,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 16,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "0",
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 1
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select count(*) as periods from fact.run_period where $__timeFilter(period_end) and not complete",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "stat",
-          "title": "Provider recorder",
-          "description": "Off until the provider-ledger plugin is switched on in Hermes. While it is off, the provider tables below are empty.",
-          "id": 7,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 20,
-            "y": 1
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "noValue": "off",
-              "mappings": [
-                {
-                  "type": "value",
-                  "options": {
-                    "0": {
-                      "text": "off",
-                      "color": "orange",
-                      "index": 0
-                    },
-                    "1": {
-                      "text": "on",
-                      "color": "green",
-                      "index": 1
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#35AD91"
                     }
                   }
-                }
-              ],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "failed"
+                },
+                "properties": [
                   {
-                    "color": "text",
-                    "value": null
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#ED646D"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "unknown"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#A58AE4"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "missed"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#E8A447"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cancelled"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#659ADD"
+                    }
                   }
                 ]
               }
-            },
-            "overrides": []
+            ]
           },
           "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "auto",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
             },
-            "textMode": "auto",
-            "wideLayout": true,
-            "showPercentChange": false
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select case when coalesce(bool_or(recorded), false) then 1 else 0 end as recorded from fact.provider_period where $__timeFilter(period_end)",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "title": "Runs that did not complete",
-          "id": 8,
-          "collapsed": false,
-          "gridPos": {
-            "h": 1,
-            "w": 24,
-            "x": 0,
-            "y": 5
-          },
-          "panels": []
-        },
-        {
-          "type": "table",
-          "title": "Whose it is to fix",
-          "description": "One row per owner. The owner follows the cause: a script that died because DNS was down is House internet, not Our script.",
-          "id": 9,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 9,
-            "x": 0,
-            "y": 6
-          },
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto",
-                "filterable": true
-              },
-              "noValue": "none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
           "targets": [
@@ -504,55 +163,9 @@ data:
                 "uid": "kaizen-postgres"
               },
               "editorMode": "code",
-              "format": "table",
+              "format": "time_series",
               "rawQuery": true,
-              "rawSql": "select owner as \"Owner\", count(*) as \"Runs\", count(distinct job) as \"Jobs\", max(ended_at) as \"Last\" from fact.run_failure where $__timeFilter(ended_at) group by owner order by count(*) desc",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "table",
-          "title": "By class",
-          "description": "The class is decided on the ProBook from the whole error text, by fixed rules.",
-          "id": 10,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 15,
-            "x": 9,
-            "y": 6
-          },
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto",
-                "filterable": true
-              },
-              "noValue": "none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select owner as \"Owner\", class as \"Class\", status as \"Status\", count(*) as \"Runs\", max(ended_at) as \"Last\" from fact.run_failure where $__timeFilter(ended_at) group by owner, class, status order by count(*) desc",
+              "rawSql": "select period_end as time, sum(completed) as completed, sum(failed) as failed, sum(unknown) as unknown, sum(missed) as missed, sum(cancelled) as cancelled from fact.run_total where $__timeFilter(period_end) group by period_end order by period_end",
               "refId": "A"
             }
           ]
@@ -567,10 +180,10 @@ data:
             "uid": "kaizen-postgres"
           },
           "gridPos": {
-            "h": 10,
-            "w": 24,
             "x": 0,
-            "y": 13
+            "y": 7,
+            "w": 24,
+            "h": 10
           },
           "fieldConfig": {
             "defaults": {
@@ -642,236 +255,6 @@ data:
           ]
         },
         {
-          "type": "row",
-          "title": "All runs",
-          "id": 12,
-          "collapsed": false,
-          "gridPos": {
-            "h": 1,
-            "w": 24,
-            "x": 0,
-            "y": 23
-          },
-          "panels": []
-        },
-        {
-          "type": "timeseries",
-          "title": "Runs per 15 minutes",
-          "description": "Each bar is one period, split by how the runs ended.",
-          "id": 13,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 24,
-            "x": 0,
-            "y": 24
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "decimals": 0,
-              "min": 0,
-              "custom": {
-                "drawStyle": "bars",
-                "fillOpacity": 80,
-                "lineWidth": 0,
-                "stacking": {
-                  "mode": "normal",
-                  "group": "A"
-                }
-              }
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "completed"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "green"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "failed"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "red"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "unknown"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "purple"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "missed"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "orange"
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "cancelled"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "blue"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "time_series",
-              "rawQuery": true,
-              "rawSql": "select period_end as time, sum(completed) as completed, sum(failed) as failed, sum(unknown) as unknown, sum(missed) as missed, sum(cancelled) as cancelled from fact.run_total where $__timeFilter(period_end) group by period_end order by period_end",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "table",
-          "title": "Per job",
-          "description": "Totals in the range. Run time is the mean over the runs that Hermes timed.",
-          "id": 14,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 24,
-            "x": 0,
-            "y": 32
-          },
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto",
-                "filterable": true
-              },
-              "noValue": "none in range"
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Mean run time"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "ms"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Longest"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "ms"
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select job_name as \"Job\", sum(runs) as \"Runs\", sum(completed) as \"Completed\", sum(failed) as \"Failed\", sum(unknown) as \"Unknown\", sum(missed) as \"Missed\", sum(cancelled) as \"Cancelled\", sum(delivered) as \"Delivered\", sum(delivery_queued) as \"Delivery queued\", round(sum(duration_ms)::numeric / nullif(sum(timed_runs), 0)) as \"Mean run time\", max(longest_ms) as \"Longest\" from fact.run_total where $__timeFilter(period_end) group by job, job_name order by sum(runs) desc",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "title": "Model requests by provider",
-          "id": 15,
-          "collapsed": false,
-          "gridPos": {
-            "h": 1,
-            "w": 24,
-            "x": 0,
-            "y": 40
-          },
-          "panels": []
-        },
-        {
           "type": "table",
           "title": "Provider errors",
           "description": "What the provider answered when a request failed.",
@@ -881,10 +264,10 @@ data:
             "uid": "kaizen-postgres"
           },
           "gridPos": {
-            "h": 8,
-            "w": 24,
             "x": 0,
-            "y": 41
+            "y": 17,
+            "w": 24,
+            "h": 7
           },
           "fieldConfig": {
             "defaults": {
@@ -956,90 +339,723 @@ data:
           ]
         },
         {
-          "type": "table",
-          "title": "Per provider and model",
-          "description": "Requests in the range. Token counts only: no text and no cost.",
-          "id": 16,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
+          "type": "row",
+          "title": "Totals and data quality",
+          "id": 1,
+          "collapsed": true,
           "gridPos": {
-            "h": 7,
-            "w": 24,
             "x": 0,
-            "y": 49
+            "y": 24,
+            "w": 24,
+            "h": 1
           },
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto",
-                "filterable": true
-              },
-              "noValue": "recorder off, or none in range"
-            },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Mean time"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "ms"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Longest"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "ms"
-                  }
-                ]
-              }
-            ]
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "targets": [
+          "panels": [
             {
+              "type": "stat",
+              "title": "Data age",
+              "description": "Time since the end of the last 15-minute period stored. The ProBook sends every 5 minutes, so more than 30 minutes means the exporter or the sender stopped.",
+              "id": 2,
               "datasource": {
                 "type": "grafana-postgresql-datasource",
                 "uid": "kaizen-postgres"
               },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select provider as \"Provider\", model as \"Model\", sum(requests) as \"Requests\", coalesce(sum(requests) filter (where ok), 0) as \"OK\", coalesce(sum(requests) filter (where not ok), 0) as \"Errors\", round(sum(duration_ms)::numeric / nullif(sum(requests), 0)) as \"Mean time\", max(longest_ms) as \"Longest\", sum(input_tokens) as \"Input tokens\", sum(output_tokens) as \"Output tokens\" from fact.provider_total where $__timeFilter(period_end) group by provider, model order by sum(requests) desc",
-              "refId": "A"
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 0,
+                "y": 25
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "dtdurations",
+                  "decimals": 0,
+                  "noValue": "no data",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#ED646D",
+                        "value": 1800
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select extract(epoch from now() - max(period_end)) as age from fact.run_period",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Runs",
+              "description": "Every run that ended in the range, from the 15-minute totals.",
+              "id": 3,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 4,
+                "y": 25
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "0",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "text",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select coalesce(sum(runs), 0) as runs from fact.run_period where $__timeFilter(period_end)",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Failed or unknown",
+              "description": "Runs that started and did not complete. Missed runs are counted on their own.",
+              "id": 4,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 8,
+                "y": 25
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "0",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#ED646D",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select count(*) as runs from fact.run_failure where $__timeFilter(ended_at) and status <> 'missed'",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Missed",
+              "description": "Runs that came due while Hermes was off: a power cut, a restart or an upgrade.",
+              "id": 5,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 12,
+                "y": 25
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "0",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select count(*) as runs from fact.run_failure where $__timeFilter(ended_at) and status = 'missed'",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Periods with gaps",
+              "description": "15-minute periods the exporter could not count in full, because Hermes keeps only its last 1,000 finished runs.",
+              "id": 6,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 16,
+                "y": 25
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "0",
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "#35AD91",
+                        "value": null
+                      },
+                      {
+                        "color": "#E8A447",
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select count(*) as periods from fact.run_period where $__timeFilter(period_end) and not complete",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "stat",
+              "title": "Provider recorder",
+              "description": "Off until the provider-ledger plugin is switched on in Hermes. While it is off, the provider tables below are empty.",
+              "id": 7,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 20,
+                "y": 25
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "noValue": "off",
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "off",
+                          "color": "#E8A447",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "on",
+                          "color": "#35AD91",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "text",
+                        "value": null
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "auto",
+                "wideLayout": true,
+                "showPercentChange": false
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select case when coalesce(bool_or(recorded), false) then 1 else 0 end as recorded from fact.provider_period where $__timeFilter(period_end)",
+                  "refId": "A"
+                }
+              ]
             }
           ]
         },
         {
-          "type": "text",
-          "title": "How to read this page",
-          "id": 18,
+          "type": "row",
+          "title": "Failures by owner and cause",
+          "id": 8,
+          "collapsed": true,
           "gridPos": {
-            "h": 4,
-            "w": 24,
             "x": 0,
-            "y": 56
+            "y": 25,
+            "w": 24,
+            "h": 1
           },
-          "options": {
-            "mode": "markdown",
-            "content": "The ProBook reads Hermes's own run ledger every minute and sends it to PostgreSQL through kaizen-ingest every 5 minutes. A run that did not complete gets one row with its **class**, its **owner** and one cleaned line of the error. Runs that completed are only counted, per job and per 15 minutes.\n\n**Missed** means the run came due while Hermes was off. **Unknown** means the worker died and Hermes could not say how the run ended. Job names appear here and in the database only. The other Hermes dashboard shows live health and uses hashed job keys."
-          }
+          "panels": [
+            {
+              "type": "table",
+              "title": "Whose it is to fix",
+              "description": "One row per owner. The owner follows the cause: a script that died because DNS was down is House internet, not Our script.",
+              "id": 9,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 7,
+                "w": 9,
+                "x": 0,
+                "y": 26
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "filterable": true,
+                    "wrapText": true
+                  },
+                  "noValue": "none in range"
+                },
+                "overrides": []
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select owner as \"Owner\", count(*) as \"Runs\", count(distinct job) as \"Jobs\", max(ended_at) as \"Last\" from fact.run_failure where $__timeFilter(ended_at) group by owner order by count(*) desc",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "title": "By class",
+              "description": "The class is decided on the ProBook from the whole error text, by fixed rules.",
+              "id": 10,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 7,
+                "w": 15,
+                "x": 9,
+                "y": 26
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "filterable": true,
+                    "wrapText": true
+                  },
+                  "noValue": "none in range"
+                },
+                "overrides": []
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select owner as \"Owner\", class as \"Class\", status as \"Status\", count(*) as \"Runs\", max(ended_at) as \"Last\" from fact.run_failure where $__timeFilter(ended_at) group by owner, class, status order by count(*) desc",
+                  "refId": "A"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "title": "Job totals",
+          "id": 12,
+          "collapsed": true,
+          "gridPos": {
+            "x": 0,
+            "y": 26,
+            "w": 24,
+            "h": 1
+          },
+          "panels": [
+            {
+              "type": "table",
+              "title": "Per job",
+              "description": "Totals in the range. Run time is the mean over the runs that Hermes timed.",
+              "id": 14,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 27
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "filterable": true,
+                    "wrapText": true
+                  },
+                  "noValue": "none in range"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Mean run time"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "ms"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Longest"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "ms"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select job_name as \"Job\", sum(runs) as \"Runs\", sum(completed) as \"Completed\", sum(failed) as \"Failed\", sum(unknown) as \"Unknown\", sum(missed) as \"Missed\", sum(cancelled) as \"Cancelled\", sum(delivered) as \"Delivered\", sum(delivery_queued) as \"Delivery queued\", round(sum(duration_ms)::numeric / nullif(sum(timed_runs), 0)) as \"Mean run time\", max(longest_ms) as \"Longest\" from fact.run_total where $__timeFilter(period_end) group by job, job_name order by sum(runs) desc",
+                  "refId": "A"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "title": "Provider totals and reading guide",
+          "id": 15,
+          "collapsed": true,
+          "gridPos": {
+            "x": 0,
+            "y": 27,
+            "w": 24,
+            "h": 1
+          },
+          "panels": [
+            {
+              "type": "table",
+              "title": "Per provider and model",
+              "description": "Requests in the range. Token counts only: no text and no cost.",
+              "id": 16,
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "gridPos": {
+                "h": 7,
+                "w": 24,
+                "x": 0,
+                "y": 28
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "filterable": true,
+                    "wrapText": true
+                  },
+                  "noValue": "recorder off, or none in range"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Mean time"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "ms"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Longest"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "ms"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "showHeader": true,
+                "cellHeight": "sm",
+                "footer": {
+                  "show": false
+                }
+              },
+              "targets": [
+                {
+                  "datasource": {
+                    "type": "grafana-postgresql-datasource",
+                    "uid": "kaizen-postgres"
+                  },
+                  "editorMode": "code",
+                  "format": "table",
+                  "rawQuery": true,
+                  "rawSql": "select provider as \"Provider\", model as \"Model\", sum(requests) as \"Requests\", coalesce(sum(requests) filter (where ok), 0) as \"OK\", coalesce(sum(requests) filter (where not ok), 0) as \"Errors\", round(sum(duration_ms)::numeric / nullif(sum(requests), 0)) as \"Mean time\", max(longest_ms) as \"Longest\", sum(input_tokens) as \"Input tokens\", sum(output_tokens) as \"Output tokens\" from fact.provider_total where $__timeFilter(period_end) group by provider, model order by sum(requests) desc",
+                  "refId": "A"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "title": "How to read this page",
+              "id": 18,
+              "gridPos": {
+                "h": 4,
+                "w": 24,
+                "x": 0,
+                "y": 35
+              },
+              "options": {
+                "mode": "markdown",
+                "content": "The ProBook reads Hermes's own run ledger every minute and sends it to PostgreSQL through kaizen-ingest every 5 minutes. A run that did not complete gets one row with its **class**, its **owner** and one cleaned line of the error. Runs that completed are only counted, per job and per 15 minutes.\n\n**Missed** means the run came due while Hermes was off. **Unknown** means the worker died and Hermes could not say how the run ended. Job names appear here and in the database only. The other Hermes dashboard shows live health and uses hashed job keys."
+              }
+            }
+          ]
         }
       ],
       "refresh": "5m",
