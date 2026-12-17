@@ -12,6 +12,8 @@ The API server writes about 100 MB of audit log an hour and Talos keeps the last
 
 It is a DaemonSet of its own, apart from the pod log collector, because it needs a different user and because a fault in one must not stop the other. It runs without root, without capabilities and without a Kubernetes token, and mounts one directory read only.
 
+Loki keeps these lines for 30 days. Everything else in Loki is kept for 3 days.
+
 ## Read it
 
 In Grafana, Explore, Loki:
