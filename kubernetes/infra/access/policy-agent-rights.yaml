@@ -1,0 +1,72 @@
+# Warn and record when a change touches what an agent identity may do.
+# Part 1 looks at the object: any binding that names an agent, whoever edits it.
+# Part 2 looks at the caller: an agent that approves a certificate or asks for
+# another identity's token.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: agent-binding.devata.pragalva.me
+spec:
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["rbac.authorization.k8s.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE", "DELETE"]
+        resources: ["clusterrolebindings", "rolebindings"]
+        scope: "*"
+  variables:
+    - name: agents
+      expression: "['claude']"
+    - name: subjects
+      expression: >-
+        (object != null && has(object.subjects) ? object.subjects : []) +
+        (oldObject != null && has(oldObject.subjects) ? oldObject.subjects : [])
+  validations:
+    - expression: "!variables.subjects.exists(s, s.kind == 'User' && s.name in variables.agents)"
+      messageExpression: >-
+        request.resource.resource + ' ' + (object != null ? object.metadata.name : oldObject.metadata.name) +
+        ' sets what an agent may do. A person should make this change.'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: agent-binding.devata.pragalva.me
+spec:
+  policyName: agent-binding.devata.pragalva.me
+  validationActions: ["Warn", "Audit"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: agent-new-identity.devata.pragalva.me
+spec:
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["certificates.k8s.io"]
+        apiVersions: ["*"]
+        operations: ["UPDATE"]
+        resources: ["certificatesigningrequests/approval"]
+        scope: "*"
+      - apiGroups: [""]
+        apiVersions: ["*"]
+        operations: ["CREATE"]
+        resources: ["serviceaccounts/token"]
+        scope: "*"
+  matchConditions:
+    - name: caller-is-an-agent
+      expression: "request.userInfo.username in ['claude']"
+  validations:
+    - expression: "false"
+      messageExpression: >-
+        'an agent is issuing a credential (' + request.resource.resource + '/' + request.subResource + ' ' + request.name +
+        '). Expected about once a month, when its own certificate is renewed.'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: agent-new-identity.devata.pragalva.me
+spec:
+  policyName: agent-new-identity.devata.pragalva.me
+  validationActions: ["Warn", "Audit"]
