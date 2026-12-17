@@ -21,3 +21,4 @@ The format is lightweight, after [Michael Nygard's ADRs](https://cognitect.com/b
 - [0013 - Wall the agent VM on its own bridge port](./0013-wall-the-agent-vm-on-its-own-port.md)
 - [0014 - Run telemetry through kaizen-ingest, one line of an error at most](./0014-run-telemetry-through-kaizen-ingest.md)
 - [0015 - The collector leaves the worker VM](./0015-the-collector-leaves-the-worker-vm.md)
+- [0016 - A separate identity for the coding agent](./0016-a-separate-identity-for-the-coding-agent.md)
