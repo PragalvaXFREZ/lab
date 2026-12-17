@@ -559,8 +559,8 @@ data:
         },
         {
           "type": "table",
-          "title": "Every run that did not complete",
-          "description": "Newest first, 200 at most. Line is the one cleaned line of the error that left the ProBook, 200 characters at most.",
+          "title": "Failed runs · newest first",
+          "description": "One row per run. The error is the cleaned message from the worker. Times follow the dashboard time zone.",
           "id": 11,
           "datasource": {
             "type": "grafana-postgresql-datasource",
@@ -576,7 +576,8 @@ data:
             "defaults": {
               "custom": {
                 "align": "auto",
-                "filterable": true
+                "filterable": true,
+                "wrapText": true
               },
               "noValue": "none in range"
             },
@@ -589,103 +590,31 @@ data:
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 170
+                    "value": 155
                   }
                 ]
               },
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Owner"
+                  "options": "Job"
                 },
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 140
+                    "value": 185
                   }
                 ]
               },
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Class"
+                  "options": "Run details"
                 },
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 130
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Status"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 90
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Profile"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 90
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Trigger"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 100
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Delivery"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 100
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Run time"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "ms"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Run time"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 100
+                    "value": 185
                   }
                 ]
               }
@@ -693,7 +622,7 @@ data:
           },
           "options": {
             "showHeader": true,
-            "cellHeight": "sm",
+            "cellHeight": "md",
             "footer": {
               "show": false
             }
@@ -707,7 +636,7 @@ data:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "select ended_at as \"Ended\", owner as \"Owner\", class as \"Class\", status as \"Status\", job_name as \"Job\", profile as \"Profile\", trigger as \"Trigger\", duration_ms as \"Run time\", delivery as \"Delivery\", line as \"Line\" from fact.run_failure where $__timeFilter(ended_at) and (${job_key:sqlstring} = 'all' or md5(coalesce(nullif(job_name, ''), job)) = ${job_key:sqlstring}) order by ended_at desc limit 200",
+              "rawSql": "select ended_at as \"Ended\", coalesce(nullif(job_name, ''), job) as \"Job\", coalesce(nullif(line, ''), 'No error message recorded') as \"What happened\", concat_ws(' · ', owner, class, status, nullif(profile,''), nullif(trigger,''), nullif(delivery,''), round(duration_ms / 1000.0, 1)::text || ' s') as \"Run details\" from fact.run_failure where $__timeFilter(ended_at) and (${job_key:sqlstring} = 'all' or md5(coalesce(nullif(job_name, ''), job)) = ${job_key:sqlstring}) order by ended_at desc limit 200",
               "refId": "A"
             }
           ]
@@ -944,6 +873,90 @@ data:
         },
         {
           "type": "table",
+          "title": "Provider errors",
+          "description": "What the provider answered when a request failed.",
+          "id": 17,
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "kaizen-postgres"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 41
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true,
+                "wrapText": true
+              },
+              "noValue": "recorder off, or none in range"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Provider / model"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 220
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Calls"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 75
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Last seen"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 155
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "md",
+            "footer": {
+              "show": false
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "grafana-postgresql-datasource",
+                "uid": "kaizen-postgres"
+              },
+              "editorMode": "code",
+              "format": "table",
+              "rawQuery": true,
+              "rawSql": "select concat_ws(' / ', provider, model) as \"Provider / model\", concat_ws(' · ', nullif(reason,''), nullif(error_type,''), 'HTTP ' || nullif(status,0)::text) as \"What happened\", sum(requests) as \"Calls\", max(period_end) as \"Last seen\" from fact.provider_total where $__timeFilter(period_end) and not ok and (${model_key:sqlstring} = 'all' or md5(jsonb_build_array(provider, model)::text) = ${model_key:sqlstring}) group by provider, model, status, error_type, reason order by sum(requests) desc",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "type": "table",
           "title": "Per provider and model",
           "description": "Requests in the range. Token counts only: no text and no cost.",
           "id": 16,
@@ -953,9 +966,9 @@ data:
           },
           "gridPos": {
             "h": 7,
-            "w": 14,
+            "w": 24,
             "x": 0,
-            "y": 41
+            "y": 49
           },
           "fieldConfig": {
             "defaults": {
@@ -1014,52 +1027,6 @@ data:
           ]
         },
         {
-          "type": "table",
-          "title": "Provider errors",
-          "description": "What the provider answered when a request failed.",
-          "id": 17,
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "kaizen-postgres"
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 10,
-            "x": 14,
-            "y": 41
-          },
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto",
-                "filterable": true
-              },
-              "noValue": "recorder off, or none in range"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            }
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "grafana-postgresql-datasource",
-                "uid": "kaizen-postgres"
-              },
-              "editorMode": "code",
-              "format": "table",
-              "rawQuery": true,
-              "rawSql": "select provider as \"Provider\", model as \"Model\", status as \"HTTP status\", error_type as \"Error type\", reason as \"Reason\", sum(requests) as \"Requests\", max(period_end) as \"Last\" from fact.provider_total where $__timeFilter(period_end) and not ok and (${model_key:sqlstring} = 'all' or md5(jsonb_build_array(provider, model)::text) = ${model_key:sqlstring}) group by provider, model, status, error_type, reason order by sum(requests) desc",
-              "refId": "A"
-            }
-          ]
-        },
-        {
           "type": "text",
           "title": "How to read this page",
           "id": 18,
@@ -1067,7 +1034,7 @@ data:
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 48
+            "y": 56
           },
           "options": {
             "mode": "markdown",
@@ -1082,7 +1049,28 @@ data:
         "kaizen-ingest"
       ],
       "templating": {
-        "list": [{"name": "job_key", "type": "textbox", "hide": 2, "query": "all", "current": {"text": "all", "value": "all"}}, {"name": "model_key", "type": "textbox", "hide": 2, "query": "all", "current": {"text": "all", "value": "all"}}]
+        "list": [
+          {
+            "name": "job_key",
+            "type": "textbox",
+            "hide": 2,
+            "query": "all",
+            "current": {
+              "text": "all",
+              "value": "all"
+            }
+          },
+          {
+            "name": "model_key",
+            "type": "textbox",
+            "hide": 2,
+            "query": "all",
+            "current": {
+              "text": "all",
+              "value": "all"
+            }
+          }
+        ]
       },
       "time": {
         "from": "now-7d",
