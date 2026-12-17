@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "kubernetes/**"
+      - "tests/access/**"
       - "tests/alerts/**"
       - "tools/grafana/**"
       - ".github/workflows/ci.yaml"
@@ -93,3 +94,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check generated dashboards
         run: python3 tools/grafana/generate.py --check
+
+  access-policies:
+    name: admission policies warn and never refuse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the policies on a throwaway API server
+        run: tests/access/run.sh

@@ -1,0 +1,45 @@
+# Warn and record when anyone deletes an object that holds data.
+# The rule looks at the action, not at the caller, so a deletion that arrives
+# through Argo CD is caught as well as one typed into kubectl.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: data-deletion.devata.pragalva.me
+spec:
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["*"]
+        operations: ["DELETE"]
+        resources: ["persistentvolumeclaims", "persistentvolumes"]
+        scope: "*"
+      - apiGroups: ["postgresql.cnpg.io"]
+        apiVersions: ["*"]
+        operations: ["DELETE"]
+        resources: ["clusters", "databases"]
+        scope: "*"
+      - apiGroups: ["longhorn.io"]
+        apiVersions: ["*"]
+        operations: ["DELETE"]
+        resources: ["volumes"]
+        scope: "*"
+      - apiGroups: ["apiextensions.k8s.io"]
+        apiVersions: ["*"]
+        operations: ["DELETE"]
+        resources: ["customresourcedefinitions"]
+        scope: "*"
+  validations:
+    - expression: "false"
+      messageExpression: >-
+        'deleting ' + request.resource.resource + ' ' +
+        (request.namespace == '' ? '' : request.namespace + '/') + request.name +
+        ' can destroy data. Confirm there is a restorable copy before you continue.'
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: data-deletion.devata.pragalva.me
+spec:
+  policyName: data-deletion.devata.pragalva.me
+  validationActions: ["Warn", "Audit"]
