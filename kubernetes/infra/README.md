@@ -2,6 +2,7 @@
 
 The platform layer: the components that make the cluster usable, as opposed to the workloads that run on top of it. Everything here is shared across whatever apps the cluster runs.
 
+- [`access/`](./access) identities that act on the cluster, and their bindings.
 - [`networking/`](./networking) the CNI and L2/L3 plumbing: cilium, metallb, gateways and routes.
 - [`controllers/`](./controllers) cluster wide operators: cert-manager, sealed-secrets, and similar.
 - [`observability/`](./observability) metrics, logs, and dashboards: the prometheus stack, loki, promtail.
