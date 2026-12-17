@@ -707,7 +707,7 @@ data:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "select ended_at as \"Ended\", owner as \"Owner\", class as \"Class\", status as \"Status\", job_name as \"Job\", profile as \"Profile\", trigger as \"Trigger\", duration_ms as \"Run time\", delivery as \"Delivery\", line as \"Line\" from fact.run_failure where $__timeFilter(ended_at) order by ended_at desc limit 200",
+              "rawSql": "select ended_at as \"Ended\", owner as \"Owner\", class as \"Class\", status as \"Status\", job_name as \"Job\", profile as \"Profile\", trigger as \"Trigger\", duration_ms as \"Run time\", delivery as \"Delivery\", line as \"Line\" from fact.run_failure where $__timeFilter(ended_at) and (${job_key:sqlstring} = 'all' or md5(coalesce(nullif(job_name, ''), job)) = ${job_key:sqlstring}) order by ended_at desc limit 200",
               "refId": "A"
             }
           ]
@@ -1054,7 +1054,7 @@ data:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "select provider as \"Provider\", model as \"Model\", status as \"HTTP status\", error_type as \"Error type\", reason as \"Reason\", sum(requests) as \"Requests\", max(period_end) as \"Last\" from fact.provider_total where $__timeFilter(period_end) and not ok group by provider, model, status, error_type, reason order by sum(requests) desc",
+              "rawSql": "select provider as \"Provider\", model as \"Model\", status as \"HTTP status\", error_type as \"Error type\", reason as \"Reason\", sum(requests) as \"Requests\", max(period_end) as \"Last\" from fact.provider_total where $__timeFilter(period_end) and not ok and (${model_key:sqlstring} = 'all' or md5(jsonb_build_array(provider, model)::text) = ${model_key:sqlstring}) group by provider, model, status, error_type, reason order by sum(requests) desc",
               "refId": "A"
             }
           ]
@@ -1082,7 +1082,7 @@ data:
         "kaizen-ingest"
       ],
       "templating": {
-        "list": []
+        "list": [{"name": "job_key", "type": "textbox", "hide": 2, "query": "all", "current": {"text": "all", "value": "all"}}, {"name": "model_key", "type": "textbox", "hide": 2, "query": "all", "current": {"text": "all", "value": "all"}}]
       },
       "time": {
         "from": "now-7d",

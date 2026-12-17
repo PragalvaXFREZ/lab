@@ -129,6 +129,91 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Machines"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Machines",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Apps"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Apps",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Storage and backups"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Storage and backups",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Database"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Database",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Public sites"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Public sites",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "In the rows below"
                 },
                 "properties": [
@@ -315,6 +400,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Machines",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix: ready"
             },
             "overrides": []
@@ -591,6 +682,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Apps",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix: healthy"
             },
             "overrides": []
@@ -867,6 +964,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Storage and backups",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "dtdurations"
             },
             "overrides": []
@@ -1143,6 +1246,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Database",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix:  of 2 up"
             },
             "overrides": []
@@ -1419,6 +1528,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Public sites",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix: tunnel links"
             },
             "overrides": []

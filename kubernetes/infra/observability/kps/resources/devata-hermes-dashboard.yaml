@@ -151,6 +151,142 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Gateway"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Gateway",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Chat platforms"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Chat platforms",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Scheduler"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Scheduler",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ProBook"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open ProBook",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Jobs today"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Jobs today",
+                        "url": "/d/hermes-runs?viewPanel=11&from=now-24h&to=now"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Model calls"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Model calls",
+                        "url": "/d/hermes-runs?viewPanel=17&from=now-24h&to=now"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Reporting"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Reporting",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Phone feed"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Phone feed",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "In the rows below"
                 },
                 "properties": [
@@ -337,6 +473,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Gateway",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "suffix:  active"
             },
             "overrides": []
@@ -613,6 +755,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Chat platforms",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "suffix:  connected"
             },
             "overrides": []
@@ -889,6 +1037,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Scheduler",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "suffix:  jobs on"
             },
             "overrides": []
@@ -1165,6 +1319,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open ProBook",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []
@@ -1374,7 +1534,7 @@ data:
               "links": [
                 {
                   "title": "Open Jobs today",
-                  "url": "/d/devata-hermes?${__url_time_range}"
+                  "url": "/d/hermes-runs?viewPanel=11&from=now-24h&to=now"
                 }
               ],
               "color": {
@@ -1441,7 +1601,13 @@ data:
                 "fixedColor": "#9A9AAA"
               },
               "noValue": " ",
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Jobs today",
+                  "url": "/d/hermes-runs?viewPanel=11&from=now-24h&to=now"
+                }
+              ]
             },
             "overrides": []
           },
@@ -1556,7 +1722,7 @@ data:
               "links": [
                 {
                   "title": "Open Model calls",
-                  "url": "/d/devata-hermes?${__url_time_range}"
+                  "url": "/d/hermes-runs?viewPanel=17&from=now-24h&to=now"
                 }
               ],
               "color": {
@@ -1623,7 +1789,13 @@ data:
                 "fixedColor": "#9A9AAA"
               },
               "noValue": " ",
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Model calls",
+                  "url": "/d/hermes-runs?viewPanel=17&from=now-24h&to=now"
+                }
+              ]
             },
             "overrides": []
           },
@@ -1805,6 +1977,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Reporting",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "dtdurations"
             },
             "overrides": []
@@ -2081,6 +2259,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Phone feed",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "dtdurations"
             },
             "overrides": []
@@ -2323,7 +2507,7 @@ data:
               "format": "table",
               "rawQuery": true,
               "editorMode": "code",
-              "rawSql": "select coalesce(nullif(job_name, ''), job) as \"Job\",\n       sum(runs) as \"Runs\",\n       sum(runs - completed) as \"Did not complete\",\n       max(period_end) filter (where runs > 0) as \"Last run\",\n       max(longest_ms) / 1000.0 as \"Longest\"\nfrom fact.run_total\nwhere period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'\ngroup by 1\norder by 3 desc, 2 desc"
+              "rawSql": "select coalesce(nullif(job_name, ''), job) as \"Job\",\n       md5(coalesce(nullif(job_name, ''), job)) as \"Job key\",\n       sum(runs) as \"Runs\",\n       sum(runs - completed) as \"Did not complete\",\n       max(period_end) filter (where runs > 0) as \"Last run\",\n       max(longest_ms) / 1000.0 as \"Longest\"\nfrom fact.run_total\nwhere period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'\ngroup by 1, 2\norder by 4 desc, 3 desc"
             }
           ],
           "transformations": [],
@@ -2364,6 +2548,18 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Job key"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Did not complete"
                 },
                 "properties": [
@@ -2382,6 +2578,15 @@ data:
                         }
                       ]
                     }
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "See this job’s failed runs",
+                        "url": "/d/hermes-runs?viewPanel=11&from=now-24h&to=now&var-job_key=${__data.fields[\"Job key\"]}"
+                      }
+                    ]
                   }
                 ]
               },
@@ -2462,7 +2667,7 @@ data:
               "format": "table",
               "rawQuery": true,
               "editorMode": "code",
-              "rawSql": "select model as \"Model\", provider as \"Provider\",\n       sum(requests) as \"Calls\",\n       coalesce(sum(requests) filter (where not ok), 0) as \"Failed\",\n       sum(duration_ms)::float / nullif(sum(requests), 0) / 1000 as \"Average time\",\n       sum(input_tokens) as \"Tokens in\",\n       sum(output_tokens) as \"Tokens out\"\nfrom fact.provider_total\nwhere period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'\ngroup by 1, 2\norder by 3 desc"
+              "rawSql": "select model as \"Model\", provider as \"Provider\",\n       md5(jsonb_build_array(provider, model)::text) as \"Model key\",\n       sum(requests) as \"Calls\",\n       coalesce(sum(requests) filter (where not ok), 0) as \"Failed\",\n       sum(duration_ms)::float / nullif(sum(requests), 0) / 1000 as \"Average time\",\n       sum(input_tokens) as \"Tokens in\",\n       sum(output_tokens) as \"Tokens out\"\nfrom fact.provider_total\nwhere period_start >= (date_trunc('day', (now() at time zone 'Asia/Kathmandu') - interval '5 hours') + interval '5 hours') at time zone 'Asia/Kathmandu'\ngroup by 1, 2, 3\norder by 4 desc"
             }
           ],
           "transformations": [],
@@ -2491,6 +2696,18 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Model key"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Failed"
                 },
                 "properties": [
@@ -2509,6 +2726,15 @@ data:
                         }
                       ]
                     }
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "See this model’s provider errors",
+                        "url": "/d/hermes-runs?viewPanel=17&from=now-24h&to=now&var-model_key=${__data.fields[\"Model key\"]}"
+                      }
+                    ]
                   }
                 ]
               },

@@ -195,6 +195,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Router",
+                  "url": "/d/devata-network?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []
@@ -471,6 +477,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Internet",
+                  "url": "/d/devata-network?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []
@@ -747,6 +759,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Name lookups",
+                  "url": "/d/devata-network?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []

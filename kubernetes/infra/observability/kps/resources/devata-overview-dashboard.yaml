@@ -145,6 +145,244 @@ data:
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Router"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Router",
+                        "url": "/d/devata-network?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Internet"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Internet",
+                        "url": "/d/devata-network?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Name lookups"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Name lookups",
+                        "url": "/d/devata-network?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Machines"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Machines",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Apps"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Apps",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Storage and backups"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Storage and backups",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Database"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Database",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Public sites"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Public sites",
+                        "url": "/d/devata-lab?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Hermes"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Hermes",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ProBook"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open ProBook",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Jobs today"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Jobs today",
+                        "url": "/d/hermes-runs?viewPanel=11&from=now-24h&to=now"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Model calls"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Model calls",
+                        "url": "/d/hermes-runs?viewPanel=17&from=now-24h&to=now"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Reporting"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Reporting",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Phone feed"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Phone feed",
+                        "url": "/d/devata-hermes?${__url_time_range}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "In the rows below"
                 },
                 "properties": [
@@ -344,6 +582,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Router",
+                  "url": "/d/devata-network?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []
@@ -620,6 +864,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Internet",
+                  "url": "/d/devata-network?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []
@@ -896,6 +1146,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Name lookups",
+                  "url": "/d/devata-network?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []
@@ -1185,6 +1441,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Machines",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix: ready"
             },
             "overrides": []
@@ -1461,6 +1723,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Apps",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix: healthy"
             },
             "overrides": []
@@ -1737,6 +2005,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Storage and backups",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "dtdurations"
             },
             "overrides": []
@@ -2013,6 +2287,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Database",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix:  of 2 up"
             },
             "overrides": []
@@ -2289,6 +2569,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Public sites",
+                  "url": "/d/devata-lab?${__url_time_range}"
+                }
+              ],
               "unit": "suffix: tunnel links"
             },
             "overrides": []
@@ -2578,6 +2864,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Hermes",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "suffix: jobs on"
             },
             "overrides": []
@@ -2854,6 +3146,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open ProBook",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "ms"
             },
             "overrides": []
@@ -3063,7 +3361,7 @@ data:
               "links": [
                 {
                   "title": "Open Jobs today",
-                  "url": "/d/devata-hermes?${__url_time_range}"
+                  "url": "/d/hermes-runs?viewPanel=11&from=now-24h&to=now"
                 }
               ],
               "color": {
@@ -3130,7 +3428,13 @@ data:
                 "fixedColor": "#9A9AAA"
               },
               "noValue": " ",
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Jobs today",
+                  "url": "/d/hermes-runs?viewPanel=11&from=now-24h&to=now"
+                }
+              ]
             },
             "overrides": []
           },
@@ -3245,7 +3549,7 @@ data:
               "links": [
                 {
                   "title": "Open Model calls",
-                  "url": "/d/devata-hermes?${__url_time_range}"
+                  "url": "/d/hermes-runs?viewPanel=17&from=now-24h&to=now"
                 }
               ],
               "color": {
@@ -3312,7 +3616,13 @@ data:
                 "fixedColor": "#9A9AAA"
               },
               "noValue": " ",
-              "decimals": 0
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Model calls",
+                  "url": "/d/hermes-runs?viewPanel=17&from=now-24h&to=now"
+                }
+              ]
             },
             "overrides": []
           },
@@ -3494,6 +3804,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Reporting",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "dtdurations"
             },
             "overrides": []
@@ -3770,6 +4086,12 @@ data:
               },
               "noValue": " ",
               "decimals": 0,
+              "links": [
+                {
+                  "title": "Open Phone feed",
+                  "url": "/d/devata-hermes?${__url_time_range}"
+                }
+              ],
               "unit": "dtdurations"
             },
             "overrides": []

@@ -27,6 +27,10 @@ STATES = [
 ]
 
 
+RUN_ERRORS = "/d/hermes-runs?viewPanel=11&from=now-24h&to=now"
+MODEL_ERRORS = "/d/hermes-runs?viewPanel=17&from=now-24h&to=now"
+
+
 def mappings(strip=False):
     return [{"type": "value", "options": {str(v): {"text": text, "color": fill if strip else color, "index": v}}}
             for v, text, color, fill in STATES]
@@ -151,10 +155,10 @@ THINGS = [
     dict(area="Hermes", name="ProBook", state=probe("probook"),
          detail=('max(probe_duration_seconds{job="probook"}) * 1000', "ms"), link=HERMES,
          why="The laptop Hermes runs on, pinged over Tailscale."),
-    dict(area="Hermes", name="Jobs today", sql=JOBS, link=HERMES,
+    dict(area="Hermes", name="Jobs today", sql=JOBS, link=RUN_ERRORS,
          why="Hermes's day starts at 05:00; the count is for today. Needs a look: a run did not complete in the last 3 hours."
              " No news: no run totals for an hour."),
-    dict(area="Hermes", name="Model calls", sql=CALLS, link=HERMES,
+    dict(area="Hermes", name="Model calls", sql=CALLS, link=MODEL_ERRORS,
          why="Needs a look: a model call failed today. Down: every call today failed. No news: the recorder was off or silent for an hour."),
     dict(area="Hermes", name="Reporting",
          state=state(f'(({age("hermes-telemetry")}) > bool 1800) + (({age("hermes-log")}) > bool 1200) > bool 0',
@@ -237,7 +241,7 @@ def detail_panel(thing):
     else:
         expr, unit = thing["detail"]
         t, fields = {"datasource": PROM, "refId": "A", "expr": expr, "instant": True, "range": False}, ""
-    defaults = {"color": {"mode": "fixed", "fixedColor": "#9A9AAA"}, "noValue": " ", "decimals": 0}
+    defaults = {"color": {"mode": "fixed", "fixedColor": "#9A9AAA"}, "noValue": " ", "decimals": 0, "links": links(thing)}
     if unit:
         defaults["unit"] = unit
     return {
@@ -300,7 +304,7 @@ def problems(p, things, show_all=False):
            "description": f"What is not working, worst first. Past {NAMED}, the rest are counted, not named.",
            "fieldConfig": {"defaults": {"mappings": ranked, "noValue": "● Everything is working",
                                         "color": {"mode": "fixed", "fixedColor": WORKING}},
-                           "overrides": [{"matcher": {"id": "byName", "options": MORE}, "properties": [
+                           "overrides": [field(t["name"], links=links(t)) for t in things if links(t)] + [{"matcher": {"id": "byName", "options": MORE}, "properties": [
                                {"id": "mappings", "value": []}, {"id": "unit", "value": "suffix:  more"},
                                {"id": "color", "value": {"mode": "fixed", "fixedColor": NO_NEWS}}]}]},
            "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
@@ -437,7 +441,7 @@ def field(name, **props):
                 {"color": "text", "value": None}, {"color": LOOK, "value": value}]}})
         else:
             out.append({"id": {"mappings": "mappings", "unit": "unit", "decimals": "decimals",
-                               "width": "custom.width"}[key], "value": value})
+                               "width": "custom.width", "links": "links", "hidden": "custom.hidden"}[key], "value": value})
     return {"matcher": {"id": "byName", "options": name}, "properties": out}
 
 
@@ -539,21 +543,25 @@ order by 1""", fmt="time_series")],
            "options": {"showValue": "never", "mergeValues": True, "rowHeight": 0.8, "alignValue": "left",
                        "legend": {"showLegend": False}, "tooltip": {"mode": "single"}}}, 0, 24, 8, advance=True)
     p.add(table("Today", "Since 05:00 Kathmandu time, Hermes's day.", [sql(f"""select {JOB} as "Job",
+       md5({JOB}) as "Job key",
        sum(runs) as "Runs",
        sum(runs - completed) as "Did not complete",
        max(period_end) filter (where runs > 0) as "Last run",
        max(longest_ms) / 1000.0 as "Longest"
 from fact.run_total
 where period_start >= {DAY}
-group by 1
-order by 3 desc, 2 desc""")], overrides=[
-        field("Job", width=520), field("Did not complete", warn=1), field("Last run", unit="dateTimeFromNow"),
+group by 1, 2
+order by 4 desc, 3 desc""")], overrides=[
+        field("Job", width=520), field("Job key", hidden=True),
+        field("Did not complete", warn=1, links=[{"title": "See this job’s failed runs",
+              "url": RUN_ERRORS + "&var-job_key=${__data.fields[\"Job key\"]}"}]), field("Last run", unit="dateTimeFromNow"),
         field("Longest", unit="s", decimals=0),
     ]), 0, 24, 8, advance=True)
 
     section(p, "Model calls")
     p.add(table("Today", "Every call Hermes made to a model since 05:00. Failed counts calls that got an error.",
                 [sql(f"""select model as "Model", provider as "Provider",
+       md5(jsonb_build_array(provider, model)::text) as "Model key",
        sum(requests) as "Calls",
        coalesce(sum(requests) filter (where not ok), 0) as "Failed",
        sum(duration_ms)::float / nullif(sum(requests), 0) / 1000 as "Average time",
@@ -561,9 +569,11 @@ order by 3 desc, 2 desc""")], overrides=[
        sum(output_tokens) as "Tokens out"
 from fact.provider_total
 where period_start >= {DAY}
-group by 1, 2
-order by 3 desc""")], overrides=[
-        field("Failed", warn=1), field("Average time", unit="s", decimals=1),
+group by 1, 2, 3
+order by 4 desc""")], overrides=[
+        field("Model key", hidden=True),
+        field("Failed", warn=1, links=[{"title": "See this model’s provider errors",
+              "url": MODEL_ERRORS + "&var-model_key=${__data.fields[\"Model key\"]}"}]), field("Average time", unit="s", decimals=1),
         field("Tokens in", unit="short"), field("Tokens out", unit="short"),
     ]), 0, 24, 5, advance=True)
     bars = timeseries("Calls per hour", "", "", "short", "Answered and failed calls, per hour.")

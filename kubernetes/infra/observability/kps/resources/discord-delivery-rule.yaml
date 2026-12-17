@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: discord-delivery
+  namespace: monitoring
+spec:
+  groups:
+    - name: discord.delivery
+      rules:
+        - alert: DiscordDeliveryInterrupted
+          expr: sum(increase(alertmanager_notifications_failed_total{integration="discord"}[6h])) > 0 and on() max(probe_success{job="internet"}) == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: Discord alert delivery failed in the past six hours

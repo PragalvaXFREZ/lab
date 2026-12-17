@@ -56,6 +56,11 @@ spec:
           - name: namespace
             matchType: "=~"
             value: dev|bootcamp|example-namespace|networking-namespace
+      - receiver: discord-delivery-report
+        matchers:
+          - name: alertname
+            matchType: "="
+            value: DiscordDeliveryInterrupted
       # The down lane. Each alert is its own group, so one message when it
       # starts and one when it ends.
       - receiver: discord-down
@@ -74,6 +79,14 @@ spec:
     # link only. No alert names, severities, namespaces or advice: these are
     # read on a phone, and none of that changes what happens next. No
     # @mention and no Hermes job names.
+    - name: discord-delivery-report
+      discordConfigs:
+        - apiURL:
+            name: alertmanager-discord-webhook
+            key: url
+          sendResolved: false
+          title: "Some Discord alerts could not be delivered"
+          message: "Alertmanager recorded failed deliveries in the last six hours. Review the outage timeline: https://grafana.lab.pragalva.me/d/devata-overview?from=now-6h&to=now"
     - name: discord-down
       discordConfigs:
         - apiURL:
