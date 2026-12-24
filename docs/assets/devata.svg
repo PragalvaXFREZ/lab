@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 510" width="1080" height="510">
+<title>Devata — Pragalva Sapkota’s three-node homelab in Nepal</title>
+<defs>
+<style>
+text{font: bold 16px 'Courier New',monospace;fill:#202722}
+.small{font-size:14px;letter-spacing:1px}
+.wire{fill:none;stroke:#202722;stroke-width:7;stroke-linejoin:round}
+.flow{fill:none;stroke:#ff5624;stroke-width:4;stroke-dasharray:18 115;animation:send 3s linear infinite}
+@keyframes send{to{stroke-dashoffset:-266}}
+@keyframes blink{50%{opacity:.28}}
+.led{animation:blink 1.8s steps(2) infinite}
+@media(prefers-reduced-motion:reduce){.flow,.led{animation:none}}
+</style>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c6c6b9"/></pattern>
+<pattern id="keys" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="11" height="11" rx="2" fill="#252c28"/></pattern>
+<pattern id="vents" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#101711"/></pattern>
+<g id="acer" stroke="#202722" stroke-width="3" stroke-linejoin="round">
+<path fill="#c5c4b7" stroke="none" d="M-6 9l186 47 115-56-181-47z"/>
+<g transform="matrix(1 .25 -.87 .45 96 -50)">
+<rect y="13" width="184" height="112" rx="6" fill="#202722"/>
+<rect width="184" height="112" rx="6" fill="#d9d9cb"/>
+<rect x="8" y="8" width="168" height="62" fill="url(#keys)" stroke="none"/>
+<rect x="30" y="21" width="37" height="11" fill="#ff5624" stroke="none"/>
+<rect x="55" y="76" width="55" height="30" rx="3" stroke-width="1.5" fill="#edecdf"/>
+</g>
+<g transform="matrix(1 .25 .12 1 96 -50)">
+<rect x="-4" y="-129" width="187" height="130" rx="6" fill="#202722"/>
+<rect y="-131" width="185" height="130" rx="6" fill="#626861"/>
+<rect x="7" y="-123" width="171" height="110" fill="#1e2926"/>
+<path d="M72-6h40" stroke="#ff5624"/>
+</g></g>
+<path id="lan" d="M179 318v59q0 12 12 12h672q12 0 12-12v-46M522 389v-58"/>
+</defs>
+<rect width="1080" height="510" fill="#f2f0e5"/>
+<rect y="114" width="1080" height="296" fill="url(#dots)"/>
+<text x="31" y="89" style="font:900 105px Helvetica,Arial,sans-serif;letter-spacing:-7px">devata<tspan fill="#ff5624">.</tspan></text>
+<text x="1040" y="49" text-anchor="end" class="small">PRAGALVA SAPKOTA  /  NEPAL</text>
+<text x="1040" y="81" text-anchor="end" style="font-size:22px">TALOS LINUX + KUBERNETES</text>
+<path d="M0 113H1080M0 410H1080" stroke="#202722" stroke-width="2"/>
+<use xlink:href="#lan" class="wire"/><use xlink:href="#lan" class="flow"/>
+<g transform="translate(86 200)" stroke="#202722" stroke-width="3" stroke-linejoin="round">
+<path fill="#c5c4b7" stroke="none" d="M0 137l106 29 141-59-133-25z"/>
+<path fill="#d6d7ca" d="M0 0l112-48 84 22L84 22Z"/>
+<path fill="#94998f" d="M84 22l112-48v141L84 163Z"/>
+<g transform="skewY(14.7)">
+<rect width="84" height="141" fill="#343d38"/>
+<rect x="4" y="4" width="50" height="133" fill="url(#vents)" stroke="none"/>
+<circle cx="28" cy="42" r="17" fill="#ececde"/>
+<text x="28" y="46" text-anchor="middle" stroke="none" style="font:bold 11px Arial">DELL</text>
+<circle cx="69" cy="15" r="6" fill="#ff5624" class="led"/>
+<path d="M64 70h10m-10 8h10m-10 8h10m-10 8h10" stroke="#eeeede"/>
+</g>
+<g transform="matrix(1 -.43 0 1 84 22)">
+<rect x="15" y="25" width="82" height="89" rx="3" fill="#404941"/>
+<rect x="24" y="37" width="30" height="30" fill="#c4c7ba"/>
+<path d="M66 35v41m9-41v41m9-41v41" stroke="#edece1"/>
+<rect x="24" y="85" width="61" height="17" fill="#ff5624"/>
+<text x="30" y="98" stroke="none" style="font-size:13px">NVMe</text>
+</g></g>
+<use xlink:href="#acer" x="379" y="323"/>
+<g transform="matrix(1 .25 .12 1 475 273)" fill="#f2f0e5">
+<text x="20" y="-94" style="fill:#f2f0e5">talos-lqv-w4u</text>
+<g fill="#ff5624"><path d="M20-42v-30h10v30zm18 0v-18h10v18zm18 0v-36h10v36zm18 0v-26h10v26zm18 0v-14h10v14zm18 0v-32h10v32zm18 0v-23h10v23zm18 0v-38h10v38z"/></g>
+<path d="M20-33h136" stroke="#f2f0e5" stroke-width="2"/>
+</g>
+<use xlink:href="#acer" x="733" y="323"/>
+<g transform="matrix(1 .25 .12 1 829 273)">
+<text x="18" y="-95" style="fill:#f2f0e5">frez-pve</text>
+<rect x="17" y="-84" width="151" height="26" fill="#ff5624"/>
+<rect x="17" y="-53" width="151" height="26" fill="#f2f0e5"/>
+<text x="24" y="-65">100 TALOS  9G</text><text x="24" y="-34">101 HERMES 4G</text>
+</g>
+<g text-anchor="middle">
+<text x="181" y="451" style="font-size:22px">OptiPlex 7040</text><text x="181" y="480" class="small">CONTROL PLANE / ETCD</text>
+<text x="530" y="451" style="font-size:22px">Nitro 5</text><text x="530" y="480" class="small">BARE-METAL WORKER</text>
+<text x="879" y="451" style="font-size:22px">Nitro AN515-45</text><text x="879" y="480" class="small">PROXMOX / WORKER VM</text>
+</g></svg>
