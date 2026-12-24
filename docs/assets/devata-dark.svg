@@ -29,9 +29,6 @@ text{font: bold 16px 'Courier New',monospace;fill:#191427}
 <path d="M72-6h40" stroke="#ad90ff"/>
 </g></g>
 <path id="lan" d="M179 318v59q0 12 12 12h684v-58M522 389v-58"/>
-<radialGradient id="bloom">
-<stop stop-color="#ff99c2" stop-opacity=".44"/><stop offset="1" stop-color="#ff99c2" stop-opacity="0"/>
-</radialGradient>
 <linearGradient id="phosphor">
 <stop stop-color="#554376"/><stop offset=".18" stop-color="#f1b0be"/>
 <stop offset=".82" stop-color="#f1b0be"/><stop offset="1" stop-color="#644679"/>
@@ -88,7 +85,6 @@ text{font: bold 16px 'Courier New',monospace;fill:#191427}
 <rect x="17" y="-53" width="151" height="26" fill="#efeaff"/>
 <text x="24" y="-65">100 TALOS  9G</text><text x="24" y="-34">101 UBUNTU 4G</text>
 </g>
-<ellipse cx="1235" cy="227" rx="200" ry="156" opacity=".65" fill="url(#bloom)"/>
 <use xlink:href="#acer" x="1090" y="323"/>
 <g transform="matrix(1 .25 .12 1 1186 273)">
 <rect x="6" y="-125" width="173" height="114" fill="url(#phosphor)"/>
@@ -97,7 +93,6 @@ text{font: bold 16px 'Courier New',monospace;fill:#191427}
 <path fill="#fff" opacity=".17" d="M6-125h86L6-46Z"/>
 <path fill="none" stroke="#ffbbd0" stroke-width="3" d="M8-11H178"/>
 </g>
-<path d="M1186 273l184 46-97 50-184-46z" fill="url(#bloom)" opacity=".85"/>
 <path id="telemetry" class="wire" d="M1232 340v37q0 12-12 12H875"/>
 <use xlink:href="#telemetry" class="flow" style="stroke:url(#signal);stroke-width:6"/>
 <path d="M1060 375l-22 14 22 14" fill="none" stroke="#ffafca" stroke-width="7"/>
