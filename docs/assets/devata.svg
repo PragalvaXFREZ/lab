@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 380" width="1280" height="380">
-<title>Devata — Pragalva Sapkota’s three-node homelab in Nepal</title>
+<title>Devata — Pragalva Sapkota’s three-node cluster and Hermes host in Nepal</title>
 <defs>
 <style>
 text{font: bold 16px 'Courier New',monospace;fill:#191427}
@@ -41,7 +41,7 @@ text{font: bold 16px 'Courier New',monospace;fill:#191427}
 <path stroke="#191427" stroke-width="6" stroke-dasharray="6 6" d="M6 360H1280"/>
 <path stroke="#191427" stroke-width="7" stroke-dasharray="7 5" d="M0 368H1280"/>
 <path stroke="#191427" stroke-width="8" stroke-dasharray="8 4" d="M6 376H1280"/>
-<g transform="translate(612 12) scale(.625)"><use xlink:href="#lan" class="wire"/><use xlink:href="#lan" class="flow"/>
+<g transform="translate(614 43) scale(.46)"><use xlink:href="#lan" class="wire"/><use xlink:href="#lan" class="flow"/>
 <g transform="translate(86 200)" stroke="#191427" stroke-width="3" stroke-linejoin="round">
 <path fill="#ad9be4" stroke="none" d="M0 137l106 29 141-59-133-25z"/>
 <path fill="#e7e1ff" d="M0 0l112-48 84 22L84 22Z"/>
@@ -74,4 +74,13 @@ text{font: bold 16px 'Courier New',monospace;fill:#191427}
 <rect x="17" y="-53" width="151" height="26" fill="#efeaff"/>
 <text x="24" y="-65">100 TALOS  9G</text><text x="24" y="-34">101 UBUNTU 4G</text>
 </g>
+<use xlink:href="#acer" x="1090" y="323"/>
+<g transform="matrix(1 .25 .12 1 1186 273)">
+<rect x="6" y="-125" width="173" height="114" fill="#efafc2"/>
+<text x="92" y="-60" text-anchor="middle" style="font-size:34px;fill:#191427">HERMES</text>
+<path d="M31-44h122" stroke="#191427" stroke-width="4"/>
+</g>
+<path d="M1046 138V400" stroke="#9474cb" stroke-width="4" stroke-dasharray="8 10"/>
+<text x="523" y="449" text-anchor="middle" style="font-size:29px;letter-spacing:5px;fill:#191427">DEVATA / 3 NODES</text>
+<text x="1230" y="449" text-anchor="middle" style="font-size:29px;letter-spacing:3px;fill:#191427">HP PROBOOK</text>
 </g></svg>

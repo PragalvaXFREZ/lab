@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/devata-dark.svg">
-  <img width="100%" src="./docs/assets/devata.svg" alt="Devata — Pragalva Sapkota’s Kubernetes homelab in Nepal. A Dell control plane and two Acer laptops, one running Proxmox.">
+  <img width="100%" src="./docs/assets/devata.svg" alt="Devata — Pragalva Sapkota’s Kubernetes homelab in Nepal. A Dell control plane and two Acer laptops, one running Proxmox. A separate HP ProBook runs Hermes.">
 </picture>
 
 ![talos](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FPragalvaXFREZ%2Fdevata-snapshot%2Fmain%2Fsnapshot.json&query=%24.cluster.osVersion&label=talos&logo=talos&color=363636&style=flat-square&cacheSeconds=3600)
@@ -12,13 +12,14 @@
 
 <sub>[Hourly snapshot](https://github.com/PragalvaXFREZ/devata-snapshot/blob/main/snapshot.json) · [Publisher](./kubernetes/apps/showcase/snapshot-publisher) · Badges retain the last report during outages.</sub>
 
-## Cluster
+## Hardware
 
-| Talos patch | Role |
+| Machine | Role |
 | --- | --- |
 | [`talos-opt-7040`](./talos/machineconfigs/optiplex-7040.controlplane.patch.yaml) | Control plane · [etcd on NVMe](./docs/decisions/0004-control-plane-on-the-optiplex.md) |
 | [`talos-lqv-w4u`](./talos/machineconfigs/nitro-5.machine.patch.yaml) | Bare-metal worker |
 | [`talos-frez-vm`](./talos/machineconfigs/frez-vm.machine.patch.yaml) | [Proxmox](./proxmox/frez-pve) worker · [Workshop VM isolation](./docs/decisions/0013-wall-the-agent-vm-on-its-own-port.md) |
+| [HP ProBook 640 G1](./docs/decisions/0005-probook-leaves-the-cluster.md) | [Hermes](./docs/decisions/0014-run-telemetry-through-kaizen-ingest.md) · Outside the cluster |
 
 The [coding agent](./docs/decisions/0016-a-separate-identity-for-the-coding-agent.md) signs in as `claude` so its API calls appear separately in the audit log.
 
