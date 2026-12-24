@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 380" width="1280" height="380">
+<title>Devata — Pragalva Sapkota’s three-node homelab in Nepal</title>
+<defs>
+<style>
+text{font: bold 16px 'Courier New',monospace;fill:#191427}
+.small{font-size:14px;letter-spacing:1px}
+.wire{fill:none;stroke:#796998;stroke-width:7;stroke-linejoin:round}
+.flow{fill:none;stroke:#efeaff;stroke-width:4;stroke-dasharray:18 115;animation:send 3s linear infinite}
+@keyframes send{to{stroke-dashoffset:-266}}
+@keyframes blink{50%{opacity:.28}}
+.led{animation:blink 1.8s steps(2) infinite}
+@media(prefers-reduced-motion:reduce){.flow,.led{animation:none}}
+</style>
+<pattern id="keys" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="11" height="11" rx="2" fill="#252c28"/></pattern>
+<pattern id="vents" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#101711"/></pattern>
+<g id="acer" stroke="#191427" stroke-width="3" stroke-linejoin="round">
+<path fill="#514769" stroke="none" d="M-6 9l186 47 115-56-181-47z"/>
+<g transform="matrix(1 .25 -.87 .45 96 -50)">
+<rect y="13" width="184" height="112" rx="6" fill="#191427"/>
+<rect width="184" height="112" rx="6" fill="#d9cfff"/>
+<rect x="8" y="8" width="168" height="62" fill="url(#keys)" stroke="none"/>
+<rect x="30" y="21" width="37" height="11" fill="#ad90ff" stroke="none"/>
+<rect x="55" y="76" width="55" height="30" rx="3" stroke-width="1.5" fill="#edecdf"/>
+</g>
+<g transform="matrix(1 .25 .12 1 96 -50)">
+<rect x="-4" y="-129" width="187" height="130" rx="6" fill="#191427"/>
+<rect y="-131" width="185" height="130" rx="6" fill="#8d7dac"/>
+<rect x="7" y="-123" width="171" height="110" fill="#151220"/>
+<path d="M72-6h40" stroke="#ad90ff"/>
+</g></g>
+<path id="lan" d="M179 318v59q0 12 12 12h672q12 0 12-12v-46M522 389v-58"/>
+</defs>
+<rect width="1280" height="380" fill="#100e19"/>
+<path fill="#c5b6ff" d="M48 119h14v14h-14zM62 119h14v14h-14zM76 119h14v14h-14zM90 119h14v14h-14zM104 119h14v14h-14zM48 133h14v14h-14zM62 133h14v14h-14zM104 133h14v14h-14zM118 133h14v14h-14zM48 147h14v14h-14zM62 147h14v14h-14zM104 147h14v14h-14zM118 147h14v14h-14zM48 161h14v14h-14zM62 161h14v14h-14zM104 161h14v14h-14zM118 161h14v14h-14zM48 175h14v14h-14zM62 175h14v14h-14zM104 175h14v14h-14zM118 175h14v14h-14zM48 189h14v14h-14zM62 189h14v14h-14zM104 189h14v14h-14zM118 189h14v14h-14zM48 203h14v14h-14zM62 203h14v14h-14zM76 203h14v14h-14zM90 203h14v14h-14zM104 203h14v14h-14zM146 119h14v14h-14zM160 119h14v14h-14zM174 119h14v14h-14zM188 119h14v14h-14zM202 119h14v14h-14zM216 119h14v14h-14zM146 133h14v14h-14zM160 133h14v14h-14zM146 147h14v14h-14zM160 147h14v14h-14zM146 161h14v14h-14zM160 161h14v14h-14zM174 161h14v14h-14zM188 161h14v14h-14zM202 161h14v14h-14zM146 175h14v14h-14zM160 175h14v14h-14zM146 189h14v14h-14zM160 189h14v14h-14zM146 203h14v14h-14zM160 203h14v14h-14zM174 203h14v14h-14zM188 203h14v14h-14zM202 203h14v14h-14zM216 203h14v14h-14zM244 119h14v14h-14zM258 119h14v14h-14zM300 119h14v14h-14zM314 119h14v14h-14zM244 133h14v14h-14zM258 133h14v14h-14zM300 133h14v14h-14zM314 133h14v14h-14zM244 147h14v14h-14zM258 147h14v14h-14zM300 147h14v14h-14zM314 147h14v14h-14zM244 161h14v14h-14zM258 161h14v14h-14zM300 161h14v14h-14zM314 161h14v14h-14zM244 175h14v14h-14zM258 175h14v14h-14zM300 175h14v14h-14zM314 175h14v14h-14zM258 189h14v14h-14zM272 189h14v14h-14zM286 189h14v14h-14zM300 189h14v14h-14zM272 203h14v14h-14zM286 203h14v14h-14zM356 119h14v14h-14zM370 119h14v14h-14zM384 119h14v14h-14zM398 119h14v14h-14zM342 133h14v14h-14zM356 133h14v14h-14zM398 133h14v14h-14zM412 133h14v14h-14zM342 147h14v14h-14zM356 147h14v14h-14zM398 147h14v14h-14zM412 147h14v14h-14zM342 161h14v14h-14zM356 161h14v14h-14zM370 161h14v14h-14zM384 161h14v14h-14zM398 161h14v14h-14zM412 161h14v14h-14zM342 175h14v14h-14zM356 175h14v14h-14zM398 175h14v14h-14zM412 175h14v14h-14zM342 189h14v14h-14zM356 189h14v14h-14zM398 189h14v14h-14zM412 189h14v14h-14zM342 203h14v14h-14zM356 203h14v14h-14zM398 203h14v14h-14zM412 203h14v14h-14zM440 119h14v14h-14zM454 119h14v14h-14zM468 119h14v14h-14zM482 119h14v14h-14zM496 119h14v14h-14zM510 119h14v14h-14zM440 133h14v14h-14zM454 133h14v14h-14zM468 133h14v14h-14zM482 133h14v14h-14zM496 133h14v14h-14zM510 133h14v14h-14zM468 147h14v14h-14zM482 147h14v14h-14zM468 161h14v14h-14zM482 161h14v14h-14zM468 175h14v14h-14zM482 175h14v14h-14zM468 189h14v14h-14zM482 189h14v14h-14zM468 203h14v14h-14zM482 203h14v14h-14zM552 119h14v14h-14zM566 119h14v14h-14zM580 119h14v14h-14zM594 119h14v14h-14zM538 133h14v14h-14zM552 133h14v14h-14zM594 133h14v14h-14zM608 133h14v14h-14zM538 147h14v14h-14zM552 147h14v14h-14zM594 147h14v14h-14zM608 147h14v14h-14zM538 161h14v14h-14zM552 161h14v14h-14zM566 161h14v14h-14zM580 161h14v14h-14zM594 161h14v14h-14zM608 161h14v14h-14zM538 175h14v14h-14zM552 175h14v14h-14zM594 175h14v14h-14zM608 175h14v14h-14zM538 189h14v14h-14zM552 189h14v14h-14zM594 189h14v14h-14zM608 189h14v14h-14zM538 203h14v14h-14zM552 203h14v14h-14zM594 203h14v14h-14zM608 203h14v14h-14z"/>
+<text x="50" y="259" style="fill:#c5b6ff;font-size:19px;letter-spacing:3px">TALOS / KUBERNETES / NEPAL</text>
+<path stroke="#c5b6ff" stroke-width="1" stroke-dasharray="1 11" d="M0 320H1280"/>
+<path stroke="#c5b6ff" stroke-width="2" stroke-dasharray="2 10" d="M6 328H1280"/>
+<path stroke="#c5b6ff" stroke-width="3" stroke-dasharray="3 9" d="M0 336H1280"/>
+<path stroke="#c5b6ff" stroke-width="4" stroke-dasharray="4 8" d="M6 344H1280"/>
+<path stroke="#c5b6ff" stroke-width="5" stroke-dasharray="5 7" d="M0 352H1280"/>
+<path stroke="#c5b6ff" stroke-width="6" stroke-dasharray="6 6" d="M6 360H1280"/>
+<path stroke="#c5b6ff" stroke-width="7" stroke-dasharray="7 5" d="M0 368H1280"/>
+<path stroke="#c5b6ff" stroke-width="8" stroke-dasharray="8 4" d="M6 376H1280"/>
+<g transform="translate(612 12) scale(.625)"><use xlink:href="#lan" class="wire"/><use xlink:href="#lan" class="flow"/>
+<g transform="translate(86 200)" stroke="#191427" stroke-width="3" stroke-linejoin="round">
+<path fill="#514769" stroke="none" d="M0 137l106 29 141-59-133-25z"/>
+<path fill="#e7e1ff" d="M0 0l112-48 84 22L84 22Z"/>
+<path fill="#9e90c9" d="M84 22l112-48v141L84 163Z"/>
+<g transform="skewY(14.7)">
+<rect width="84" height="141" fill="#50426e"/>
+<rect x="4" y="4" width="50" height="133" fill="url(#vents)" stroke="none"/>
+<circle cx="28" cy="42" r="17" fill="#ececde"/>
+<text x="28" y="46" text-anchor="middle" stroke="none" style="font:bold 11px Arial">DELL</text>
+<circle cx="69" cy="15" r="6" fill="#ad90ff" class="led"/>
+<path d="M64 70h10m-10 8h10m-10 8h10m-10 8h10" stroke="#eeeede"/>
+</g>
+<g transform="matrix(1 -.43 0 1 84 22)">
+<rect x="15" y="25" width="82" height="89" rx="3" fill="#392f52"/>
+<rect x="24" y="37" width="30" height="30" fill="#c4c7ba"/>
+<path d="M66 35v41m9-41v41m9-41v41" stroke="#edece1"/>
+<rect x="24" y="85" width="61" height="17" fill="#ad90ff"/>
+<text x="30" y="98" stroke="none" style="font-size:13px">NVMe</text>
+</g></g>
+<use xlink:href="#acer" x="379" y="323"/>
+<g transform="matrix(1 .25 .12 1 475 273)" fill="#efeaff">
+<text x="20" y="-94" style="fill:#efeaff">talos-lqv-w4u</text>
+<g fill="#ad90ff"><path d="M20-42v-30h10v30zm18 0v-18h10v18zm18 0v-36h10v36zm18 0v-26h10v26zm18 0v-14h10v14zm18 0v-32h10v32zm18 0v-23h10v23zm18 0v-38h10v38z"/></g>
+<path d="M20-33h136" stroke="#efeaff" stroke-width="2"/>
+</g>
+<use xlink:href="#acer" x="733" y="323"/>
+<g transform="matrix(1 .25 .12 1 829 273)">
+<text x="18" y="-95" style="fill:#efeaff">frez-pve</text>
+<rect x="17" y="-84" width="151" height="26" fill="#ad90ff"/>
+<rect x="17" y="-53" width="151" height="26" fill="#efeaff"/>
+<text x="24" y="-65">100 TALOS  9G</text><text x="24" y="-34">101 UBUNTU 4G</text>
+</g>
+</g></svg>
