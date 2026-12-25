@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "The server's average throughput over the entire 30-second interval was 12 requests per second, calculated by dividing the total of 360 requests by the total time of 30 seconds."
+      }
+    }
+  ],
+  "created": 1798178485,
+  "model": "qwen3.5-4b",
+  "system_fingerprint": "b13681-1d113fe07",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 43,
+    "prompt_tokens": 54,
+    "total_tokens": 97,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-8KGIffYgMKPOeh0TwrqHLZIVcggkpYZE",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 54,
+    "prompt_ms": 68710.14,
+    "prompt_per_token_ms": 1272.41,
+    "prompt_per_second": 0.7859102019003309,
+    "predicted_n": 43,
+    "predicted_ms": 1014.91,
+    "predicted_per_token_ms": 24.164523809523807,
+    "predicted_per_second": 41.38297977160537
+  }
+}
